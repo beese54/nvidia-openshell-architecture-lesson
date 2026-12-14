@@ -210,13 +210,15 @@
       "id": "G20",
       "step": "P10 Verify",
       "task": "Fresh-reader test with three made-up situations",
-      "status": "todo"
+      "status": "done",
+      "note": "2026-12-15: three made-up readers on the live page; five findings fixed (commit on main, Fixes from a fresh-reader test)."
     },
     {
       "id": "G21",
       "step": "P10 Verify",
       "task": "Fresh reviewer attacks every 'contains' verdict; planted weaknesses found; tampering from inside a sandbox fails; Stop 3: the author reads the page",
-      "status": "todo"
+      "status": "in_progress",
+      "note": "2026-12-15: verdicts attacked; about 20 sentences narrowed, ASI05 mark corrected, tools/check-threats.mjs added and its plants caught. Left: tampering from inside a sandbox, which needs a real room (upkeep/FIRST-RUN.md stage C)."
     },
     {
       "id": "G22",
