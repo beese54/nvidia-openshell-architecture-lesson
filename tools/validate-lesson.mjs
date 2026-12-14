@@ -478,6 +478,17 @@ export function validateLesson(lesson, fileName) {
         if (!(r.state in states) || !str(states[r.state], `${w}.states.${r.state}`)) err(`${at}.state must be one of the keys of "states"`);
       });
     }
+    // Where the Inspector comes from: one plain line and a link (report and further sections).
+    if (s.getIt !== undefined) {
+      const g = s.getIt;
+      if (s.type !== 'report' && s.type !== 'further') err(`${w}.getIt: only a "report" or "further" section says where the Inspector comes from`);
+      else if (!g || typeof g !== 'object') err(`${w}.getIt must be { "text", "link", "url" }`);
+      else {
+        if (str(g.text, `${w}.getIt.text`) && (g.text.length > 200 || /`|\{\{/.test(g.text))) err(`${w}.getIt.text: one plain line, at most 200 characters, no code and no source marks`);
+        if (str(g.link, `${w}.getIt.link`) && g.link.length > 40) err(`${w}.getIt.link: at most 40 characters`);
+        if (str(g.url, `${w}.getIt.url`) && !/^https:\/\/[\w.-]+\/[\w./-]*$/.test(g.url)) err(`${w}.getIt.url must be an https address`);
+      }
+    }
     // The weak-point map and the reader's own report. See src/sections/weakmap.js and report.js;
     // tools/build-weakmap.mjs --check checks the data files' inside.
     if (s.type === 'weakMap' || s.type === 'report') {

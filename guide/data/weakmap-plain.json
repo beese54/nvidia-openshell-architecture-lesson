@@ -193,7 +193,7 @@
       "fix": "Write the real addresses down and install only from them."
     },
     "WP42": {
-      "weak": "On Docker, Podman and Kubernetes the room's wall is a container, so every room shares the host machine's kernel.",
+      "weak": "On Docker, Podman and Kubernetes the room's floor, its boundary, is a container, so every room shares the host machine's kernel.",
       "how": "A kernel flaw that can be reached from inside the container gives the agent the host machine.",
       "fix": "Use the microVM driver for code or content from strangers, and keep the kernel up to date."
     },
@@ -354,7 +354,7 @@
     },
     "WP74": {
       "weak": "On macOS, the kernel limits run inside Docker Desktop's built-in Linux machine, a closed product with its own notices page.",
-      "how": "The real wall is a product whose flaws the engine's advisory lists do not include.",
+      "how": "The real boundary is a product whose flaws the engine's advisory lists do not include.",
       "fix": "Keep Docker Desktop up to date."
     },
     "WP75": {

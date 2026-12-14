@@ -135,15 +135,23 @@ export function createPlan(host, opts = {}) {
 
   // A zone's name sits on its top border and its first row is kept free of boxes. Where the name
   // runs to a second line, that row is made tall enough to hold it, so a name never covers a box.
+  // Where the name on the border would touch a box of the zone above it (a place shown outside,
+  // right over the name), it moves down into its zone's free first row instead (is-in).
   function fitLegends() {
     if (mode !== 'grid' || !grid) return;
     const rows = Number(grid.dataset.rows);
     const need = new Array(rows).fill(0);
-    for (const z of grid.querySelectorAll('.pz')) {
-      const n = model.res.nodes.get(z.dataset.zone);
-      const lg = z.querySelector('.pz-legend');
-      if (n && lg) need[n.at[1]] = Math.max(need[n.at[1]], lg.offsetHeight - 3);
+    const legends = [...grid.querySelectorAll('.pz')].map((z) => ({ n: model.res.nodes.get(z.dataset.zone), lg: z.querySelector('.pz-legend') })).filter((x) => x.n && x.lg);
+    const boxes = [...grid.querySelectorAll('.pn')].map((b) => b.getBoundingClientRect());
+    const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+    for (const { lg } of legends) lg.classList.remove('is-in');
+    for (const { lg } of legends) {
+      // a name closer than 3 pixels to a box reads as touching it
+      const r = lg.getBoundingClientRect();
+      const near = { left: r.left - 3, right: r.right + 3, top: r.top - 3, bottom: r.bottom + 3 };
+      if (boxes.some((b) => hit(near, b))) lg.classList.add('is-in');
     }
+    for (const { n, lg } of legends) need[n.at[1]] = Math.max(need[n.at[1]], lg.classList.contains('is-in') ? lg.offsetHeight + 8 : lg.offsetHeight - 3);
     const next = need.map((v) => (v ? `minmax(max(var(--lane), ${v}px), auto)` : 'minmax(var(--lane), auto)')).join(' ');
     if (grid.style.gridTemplateRows !== next) grid.style.gridTemplateRows = next;
   }

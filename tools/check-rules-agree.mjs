@@ -10,14 +10,15 @@
 // For every combination the checker walks (all of them; at least 50 are required, the busiest
 // included), these must be the same: the rules that fire, the variants applied and their order,
 // the boxes drawn, the lines drawn, every box's name, second line and place, every line's words
-// and kind, the checklist and the policy blocks in order, the verdicts, and the level of every
-// risk note.
+// and kind, the checklist and the policy blocks in order, the checklist as the plan ranks it (most
+// important for these answers first: rankChecklist), the verdicts, and the level of every risk
+// note.
 //
 //   node tools/check-rules-agree.mjs          exit 1 on any disagreement
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { resolve as resolveRules, fires } from '../guide/src/rules.js';
+import { resolve as resolveRules, fires, rankChecklist } from '../guide/src/rules.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECKER = join(ROOT, 'tools', 'check-situation.mjs');
@@ -34,7 +35,7 @@ export async function agree({ quiet = false } = {}) {
   patch(/const ROOT = [^\n]+\n/, `const ROOT = ${JSON.stringify(ROOT)};\n`, 'the ROOT line');
   patch(
     /\r?\n\}\r?\n(\s*\r?\n)*if \(count !== expected\)/,
-    `\n  globalThis.__AGREE__ && globalThis.__AGREE__(a, { on: on.map((r) => r.id), vids, visible, edgeHidden, at, by, items, pids, verdict, level: typeof level === 'undefined' ? null : level });\n}\n\nif (count !== expected)`,
+    `\n  globalThis.__AGREE__ && globalThis.__AGREE__(a, { on: on.map((r) => r.id), vids, visible, edgeHidden, at, by, items, pids, verdict, level: typeof level === 'undefined' ? null : level, ranked: typeof ranked === 'undefined' ? null : ranked });\n}\n\nif (count !== expected)`,
     'the end of the loop over combinations',
   );
   patch(/process\.exit\(problems\.length \? 1 : 0\);?/, 'globalThis.__CHECKER_PROBLEMS__ = problems.length;', 'the final exit');
@@ -101,6 +102,8 @@ export async function agree({ quiet = false } = {}) {
       if (m && !same({ label: m.label, kind: m.kind }, theirs)) bad(`line ${e.id}`, { label: m.label, kind: m.kind }, theirs);
     }
     if (!same(res.checklist, got.items)) bad('the checklist', res.checklist, got.items);
+    if (!got.ranked) problems.push('the checker no longer ranks the checklist (ranked); the hook needs updating');
+    else if (!same(rankChecklist(res), got.ranked)) bad('the checklist as the plan ranks it', rankChecklist(res), got.ranked);
     if (!same(res.policy, got.pids)) bad('the policy blocks', res.policy, got.pids);
     const vMine = Object.fromEntries([...res.verdict].map(([k, v]) => [k, v.word]));
     const vTheirs = Object.fromEntries([...got.verdict].map(([k, v]) => [k, v.word]));

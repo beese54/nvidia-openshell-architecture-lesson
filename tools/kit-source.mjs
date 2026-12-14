@@ -5,7 +5,8 @@
 //                   tools/check-situation.mjs count them (the multi question: every non-empty set
 //                   of its ordinary choices, or one exclusive choice alone)
 //   the page text   for one combination, the policy parts and checklist items exactly as the plan
-//                   section (guide/src/sections/plan.js) shows them with the detail on. The rules
+//                   section (guide/src/sections/plan.js) shows them with the detail on, the checklist
+//                   in the plan's order (rankChecklist: most important for these answers first). The rules
 //                   are resolved by guide/src/rules.js itself; checklist text is rendered by the
 //                   page's own plainText() (read out of guide/src/sections/situation.js at run time,
 //                   as tools/check-rules-agree.mjs reads the checker) and rich() (guide/src/markup.js),
@@ -19,7 +20,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { resolve as resolveRules } from '../guide/src/rules.js';
+import { resolve as resolveRules, rankChecklist } from '../guide/src/rules.js';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const DATA = join(ROOT, 'guide', 'lessons', 'parts', 'situation.json');
@@ -59,7 +60,7 @@ const PLAN_SHOWS = [
   ['a checklist item\'s text through plainText', '<span class="ck-text">${plainText(c.text, lesson)}</span>'],
   ['a checklist item\'s why through plainText', '${plainText(c.why, lesson)}${mark(c.rows)}'],
   ['a checklist item\'s detail through rich', '<span class="tag">The detail</span>${t(c.detail)}'],
-  ['the items in the order the rules give', 'res.checklist\n        .map((id) => {\n          const c = sit.checklist[id];'],
+  ['the items in the order the plan ranks them, the first five, then the rest', "const ranked = rankChecklist(res);\n      const first = ranked.slice(0, FIRST_CHECKS).map(ckItem).join('');\n      const rest = ranked.slice(FIRST_CHECKS).map(ckItem).join('');"],
 ];
 
 let page = null;
@@ -111,7 +112,7 @@ export async function pageText(file, answers) {
   const res = resolveRules(file, answers);
   // a pre keeps its white space: what the reader sees is the escaped YAML, read back
   const policy = res.policy.map((id) => ({ id, text: unesc(esc(sit.policyBlocks[id].yaml)) }));
-  const checklist = res.checklist.map((id) => {
+  const checklist = rankChecklist(res).map((id) => {
     const c = sit.checklist[id];
     return { id, text: seen(plainText(c.text, lesson)), why: seen(plainText(c.why, lesson)), detail: c.detail ? seen(rich(c.detail, lesson)) : '' };
   });

@@ -5,8 +5,11 @@
 // request is made, nothing is stored, nothing in it is shown as HTML, followed as a link or
 // loaded as an image: every value is set with textContent.
 //
-//   { "type": "report", "title": "...", "body": "...", "weakPoints": "../data/weakmap.json",
-//     "example": "../data/example-report.json", "forMe": "..." }
+//   { "type": "report", "title": "...", "body": "...", "getIt"?: { "text", "link", "url" },
+//     "weakPoints": "../data/weakmap.json", "example": "../data/example-report.json", "forMe": "..." }
+//
+// "Try a made-up example" is the first button: most readers have no report yet. getIt is one plain
+// line on where the Inspector comes from (getItHtml, used by the further section too).
 //
 // "Try a made-up example" loads the example report built by tools/build-weakmap.mjs --example
 // from the Inspector's test fixtures. It is fetched with the page, before the reader does
@@ -16,7 +19,8 @@
 // square, and this section lists the weak findings first. Class names start with "yr-" ("your
 // report"); "rp-" belongs to the recap.
 
-import { h, sentences } from '../markup.js';
+import { h, esc, sentences } from '../markup.js';
+import { oursMark } from '../ours.js';
 import { loadFile } from '../setup.js';
 import { checkReport, yourReport, splitText, ANSWER_WORDS, MAX_BYTES } from '../yourreport.js';
 
@@ -36,6 +40,12 @@ const titled = (el, e, fallback) => {
   return el;
 };
 
+// One plain line on where the Inspector comes from, with a link to it, marked as this project's own.
+export function getItHtml(g, lesson) {
+  if (!g) return '';
+  return `<p class="get-it">${esc(g.text)}${oursMark(lesson)} <a class="get-it-a" href="${esc(g.url)}" rel="noopener">${esc(g.link)}</a></p>`;
+}
+
 export default {
   type: 'report',
   label: () => 'Your report',
@@ -46,14 +56,15 @@ export default {
     ]);
     return { map, example };
   },
-  render() {
+  render(section, { lesson }) {
     return h(`<div class="yr">
       <div class="yr-open">
         <div class="yr-btns">
-          <label class="btn yr-pick"><input type="file" class="yr-file" accept=".json,application/json">Choose your report file</label>
-          <button type="button" class="btn btn-quiet yr-example">Try a made-up example</button>
+          <button type="button" class="btn yr-example">Try a made-up example</button>
+          <label class="btn btn-quiet yr-pick"><input type="file" class="yr-file" accept=".json,application/json">Choose your report file</label>
           <button type="button" class="btn btn-quiet yr-clear" disabled>Clear</button>
         </div>
+        ${getItHtml(section.getIt, lesson)}
         <p class="yr-msg" role="status" aria-live="polite"></p>
         <ul class="yr-promise">
           <li><b>Read here, sent nowhere.</b> Your browser reads the file on this page. It is not uploaded, and the page asks no server for anything while it reads it.</li>

@@ -137,6 +137,21 @@ or a situation file looks and behaves as before (the `osi-model` self-test is un
   (e.g. `setup,hover,kit,pictures`) runs only some groups of checks.
   `tools/check-rules-agree.mjs` (new): `src/rules.js` and `tools/check-situation.mjs` resolve
   every combination the same way.
+- After a fresh-reader test (2026-12-15): a question may carry a `hint` (one plain line under its
+  choices: what to pick if unsure, or how another answer changes this one); a choice of the multi
+  question may be marked `others` (a place that brings in what others wrote, so the plan counts it
+  as content from strangers whatever the third answer says; the checker fails a combination with
+  such a place where goal hijack reads lower); a checklist item may say what it `advises` for a
+  question, and the checker fails a plan with two different recommendations for one question.
+  The plan shows the checklist most important first (`rankChecklist` in `src/rules.js`: items
+  named by more of the risks rated higher, then items an answer brought, then rule order; a
+  stable sort), the first `FIRST_CHECKS` (5) in full and the rest under "Show all N checks"; the
+  starter kit keeps that order, and `check-rules-agree` compares the checker's own ranking for
+  every combination. On a wide screen the tour brings the setup's screen into the window when the
+  lit box is outside it. The report and further sections may carry `getIt` (where the Inspector
+  comes from, with a link); the report's first button is the made-up example. On a phone the
+  threat map lists the risks' short names under the ring (`tm-keys`). A zone's name that would
+  sit on a box of the zone above moves into its own free first row (`planmap.js`, `is-in`).
 
 To see every change exactly, compare a file here with the same file at the source commit:
 

@@ -6,7 +6,9 @@
 //   2 a question    one card: "Question 2 of 6" over a thin progress line, the question's picture
 //                   (src/castpics.js: the generated picture when it is saved, a drawing until then)
 //                   with the layers that question concerns as one quiet line under it, the
-//                   question, its choices, a note on the choice in hand, one line on what the last
+//                   question, its choices, the question's hint if it has one (one plain line: what to
+//                   pick if unsure, or how another answer changes this one), a note on the choice in
+//                   hand, one line on what the last
 //                   answer changed in the plan (the change list, concept B), then Back and the
 //                   next step. No plan, no tour, no row of answers here.
 //   3 your system   a short row of the six answers (each a button that opens its question again),
@@ -214,6 +216,7 @@ export default {
               <div class="qz-chips" role="${q.multi ? 'group' : 'radiogroup'}" aria-labelledby="sit-ask">
                 ${q.choices.map((c, i) => `<button type="button" class="chip" role="${q.multi ? 'checkbox' : 'radio'}" data-id="${esc(c.id)}" data-i="${i}"><i aria-hidden="true"></i>${esc(c.label)}</button>`).join('')}
               </div>
+              ${q.hint ? `<p class="qz-hint">${rich(q.hint, lesson)}</p>` : ''}
               <p class="qz-note"></p>
               <p class="qz-change" aria-live="polite"></p>
               <div class="qz-nav">
@@ -223,6 +226,8 @@ export default {
             </div>
           </div>
         </div>`;
+      const hint = qz.querySelector('.qz-hint');
+      if (hint) dress(hint);
       paintAnswer();
     }
     function paintAnswer() {
@@ -428,10 +433,19 @@ export default {
       if (focus) tourEl.querySelector(focus)?.focus({ preventScroll: true });
     }
     // Bring the lit box into view: on a narrow screen in the page, between the header and the
-    // tour's bar; on a wide screen the whole plan is in view, unless the detail made it scroll.
+    // tour's bar. On a wide screen step 3 is one screen (the answers, the plan and the reading
+    // beside it): when the lit box is not wholly in the window, that screen is brought in, its top
+    // just under the header, so the box and the reading are in view together; then, inside the
+    // plan's place, the box is brought in if the detail has made the plan scroll there.
     function reveal(box) {
       if (!box) return;
       if (wide.matches) {
+        const top = document.querySelector('.bar')?.getBoundingClientRect().bottom || 0;
+        const b0 = box.getBoundingClientRect();
+        if (b0.top < top + 4 || b0.bottom > innerHeight - 4) {
+          const by = el.querySelector('.sit-screen').getBoundingClientRect().top - top - 14;
+          if (Math.abs(by) > 2) window.scrollBy({ top: by, behavior: smooth() });
+        }
         // (in its place, which scrolls only when the detail has made the plan too tall to fit)
         const f = stage.getBoundingClientRect();
         const b = box.getBoundingClientRect();

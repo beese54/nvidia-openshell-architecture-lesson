@@ -10,7 +10,9 @@
 //
 // A risk is picked by pointing at it (a preview), clicking or tapping it, tabbing to it, or with
 // the arrow keys once one has focus. On a phone the figure stays pinned under the header while the
-// panel scrolls beneath it.
+// panel scrolls beneath it. There the ring has room only for each risk's number, so a key under it
+// lists the ten short names (tm-keys, each a button that picks its risk), and the caption starts
+// with the short name of the risk in hand.
 //
 //   { "type": "threatMap", "title": "...", "threats": "parts/threats.json",
 //     "data": "parts/situation.json", "forMe": "..." }
@@ -53,6 +55,7 @@ export default {
           <div class="tm-ring"></div>
           <p class="tm-cap" aria-live="polite"></p>
         </figure>
+        <ol class="tm-keys" aria-label="The ${numberWord(n)} risks by name">${data.threats.items.map((x, i) => `<li><button type="button" class="tm-key" data-risk="${esc(x.id)}" aria-pressed="false"><b>${String(i + 1).padStart(2, '0')}</b>${esc(x.short || x.title)}</button></li>`).join('')}</ol>
         <div class="tm-panel" aria-live="polite"></div>
       </div>
       <p class="tm-attr">${rich(data.threats.source.attribution, lesson)}</p>
@@ -138,7 +141,8 @@ export default {
       panel.dataset.risk = x.id;
       panel.classList.toggle('is-preview', !committed);
       const i = items.indexOf(x);
-      capEl.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b> The line from this risk thins inside the ${k === 1 ? 'one layer that answers' : `${numberWord(k)} layers that answer`} it, and still reaches the agent.`;
+      for (const kb of wrap.querySelectorAll('.tm-key')) kb.setAttribute('aria-pressed', String(kb.dataset.risk === x.id));
+      capEl.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b> <span class="tm-cap-name">${esc(x.short || x.title)}.</span> The line from this risk thins inside the ${k === 1 ? 'one layer that answers' : `${numberWord(k)} layers that answer`} it, and still reaches the agent.`;
       dress(panel);
     }
 
@@ -154,6 +158,7 @@ export default {
       onShow: (x, committed, k) => paint(x, committed, k),
     });
     narrow.addEventListener('change', () => ring.rebuild());
+    for (const kb of wrap.querySelectorAll('.tm-key')) kb.addEventListener('click', () => ring.commit(kb.dataset.risk));
     let lastH = innerHeight;
     addEventListener('resize', () => {
       if (Math.abs(innerHeight - lastH) > 40) {

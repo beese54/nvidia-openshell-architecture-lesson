@@ -13,11 +13,15 @@
 //   { "type": "further", "title": "...", "body": "...", "heads": ["...", "..."],
 //     "rows": [{ "what": "...", "openshell": [{ "text": "... {{UP93}}" }, { "text": "...", "gap": ["UP124"] }],
 //                "added": [{ "text": "..." }], "state": "built" | "tested" | "part", "detail"? }],
-//     "states": { "built": "...", "tested": "...", "part": "..." }, "forMe": "..." }
+//     "states": { "built": "...", "tested": "...", "part": "..." }, "getIt"?: { "text", "link", "url" },
+//     "forMe": "..." }
+//
+// getIt: one plain line under the rows on where the Inspector comes from (as in the report section).
 
 import { esc, h } from '../markup.js';
 import { dress } from '../cite.js';
 import { proseHtml } from '../ours.js';
+import { getItHtml } from './report.js';
 
 export default {
   type: 'further',
@@ -37,6 +41,7 @@ export default {
     const el = h(`<div class="fu">
       <div class="fu-heads" aria-hidden="true"><p>${esc(left)}</p><p>${esc(right)}</p></div>
       <ol class="fu-rows" aria-label="${esc(left)}, beside ${esc(right)}">${rows}</ol>
+      ${getItHtml(section.getIt, lesson)}
     </div>`);
     dress(el);
     return el;

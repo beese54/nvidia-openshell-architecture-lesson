@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Proves that the starter kit (guide/kit/) holds the text the page shows, for every one of the
-// 1,024 combinations of answers, byte for byte.
+// 2,048 combinations of answers, byte for byte.
 //
 // For each combination, the page's text comes from tools/kit-source.mjs: the rules resolved by
 // guide/src/rules.js, the checklist rendered by the plan section's own functions and read as the

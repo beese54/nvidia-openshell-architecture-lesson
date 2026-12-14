@@ -14,10 +14,18 @@
 //   - a risk note names a checklist item that is not in that combination's checklist
 //   - a box leaves the 12-column grid, leaves its zone, or overlaps another box
 //   - more than 18 boxes and chips are visible
+//   - two checklist items advise different answers to one question (`advises`): a plan gives one
+//     recommendation per question
+//   - a place that brings in what others wrote (a choice marked `others`) is chosen, and goal
+//     hijack (ASI01) is still rated lower: content from such a place is content from strangers
 // It also fails, once for the file, on
 //   - an output line (rule, checklist item, policy block, variant, edge) with no row
 //   - a row id that is not in tasks/audit_v12/*.md or tasks/doc_audit.md, or a WP row
 //   - a line with no VERIFIED row; an UNVERIFIED row outside `gap`; an INF row on a line not marked ours
+//   - a number of combinations other than EXPECTED_COMBINATIONS (change it when a choice is added
+//     or taken away on purpose)
+//   - a question's hint (one plain line under its choices) that is longer than 260 characters,
+//     uses backticks, or cites a row that does not exist or no VERIFIED row
 //   - an unknown layer id, a layer with no node, a rule that never fires, a choice no rule reads,
 //     a variant, checklist item or policy block that no rule uses
 //   - a YAML key in a policy block that no PL row mentions; a value that is neither in a PL row,
@@ -31,6 +39,9 @@
 //     a "higher" level that names no checklist item, or the word "contain" in its text
 //
 // The summary line also counts the risks whose level differs between at least two combinations.
+//
+// It also ranks each combination's checklist the way the plan shows it (rankChecklist below, written
+// apart from guide/src/rules.js so that tools/check-rules-agree.mjs can compare the two).
 //
 // It reads only. Usage:
 //   node tools/check-situation.mjs                 the file in guide/lessons/parts/
@@ -58,6 +69,8 @@ const NOTE_FIELDS = ['level', 'say', 'rows', 'ours', 'gap', 'detail', 'checklist
 const RISKS = Array.from({ length: 10 }, (_, i) => `ASI${String(i + 1).padStart(2, '0')}`);
 const COLUMNS = 12;
 const MAX_VISIBLE = 18;
+// where 4 x who 2 x meets 2 x reach 32 (every non-empty set of five places, or nothing) x model 2 x audit 2
+const EXPECTED_COMBINATIONS = 2048;
 const GAP_WORDS = /do(es)? not say|disagree|nothing was found|was not found|could not confirm/i;
 const OURS_WORDS = /\bour\b/i;
 
@@ -244,12 +257,21 @@ for (const id of QUESTIONS) if (!qById.has(id)) fail(`question "${id}" is missin
 for (const q of questions) {
   plain(`question ${q.id} ask`, q.ask);
   const ch = Array.isArray(q.choices) ? q.choices : [];
-  if (ch.length < 2 || ch.length > 5) fail(`question ${q.id}: ${ch.length} choices; the shape allows 2 to 5`);
+  if (ch.length < 2 || ch.length > 6) fail(`question ${q.id}: ${ch.length} choices; the shape allows 2 to 6`);
+  if (q.hint !== undefined) {
+    plain(`question ${q.id} hint`, q.hint);
+    if (typeof q.hint === 'string' && q.hint.length > 260) fail(`question ${q.id} hint: ${q.hint.length} characters; one plain line, at most 260`);
+    const ids = [...String(q.hint).matchAll(/\{\{([^}]*)\}\}/g)].flatMap((m) => m[1].split(',').map((x) => x.trim()).filter(Boolean));
+    if (!ids.length) fail(`question ${q.id} hint: no source mark`);
+    for (const id of ids) if (!rows.has(id)) fail(`question ${q.id} hint: row ${id} does not exist in the row files`);
+    if (ids.length && !ids.some((id) => rows.get(id) && rows.get(id).status === 'VERIFIED')) fail(`question ${q.id} hint: no VERIFIED row supports it`);
+  }
   if (new Set(ch.map(c => c.id)).size !== ch.length) fail(`question ${q.id}: repeated choice id`);
   for (const c of ch) {
     plain(`question ${q.id} choice ${c.id} label`, c.label);
     plain(`question ${q.id} choice ${c.id} note`, c.note);
     checkRowsIfAny(`question ${q.id} choice ${c.id}`, c);
+    if (c.others !== undefined && (c.others !== true || !q.multi)) fail(`question ${q.id} choice ${c.id}: others is true or absent, and only on the multi question of places`);
     if (c.exclusive && !q.multi) fail(`question ${q.id} choice ${c.id}: exclusive only has a meaning on a multi question`);
   }
 }
@@ -391,6 +413,14 @@ for (const q of questions) for (const c of q.choices || []) {
 
 for (const [id, c] of Object.entries(checklist)) {
   const where = `checklist ${id}`;
+  if (c.advises !== undefined) {
+    if (c.advises === null || typeof c.advises !== 'object' || Array.isArray(c.advises)) fail(`${where}: advises must map a question id to the answers it recommends`);
+    else for (const [qid, want] of Object.entries(c.advises)) {
+      const q = qById.get(qid);
+      if (!q) fail(`${where}: advises names "${qid}", which is not a question`);
+      else for (const w of [].concat(want)) if (!choiceIds(q).has(w)) fail(`${where}: advises "${w}", which is not a choice of "${qid}"`);
+    }
+  }
   plain(`${where} text`, c.text);
   if (typeof c.why !== 'string' || !c.why.trim()) fail(`${where}: no why`);
   if (c.detail !== undefined && (typeof c.detail !== 'string' || !c.detail.trim())) fail(`${where}: detail is present but empty`);
@@ -568,6 +598,32 @@ function mergePolicy(ids, combo) {
   return merged;
 }
 
+// ------------------------------------------------------------------ the checklist, most important first
+// The plan shows each combination's checklist in this order, the first FIRST_CHECKS in full:
+//   1. by how many of the risks these answers rate "higher" name the item in a note (more first);
+//   2. then an item that an answer brought (a rule that reads at least one question gives it)
+//      before one that every setup gets;
+//   3. then the order the rules give.
+// Written here on its own; guide/src/rules.js has the page's version (rankChecklist).
+const readsAnswer = (r) => [...alternatives(r.when), ...alternatives(r.unless)].some((c) => c && Object.keys(c).length);
+function rankChecklist(on, items, level) {
+  const weight = new Map(items.map((id) => [id, 0]));
+  for (const risk of RISKS) {
+    if (!level.get(risk) || level.get(risk).level !== 'higher') continue;
+    const named = new Set();
+    for (const r of on) {
+      const note = r.set && r.set.risk && r.set.risk[risk];
+      if (note && Array.isArray(note.checklist)) for (const id of note.checklist) named.add(id);
+    }
+    for (const id of named) if (weight.has(id)) weight.set(id, weight.get(id) + 1);
+  }
+  const specific = new Set(on.filter(readsAnswer).flatMap((r) => (r.set && r.set.checklist) || []));
+  return items
+    .map((id, i) => ({ id, i, w: weight.get(id), s: specific.has(id) ? 0 : 1 }))
+    .sort((a, b) => b.w - a.w || a.s - b.s || a.i - b.i)
+    .map((x) => x.id);
+}
+
 // ------------------------------------------------------------------ every combination
 // The blocks in the order the plan shows them: the blocks written under one top-level key stand
 // together where the first of them would stand, after the one block that opens that key.
@@ -725,9 +781,24 @@ for (const a of combos()) {
     if (!got) fail(`risk ${risk} has no risk note`, combo);
     else levelsSeen.get(risk).add(got.level);
   }
+
+  // content from others: a place that brings it in makes goal hijack not lower, whatever "meets" says
+  const brings = questions.filter((q) => q.multi).flatMap((q) => (q.choices || []).filter((c) => c.others && [].concat(a[q.id]).includes(c.id)).map((c) => c.id));
+  if (brings.length && level.get('ASI01') && level.get('ASI01').level === 'lower') fail(`goal hijack (ASI01) is rated lower, though ${brings.join(' and ')} brings in what others wrote`, combo);
+
+  // one recommendation per question: every item that advises a question advises the same answers
+  const advice = new Map();
+  for (const id of items) for (const [qid, want] of Object.entries((checklist[id] && checklist[id].advises) || {})) {
+    const key = [].concat(want).slice().sort().join('+');
+    const prev = advice.get(qid);
+    if (prev && prev.key !== key) fail(`two recommendations for "${qid}": ${prev.id} advises ${prev.key} and ${id} advises ${key}`, combo);
+    else if (!prev) advice.set(qid, { key, id });
+  }
+  const ranked = rankChecklist(on, items, level);
 }
 
 if (count !== expected) fail(`walked ${count} combinations but the questions give ${expected}`);
+if (expected !== EXPECTED_COMBINATIONS) fail(`the questions give ${expected} combinations; this checker expects ${EXPECTED_COMBINATIONS} (change EXPECTED_COMBINATIONS when a choice is added or taken away on purpose)`);
 for (const [id, n] of fired) if (!n) fail(`rule ${id} never fires`);
 for (const id of Object.keys(variants)) if (!usedVariant.has(id)) fail(`variant ${id}: no rule that fires uses it`);
 for (const id of Object.keys(checklist)) if (!usedItem.has(id)) fail(`checklist ${id}: no rule that fires uses it`);

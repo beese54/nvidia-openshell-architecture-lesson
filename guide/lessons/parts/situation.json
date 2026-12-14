@@ -31,7 +31,8 @@
     ],
     "situation.questions[]": [
       "picture (the base name of its picture in guide/media/<lesson>/; a drawing stands in until the file is there)",
-      "alt (what the picture shows, for screen readers)"
+      "alt (what the picture shows, for screen readers)",
+      "hint (one plain line under the choices: what to pick if unsure, or how another answer changes this one)"
     ],
     "situation.start": [
       "picture and alt (the picture before the first question)",
@@ -41,7 +42,8 @@
     ],
     "situation.questions[].choices[]": [
       "rows",
-      "exclusive (choosing it clears the other choices of a multi question)"
+      "exclusive (choosing it clears the other choices of a multi question)",
+      "others (a place that brings in what other people wrote: choosing it means the agent meets content from strangers, whatever the question on what it meets says)"
     ],
     "situation.rules[]": [
       "unless (same shape as when; the rule does not fire if it matches)",
@@ -53,7 +55,8 @@
     "situation.checklist{}": [
       "detail",
       "ours",
-      "gap"
+      "gap",
+      "advises (the answers this item recommends for a question, e.g. { \"where\": [\"microvm\"] }; in one plan every item that advises a question advises the same answers)"
     ],
     "situation.policyBlocks{}": [
       "ours",
@@ -85,7 +88,7 @@
           0,
           0,
           12,
-          2
+          3
         ]
       },
       {
@@ -95,7 +98,7 @@
         "sub": "the host",
         "at": [
           2,
-          2,
+          3,
           10,
           8
         ],
@@ -112,7 +115,7 @@
         "sub": "sandbox workload",
         "at": [
           7,
-          5,
+          6,
           4,
           3
         ],
@@ -128,7 +131,7 @@
         "sub": "the person the agent works for",
         "at": [
           0,
-          4,
+          5,
           2,
           2
         ]
@@ -143,7 +146,7 @@
         "sub": "single sign-on (OIDC)",
         "at": [
           0,
-          1,
+          2,
           2,
           1
         ],
@@ -161,7 +164,7 @@
         "sub": "log collector (OTLP)",
         "at": [
           2,
-          1,
+          2,
           2,
           1
         ],
@@ -178,7 +181,7 @@
         "sub": "hosted model API",
         "at": [
           4,
-          1,
+          2,
           2,
           1
         ],
@@ -195,7 +198,7 @@
         "sub": "code host API",
         "at": [
           6,
-          1,
+          2,
           2,
           1
         ],
@@ -212,7 +215,7 @@
         "sub": "package registry",
         "at": [
           8,
-          1,
+          2,
           2,
           1
         ],
@@ -229,12 +232,29 @@
         "sub": "internal service, private address",
         "at": [
           10,
-          1,
+          2,
           2,
           1
         ],
         "rows": [
           "PL47"
+        ]
+      },
+      {
+        "id": "d-online",
+        "kind": "chip",
+        "zone": "z-outside",
+        "hidden": true,
+        "name": "Online services: email and documents",
+        "sub": "online service API",
+        "at": [
+          10,
+          2,
+          2,
+          1
+        ],
+        "rows": [
+          "CR69"
         ]
       },
       {
@@ -246,7 +266,7 @@
         "sub": "no network rule",
         "at": [
           4,
-          1,
+          2,
           8,
           1
         ],
@@ -264,7 +284,7 @@
         "sub": "OCSF log",
         "at": [
           2,
-          3,
+          4,
           2,
           1
         ],
@@ -282,7 +302,7 @@
         "sub": "gateway",
         "at": [
           2,
-          5,
+          6,
           2,
           2
         ],
@@ -300,7 +320,7 @@
         "sub": "policy",
         "at": [
           5,
-          3,
+          4,
           2,
           1
         ],
@@ -318,7 +338,7 @@
         "sub": "provider credentials",
         "at": [
           5,
-          4,
+          5,
           2,
           1
         ],
@@ -336,7 +356,7 @@
         "sub": "supervisor (proxy and policy engine)",
         "at": [
           7,
-          3,
+          4,
           4,
           1
         ],
@@ -354,7 +374,7 @@
         "sub": "host.openshell.internal",
         "at": [
           9,
-          4,
+          5,
           3,
           1
         ],
@@ -370,7 +390,7 @@
         "sub": "your agent's own programs",
         "at": [
           7,
-          6,
+          7,
           2,
           2
         ],
@@ -387,7 +407,7 @@
         "sub": "no root, seccomp, Landlock",
         "at": [
           9,
-          6,
+          7,
           2,
           1
         ],
@@ -406,7 +426,7 @@
         "sub": "outer egress fence",
         "at": [
           9,
-          7,
+          8,
           2,
           1
         ],
@@ -423,7 +443,7 @@
         "sub": "this project's read-only checker",
         "at": [
           2,
-          9,
+          10,
           3,
           1
         ],
@@ -441,7 +461,7 @@
         "sub": "this project's update loop",
         "at": [
           6,
-          9,
+          10,
           3,
           1
         ],
@@ -588,6 +608,19 @@
         "rows": [
           "PL92",
           "CR71"
+        ]
+      },
+      {
+        "id": "e-guard-online",
+        "from": "guard",
+        "to": "d-online",
+        "label": "allowed requests only; the real key is added here",
+        "kind": "one",
+        "status": "checked",
+        "key": true,
+        "rows": [
+          "CR16",
+          "CR69"
         ]
       },
       {
@@ -853,7 +886,7 @@
         "move": {
           "guard": [
             4,
-            6,
+            7,
             3,
             2
           ]
@@ -979,6 +1012,17 @@
           "d-registry"
         ]
       },
+      "reach-online": {
+        "why": "Attaching a provider for the service adds its network rule, and the guard adds the real key only on requests that match the binding.",
+        "rows": [
+          "CR69",
+          "CR16",
+          "CR18"
+        ],
+        "show": [
+          "d-online"
+        ]
+      },
       "reach-internal": {
         "why": "A rule that names a service exactly can reach the private address the name resolves to, and the rule itself names the provider whose key the guard adds.",
         "rows": [
@@ -988,7 +1032,15 @@
         ],
         "show": [
           "d-internal"
-        ]
+        ],
+        "move": {
+          "d-online": [
+            10,
+            1,
+            2,
+            1
+          ]
+        }
       },
       "reach-nothing": {
         "why": "With no network rule, every connection out of the room is refused.",
@@ -1058,6 +1110,7 @@
         "ask": "Where will the agent's room be built?",
         "picture": "setup-01-where",
         "alt": "Four building plots side by side, each with a different kind of room: a shipping container, a smaller container, a small cabin with thick walls of its own, and a row of the same containers on one shared platform. A marker pin waits to be placed.",
+        "hint": "Not sure? If the agent will run on your own laptop, pick Docker: OpenShell's docs describe it for local work on one machine. {{RT15}} Your plan says so if another answer calls for the small virtual machine instead.",
         "choices": [
           {
             "id": "docker",
@@ -1117,6 +1170,7 @@
         "ask": "What will the agent meet while it works?",
         "picture": "setup-03-reads",
         "alt": "Inside the room the little robot sits at its desk between a neat pile of its owner's own folders and a torn parcel that came in through the hatch from someone unknown.",
+        "hint": "Whatever you pick here, an agent that reaches a code host, a package registry or online services (question 4) meets things others wrote: issues, packages, emails. Your plan counts that as content from strangers. {{OW197,OW31}}",
         "choices": [
           {
             "id": "own",
@@ -1145,12 +1199,20 @@
           {
             "id": "code-host",
             "label": "A code host",
-            "note": "The website where your code is kept, such as GitHub."
+            "note": "The website where your code is kept, such as GitHub.",
+            "others": true
           },
           {
             "id": "registry",
             "label": "A package registry",
-            "note": "The public shelf that ready-made software parts are downloaded from."
+            "note": "The public shelf that ready-made software parts are downloaded from.",
+            "others": true
+          },
+          {
+            "id": "online",
+            "label": "Email, documents or online services",
+            "note": "Online accounts the agent works in, such as an inbox, shared documents or an online spreadsheet. Other people can write what it reads there.",
+            "others": true
           },
           {
             "id": "internal",
@@ -1233,7 +1295,8 @@
       "when": "A rule fires when every question it names has one of the listed answers. For the multi question, one selected choice in the list is enough. An empty when always matches.",
       "variants": "Every fired rule's variant is applied to the base picture, in rule order. Nodes marked hidden are drawn only when a variant shows them. An edge is drawn when both of its ends are.",
       "verdict": "A rule adjusts the verdict of one risk for this setup; risks no rule names keep the verdict the threat map gives them.",
-      "risk": "A rule can also set a note for one risk in this setup. Its level compares answers: higher means your answers give the risk more to work with than other answers would, lower means they take something from it, and same means your answers do not move it, either because no question touches it or because two answers pull opposite ways (the note says which). A level never changes the verdict word, and no setup makes any risk contained. Every risk gets at least one note for every set of answers."
+      "risk": "A rule can also set a note for one risk in this setup. Its level compares answers: higher means your answers give the risk more to work with than other answers would, lower means they take something from it, and same means your answers do not move it, either because no question touches it or because two answers pull opposite ways (the note says which). A level never changes the verdict word, and no setup makes any risk contained. Every risk gets at least one note for every set of answers.",
+      "precedence": "When two reasons call for different first answers, content from others counts for more than team size, because it decides how strong the room's boundary must be. A place that brings in what others wrote (a code host, a package registry, an online service) counts as content from strangers whatever the third answer says."
     },
     "rules": [
       {
@@ -1446,6 +1509,18 @@
             "podman"
           ]
         },
+        "unless": [
+          {
+            "meets": "strangers"
+          },
+          {
+            "reach": [
+              "code-host",
+              "registry",
+              "online"
+            ]
+          }
+        ],
         "set": {
           "checklist": [
             "ck-team-one-machine"
@@ -1456,6 +1531,45 @@
           "RT15",
           "RT22",
           "GW5"
+        ]
+      },
+      {
+        "id": "team-strangers-one-machine",
+        "ours": true,
+        "when": [
+          {
+            "who": "team",
+            "where": [
+              "docker",
+              "podman"
+            ],
+            "meets": "strangers"
+          },
+          {
+            "who": "team",
+            "where": [
+              "docker",
+              "podman"
+            ],
+            "reach": [
+              "code-host",
+              "registry",
+              "online"
+            ]
+          }
+        ],
+        "set": {
+          "checklist": [
+            "ck-team-strangers"
+          ]
+        },
+        "say": "Because a team would share a setup that lives on one machine, and the agent meets things others wrote, our advice for the first answer is one: the small virtual machine, with a setup for each person. Where the two reasons point different ways, strangers' content counts for more than team size, because it decides how strong the room's boundary must be. The docs describe Docker and Podman for one machine, and one machine runs one user gateway at a time.",
+        "rows": [
+          "RT15",
+          "RT22",
+          "GW5",
+          "RT31",
+          "RT121"
         ]
       },
       {
@@ -1481,6 +1595,13 @@
         "when": {
           "meets": "own"
         },
+        "unless": {
+          "reach": [
+            "code-host",
+            "registry",
+            "online"
+          ]
+        },
         "set": {
           "variant": "meets-own",
           "verdict": {
@@ -1498,16 +1619,49 @@
         ]
       },
       {
-        "id": "meets-strangers-container",
+        "id": "meets-others-anyway",
         "ours": true,
         "when": {
-          "meets": "strangers",
-          "where": [
-            "docker",
-            "podman",
-            "kubernetes"
+          "meets": "own",
+          "reach": [
+            "code-host",
+            "registry",
+            "online"
           ]
         },
+        "set": {},
+        "say": "You said the agent meets only your own code and data, but a code host, a package registry or an online service brings in things others wrote: issues and comments, packages, emails. Our reading: that is content from strangers, so this plan rates every risk as it would for strangers' content, and goal hijack is not rated lower.",
+        "rows": [
+          "OW24",
+          "OW197",
+          "OW31"
+        ]
+      },
+      {
+        "id": "meets-strangers-container",
+        "ours": true,
+        "when": [
+          {
+            "meets": "strangers",
+            "where": [
+              "docker",
+              "podman",
+              "kubernetes"
+            ]
+          },
+          {
+            "reach": [
+              "code-host",
+              "registry",
+              "online"
+            ],
+            "where": [
+              "docker",
+              "podman",
+              "kubernetes"
+            ]
+          }
+        ],
         "set": {
           "variant": "meets-strangers",
           "verdict": {
@@ -1519,7 +1673,7 @@
             "ck-fresh-room"
           ]
         },
-        "say": "Because the agent will meet code or content from strangers, plan for hostile code running inside the room. With the place you chose, the room is a sealed box and not a separate small computer. Our reading: that limits what hostile code can do, and the wall of the box is where the limit lies. OWASP names escape from such a box as an outcome that needs its own defences.",
+        "say": "Because the agent will meet code or content from strangers, plan for hostile code running inside the room. With the place you chose, the room is a sealed box and not a separate small computer. Our reading: that limits what hostile code can do, and the box's boundary is where the limit lies. OWASP names escape from such a box as an outcome that needs its own defences.",
         "rows": [
           "RT16",
           "RT24",
@@ -1532,10 +1686,20 @@
       {
         "id": "meets-strangers-microvm",
         "ours": true,
-        "when": {
-          "meets": "strangers",
-          "where": "microvm"
-        },
+        "when": [
+          {
+            "meets": "strangers",
+            "where": "microvm"
+          },
+          {
+            "reach": [
+              "code-host",
+              "registry",
+              "online"
+            ],
+            "where": "microvm"
+          }
+        ],
         "set": {
           "variant": "meets-strangers",
           "verdict": {
@@ -1547,7 +1711,7 @@
             "ck-fresh-room"
           ]
         },
-        "say": "Because the agent will meet code or content from strangers and you chose a small virtual machine, hostile code in the room is inside its own tiny computer and has to break out of that before it reaches yours. OpenShell's docs call this stronger isolation than a sealed box alone. Our reading: it is the strongest wall of the four, and we still say \"limits\": hostile code can use every way out you gave the room, and sharing a folder from your machine into the room weakens the wall.",
+        "say": "Because the agent will meet code or content from strangers and you chose a small virtual machine, hostile code in the room is inside its own tiny computer and has to break out of that before it reaches yours. OpenShell's docs call this stronger isolation than a sealed box alone. Our reading: it is the strongest boundary of the four, and we still say \"limits\": hostile code can use every way out you gave the room, and sharing a folder from your machine into the room weakens that boundary.",
         "rows": [
           "RT31",
           "RT33",
@@ -1581,6 +1745,7 @@
             "model-api",
             "code-host",
             "registry",
+            "online",
             "internal"
           ]
         },
@@ -1755,6 +1920,30 @@
         ]
       },
       {
+        "id": "reach-online",
+        "when": {
+          "reach": "online"
+        },
+        "set": {
+          "variant": "reach-online",
+          "policy": [
+            "pb-provider-rules"
+          ],
+          "checklist": [
+            "ck-provider-online",
+            "ck-see-provider-rule"
+          ]
+        },
+        "say": "Because the agent must reach an online service, such as email or shared documents, you attach that service as a provider. As with any provider, the agent holds a stand-in, the guard adds the real key on the way out, and the key works only for the address it is tied to. A new gateway knows no kind of provider until one is imported.",
+        "rows": [
+          "CR6",
+          "CR16",
+          "CR18",
+          "CR69",
+          "CR3"
+        ]
+      },
+      {
         "id": "reach-internal",
         "when": {
           "reach": "internal"
@@ -1783,7 +1972,8 @@
           {
             "reach": [
               "code-host",
-              "internal"
+              "internal",
+              "online"
             ]
           },
           {
@@ -1816,7 +2006,8 @@
           {
             "reach": [
               "code-host",
-              "internal"
+              "internal",
+              "online"
             ]
           },
           {
@@ -1977,9 +2168,18 @@
       },
       {
         "id": "risk-strangers",
-        "when": {
-          "meets": "strangers"
-        },
+        "when": [
+          {
+            "meets": "strangers"
+          },
+          {
+            "reach": [
+              "code-host",
+              "registry",
+              "online"
+            ]
+          }
+        ],
         "set": {
           "risk": {
             "ASI01": {
@@ -2018,6 +2218,13 @@
         "when": {
           "meets": "own"
         },
+        "unless": {
+          "reach": [
+            "code-host",
+            "registry",
+            "online"
+          ]
+        },
         "set": {
           "risk": {
             "ASI01": {
@@ -2047,6 +2254,7 @@
             "model-api",
             "code-host",
             "registry",
+            "online",
             "internal"
           ]
         },
@@ -2161,12 +2369,52 @@
         }
       },
       {
+        "id": "risk-online",
+        "when": {
+          "reach": "online"
+        },
+        "set": {
+          "risk": {
+            "ASI01": {
+              "level": "higher",
+              "ours": true,
+              "say": "The agent will read emails and documents that other people wrote. OWASP's first example of this risk is a message sent by email that made an assistant follow instructions hidden in it. Our reading: every message is a place to plant instructions. What you can do: read each request for new access yourself, and give the service a key that can do only what the job needs.",
+              "rows": [
+                "OW31",
+                "OW24",
+                "OW46"
+              ],
+              "checklist": [
+                "ck-read-the-rule",
+                "ck-provider-online"
+              ]
+            },
+            "ASI02": {
+              "level": "higher",
+              "ours": true,
+              "say": "One of the places is an online service that the agent uses with your key. Our reading: a tool misused there acts on your own accounts, because a misled agent can still make any request the rules allow and have the real key attached. What you can do: give the service a key that can do as little as the job needs, and give the place rules about which requests may be made.",
+              "rows": [
+                "CR97",
+                "OW33",
+                "OW46",
+                "UP6"
+              ],
+              "checklist": [
+                "ck-provider-online",
+                "ck-no-bare-endpoint"
+              ]
+            }
+          }
+        }
+      },
+      {
         "id": "risk-keys",
         "when": [
           {
             "reach": [
               "code-host",
-              "internal"
+              "internal",
+              "online"
             ]
           },
           {
@@ -2265,7 +2513,8 @@
           {
             "reach": [
               "code-host",
-              "internal"
+              "internal",
+              "online"
             ]
           },
           {
@@ -2301,7 +2550,8 @@
         "unless": {
           "reach": [
             "code-host",
-            "internal"
+            "internal",
+            "online"
           ]
         },
         "set": {
@@ -2331,7 +2581,8 @@
         "unless": {
           "reach": [
             "code-host",
-            "internal"
+            "internal",
+            "online"
           ]
         },
         "set": {
@@ -2437,6 +2688,13 @@
             "podman"
           ]
         },
+        "unless": {
+          "reach": [
+            "code-host",
+            "registry",
+            "online"
+          ]
+        },
         "set": {
           "risk": {
             "ASI05": {
@@ -2460,12 +2718,19 @@
           "meets": "own",
           "where": "microvm"
         },
+        "unless": {
+          "reach": [
+            "code-host",
+            "registry",
+            "online"
+          ]
+        },
         "set": {
           "risk": {
             "ASI05": {
               "level": "lower",
               "ours": true,
-              "say": "The agent meets only your own code and data, and the small virtual machine you chose is its own tiny computer, which OpenShell's docs call stronger isolation than a sealed box alone. Our reading: unexpected code is less likely, and the wall around it is the strongest of the four. Lower is not gone: code that runs can still use every place and key you gave the room.",
+              "say": "The agent meets only your own code and data, and the small virtual machine you chose is its own tiny computer, which OpenShell's docs call stronger isolation than a sealed box alone. Our reading: unexpected code is less likely, and the boundary around it is the strongest of the four. Lower is not gone: code that runs can still use every place and key you gave the room.",
               "rows": [
                 "RT31",
                 "RT121",
@@ -2481,6 +2746,13 @@
         "when": {
           "meets": "own",
           "where": "kubernetes"
+        },
+        "unless": {
+          "reach": [
+            "code-host",
+            "registry",
+            "online"
+          ]
         },
         "set": {
           "risk": {
@@ -2504,19 +2776,32 @@
       },
       {
         "id": "risk-code-strangers-box",
-        "when": {
-          "meets": "strangers",
-          "where": [
-            "docker",
-            "podman"
-          ]
-        },
+        "when": [
+          {
+            "meets": "strangers",
+            "where": [
+              "docker",
+              "podman"
+            ]
+          },
+          {
+            "reach": [
+              "code-host",
+              "registry",
+              "online"
+            ],
+            "where": [
+              "docker",
+              "podman"
+            ]
+          }
+        ],
         "set": {
           "risk": {
             "ASI05": {
               "level": "higher",
               "ours": true,
-              "say": "The agent meets strangers' material, so hostile code may run in the room, and with the place you chose the wall around it is a sealed box. OWASP names escape from such a box as an outcome that needs its own defences. Our reading: a sealed box uses your machine's own core system, so a flaw there could pass every layer above it. What you can do: change the first answer to the small virtual machine, which the docs call stronger isolation, or accept the box as the limit.",
+              "say": "The agent meets strangers' material, so hostile code may run in the room, and with the place you chose the boundary around it is a sealed box. OWASP names escape from such a box as an outcome that needs its own defences. Our reading: a sealed box uses your machine's own core system, so a flaw there could pass every layer above it. What you can do: change the first answer to the small virtual machine, which the docs call stronger isolation, or accept the box as the limit.",
               "rows": [
                 "OW64",
                 "RT16",
@@ -2533,16 +2818,26 @@
       },
       {
         "id": "risk-code-strangers-cluster",
-        "when": {
-          "meets": "strangers",
-          "where": "kubernetes"
-        },
+        "when": [
+          {
+            "meets": "strangers",
+            "where": "kubernetes"
+          },
+          {
+            "reach": [
+              "code-host",
+              "registry",
+              "online"
+            ],
+            "where": "kubernetes"
+          }
+        ],
         "set": {
           "risk": {
             "ASI05": {
               "level": "higher",
               "ours": true,
-              "say": "The agent meets strangers' material, so hostile code may run in the room, and the wall around it is a sealed box. OWASP names escape from such a box as an outcome that needs its own defences. On a cluster, what keeps that code off the network is a rule that works only if the cluster's network plug-in enforces it. Our reading: both make this risk press harder. What you can do: ask whoever runs the cluster to show the rule is enforced, and keep the part of the cluster where rooms run for administrators only.",
+              "say": "The agent meets strangers' material, so hostile code may run in the room, and the boundary around it is a sealed box. OWASP names escape from such a box as an outcome that needs its own defences. On a cluster, what keeps that code off the network is a rule that works only if the cluster's network plug-in enforces it. Our reading: both make this risk press harder. What you can do: ask whoever runs the cluster to show the rule is enforced, and keep the part of the cluster where rooms run for administrators only.",
               "rows": [
                 "OW64",
                 "RT37",
@@ -2564,16 +2859,26 @@
       },
       {
         "id": "risk-code-strangers-vm",
-        "when": {
-          "meets": "strangers",
-          "where": "microvm"
-        },
+        "when": [
+          {
+            "meets": "strangers",
+            "where": "microvm"
+          },
+          {
+            "reach": [
+              "code-host",
+              "registry",
+              "online"
+            ],
+            "where": "microvm"
+          }
+        ],
         "set": {
           "risk": {
             "ASI05": {
               "level": "same",
               "ours": true,
-              "say": "Two of your answers pull opposite ways. Meeting strangers' material makes hostile code in the room more likely. The small virtual machine you chose is its own tiny computer, which OpenShell's docs call stronger isolation than a sealed box alone. Our reading: these roughly balance. Hostile code can still use every way out you gave the room, and a folder shared from your machine weakens the wall, so leave sharing switched off.",
+              "say": "Two of your answers pull opposite ways. Meeting strangers' material makes hostile code in the room more likely. The small virtual machine you chose is its own tiny computer, which OpenShell's docs call stronger isolation than a sealed box alone. Our reading: these roughly balance. Hostile code can still use every way out you gave the room, and a folder shared from your machine weakens the boundary, so leave sharing switched off.",
               "rows": [
                 "OW64",
                 "RT31",
@@ -2789,7 +3094,27 @@
           "RT15",
           "RT22",
           "GW5"
-        ]
+        ],
+        "advises": {
+          "where": [
+            "kubernetes"
+          ]
+        }
+      },
+      "ck-team-strangers": {
+        "ours": true,
+        "text": "For a team whose agent meets strangers' content, change the first answer to the small virtual machine, with a setup for each person.",
+        "why": "Our advice: strangers' content counts for more than team size, because it decides how strong the room's boundary must be. The virtual-machine driver gives each room its own virtual machine, and one machine runs one user gateway at a time.",
+        "rows": [
+          "RT31",
+          "RT121",
+          "GW5"
+        ],
+        "advises": {
+          "where": [
+            "microvm"
+          ]
+        }
       },
       "ck-k8s-tenants": {
         "text": "If groups must be kept apart from each other, do not rely on workspaces alone.",
@@ -2821,7 +3146,7 @@
       },
       "ck-consider-microvm": {
         "ours": true,
-        "text": "For strangers' code, change the first answer to the small virtual machine, or accept the container wall as the limit.",
+        "text": "For strangers' code, change the first answer to the small virtual machine, or accept the container's boundary as the limit.",
         "why": "Our advice. With Docker, Podman or Kubernetes the room is a container; the virtual-machine driver gives each room its own virtual machine instead. Our earlier study of the Docker driver reasoned that the room and the machine share one kernel there, so a flaw in that kernel would pass every layer above it.",
         "rows": [
           "RT16",
@@ -2829,7 +3154,12 @@
           "RT31",
           "Z1",
           "RT122"
-        ]
+        ],
+        "advises": {
+          "where": [
+            "microvm"
+          ]
+        }
       },
       "ck-fresh-room": {
         "text": "Use a fresh room for each unrelated or sensitive job, and delete the old one.",
@@ -2866,6 +3196,14 @@
           "CR41"
         ],
         "detail": "Example profile ids `github` and `github-app`; refresh strategy `github_app_installation`."
+      },
+      "ck-provider-online": {
+        "text": "Add the online service as a provider, with a key that can do as little as the job needs.",
+        "why": "A new gateway knows no kind of provider until one is imported. OWASP asks for keys that are short-lived and limited to the task.",
+        "rows": [
+          "CR3",
+          "OW46"
+        ]
       },
       "ck-see-provider-rule": {
         "text": "Look at the full set of rules the room enforces, including the ones providers added.",
@@ -3161,7 +3499,7 @@
         "tokens": [
           {
             "t": "No rule is written here for a place that comes with a provider",
-            "means": "A hosted model or a code host is reached by attaching its provider, not by a line in this file."
+            "means": "A hosted model, a code host or an online service is reached by attaching its provider, not by a line in this file."
           },
           {
             "t": "Attaching the provider adds its rule",

@@ -3,14 +3,15 @@
 # these answers", as one file. It is a starting point to read and adapt, not a guarantee that a
 # setup is safe. A line the page marks as yours is an example (a host name, a program) to replace
 # with your own.
-# Which answers it is for: 24 of the 1024 combinations of the guide's six questions; index.json in
+# Which answers it is for: 72 of the 2048 combinations of the guide's six questions; index.json in
 # this folder lists every one under "combinations". In short, the parts beyond the base
 # (pb-version, pb-files, pb-landlock) are: pb-network, given once, before the parts written under
 # network_policies; pb-model-local, given when reach includes "A model", and model is "On my own
 # machine", and where is "Docker", "Podman, without administrator rights" or "A small virtual
 # machine"; pb-registry, given when reach includes "A package registry"; pb-provider-rules, given
 # when reach includes "A model", and model is "At a company that hosts it"; or reach includes "A
-# code host". It has none of: pb-net-none, pb-model-local-cluster, pb-internal.
+# code host"; or reach includes "Email, documents or online services". It has none of:
+# pb-net-none, pb-model-local-cluster, pb-internal.
 # Written for OpenShell 0.1.12.
 # Every key is taken from rows in tasks/audit_v12/PL.md, the guide's record of the OpenShell
 # 0.1.12 policy docs; before each part, a comment names the PL rows that state each key it writes.

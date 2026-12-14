@@ -7,13 +7,13 @@
 //   node tools/selftest.mjs osi-model  one lesson
 //
 //   SELFTEST_PARTS=setup,hover,kit,pictures   run only these groups of checks (the others are
-//   basics, marks, sideways, storyboard, upkeep and weakmap); for a machine short of memory
+//   basics, marks, sideways, storyboard, upkeep, weakmap and reader); for a machine short of memory
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolve as resolveRules, diff as diffRules } from '../guide/src/rules.js';
+import { resolve as resolveRules, diff as diffRules, rankChecklist, FIRST_CHECKS } from '../guide/src/rules.js';
 import { shortName } from '../guide/src/planmap.js';
 import { policyPath } from '../guide/src/kit.js';
 
@@ -93,6 +93,7 @@ async function testLesson(id) {
   if (part('pictures') && lesson.meta.pictures) await testPictures(id, lesson, url);
   if (part('upkeep') && lesson.sections.some((x) => ['threatMap', 'loop', 'further'].includes(x.type))) await testUpkeep(id, lesson, url);
   if (part('weakmap') && lesson.sections.some((x) => x.type === 'weakMap')) await testWeakMap(id, lesson, url);
+  if (part('reader') && lesson.sections.some((x) => x.type === 'situation') && lesson.sections.some((x) => x.type === 'report')) await testReader(id, lesson, url);
 }
 
 // ---------- the page as a whole: hero, rail, notes, sections, a phone, reduced motion, offline ----------
@@ -1535,7 +1536,7 @@ async function testMarks(id, lesson, url) {
   if (hero.limit) {
     const lim = (await page.textContent('.hero-limit')) || '';
     const fact = lesson.parts.find((p) => p.id === hero.limit.part).facts.find((x) => /not stop/i.test(x.label)).value;
-    check('hero: says what the wall does not stop, with its source mark', lim.length > 30 && fact.startsWith(lim.replace(/\d+$/, '').trim().slice(0, 30)) && (await page.locator('.hero-limit .src').count()) === 1, lim);
+    check('hero: says what the fence does not stop, with its source mark', lim.length > 30 && fact.startsWith(lim.replace(/\d+$/, '').trim().slice(0, 30)) && (await page.locator('.hero-limit .src').count()) === 1, lim);
   }
 
   // "What this means for me": one line at the end of every section that has one
@@ -2739,6 +2740,223 @@ async function testSetupHover(id, lesson, url) {
 // A picture is the generated file when guide/media/<id>/present.json lists it, and a drawing until
 // then. The planted list below is served by the test itself (a route), so no image file is written.
 const SLOT_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+// ---------- what a fresh-reader test found (2026-12-15) ----------
+// Three made-up readers: Mei (an agent that answers customer emails and keeps an online
+// spreadsheet, on her laptop), Sam (a team on a cluster, code host and registry) and Ravi (a team
+// on one machine, strangers' content). Each check below is one finding of that test.
+const READERS = {
+  mei: { where: 'docker', who: 'me', meets: 'own', reach: ['model-api', 'online'], model: 'hosted', audit: 'no' },
+  sam: { where: 'kubernetes', who: 'team', meets: 'own', reach: ['model-api', 'code-host', 'registry'], model: 'hosted', audit: 'yes' },
+  ravi: { where: 'docker', who: 'team', meets: 'strangers', reach: ['model-api', 'code-host', 'registry'], model: 'hosted', audit: 'yes' },
+};
+async function testReader(id, lesson, url) {
+  const ix = (type) => lesson.sections.findIndex((x) => x.type === type);
+  const si = ix('situation');
+  const file = JSON.parse(await readFile(resolve(root, 'guide/lessons', lesson.sections[si].data), 'utf8'));
+  const sit = file.situation;
+  const S = `#s${si + 1}`;
+  const P = `#s${ix('plan') + 1}`;
+  const keyOf = (a) => sit.questions.map((q) => `${q.id}=${[].concat(a[q.id]).join(',')}`).join('&');
+  const reach = sit.questions.find((q) => q.id === 'reach');
+  const others = reach.choices.filter((c) => c.others).map((c) => c.id);
+
+  // 1. the six questions: a choice for email, documents or online services; a place that brings in
+  // what others wrote rates goal hijack not lower, whatever the third answer says, and the third
+  // question's card says so; the first question says what to pick if unsure
+  const online = reach.choices.find((c) => /email/i.test(c.label) && /online/i.test(c.label));
+  check('reader: question 4 offers "Email, documents or online services", with a note of its own', !!online && online.note && online.note.length > 40 && online.note !== reach.choices[0].note, online ? online.label : 'none');
+  check('reader: a code host, a package registry and online services are each marked as bringing in what others wrote', ['code-host', 'registry'].every((x) => others.includes(x)) && online && others.includes(online.id), others.join(' '));
+  for (const [who, a] of Object.entries(READERS)) {
+    const lv = resolveRules(file, a).level.get('ASI01');
+    check(`reader: ${who}'s answers rate goal hijack (ASI01) ${lv}, not lower`, lv && lv !== 'lower', lv);
+  }
+  {
+    const { page, context, problems } = await open(`${url}&${keyOf(READERS.mei)}`);
+    // the first answer in the row opens question 1; Next walks on to the others
+    let at = -1;
+    const card = async (i) => {
+      if (at < 0) await page.locator(`${S} .sit-sum-a[data-i="0"]`).click(), (at = 0);
+      for (; at < i; at++) {
+        await page.waitForTimeout(250);
+        await page.locator(`${S} .qz-next`).click();
+      }
+      await page.waitForTimeout(300);
+      return page.evaluate((S) => ({ chips: [...document.querySelectorAll(S + ' .qz-chips .chip')].map((c) => c.textContent.replace(/\s+/g, ' ').trim()), hint: (document.querySelector(S + ' .qz-hint')?.textContent || '').replace(/\s+/g, ' ').trim(), shown: !!document.querySelector(S + ' .qz-hint')?.offsetParent }), S);
+    };
+    const q1 = await card(0);
+    check('reader: question 1 says, in one plain line on its card, what to pick if unsure, and why', q1.shown && /not sure/i.test(q1.hint) && /laptop/i.test(q1.hint) && /docker/i.test(q1.hint), q1.hint);
+    const q3 = await card(2);
+    check('reader: question 3\'s card says a code host, a registry or online services means content others wrote, whatever is picked', q3.shown && /code host/i.test(q3.hint) && /registry/i.test(q3.hint) && /online/i.test(q3.hint) && /whatever/i.test(q3.hint), q3.hint);
+    const q4 = await card(3);
+    check('reader: question 4\'s card shows the email, documents or online services choice', q4.chips.some((c) => /email, documents or online services/i.test(c)), q4.chips.join(' | '));
+    const plan = await page.evaluate((P) => ({ asi01: document.querySelector(P + ' .rk[data-risk="ASI01"]')?.className || '', why: [...document.querySelectorAll(P + ' .wy')].map((w) => w.dataset.rule) }), P);
+    check('reader: Mei\'s plan rates goal hijack higher and names the online service among its reasons', /rk--higher/.test(plan.asi01) && plan.why.includes('reach-online'), `${plan.asi01} ${plan.why.join(' ')}`);
+    check('reader: the cards and the plan for Mei open with no page errors', problems.length === 0, problems.slice(0, 3).join(' | '));
+    await context.close();
+  }
+  {
+    const { page, context, problems } = await open(`${url}&${keyOf(READERS.sam)}`);
+    const why = await page.evaluate((P) => [...document.querySelectorAll(P + ' .wy')].map((w) => ({ id: w.dataset.rule, say: w.querySelector('.wy-say').textContent })), P);
+    const own = why.find((w) => w.id === 'meets-others-anyway');
+    check('reader: Sam\'s plan says, in its reasons, that a code host or registry counts as strangers\' content though he chose his own', !!own && /strangers/i.test(own.say) && !why.some((w) => w.id === 'meets-own'), why.map((w) => w.id).join(' '));
+    // the zone names stand clear of every box (3 pixels at least), on the cluster too, at each size
+    const legends = [];
+    for (const [w, hgt] of SIZES.filter(([w]) => w > 500)) {
+      await page.setViewportSize({ width: w, height: hgt });
+      await page.waitForTimeout(500);
+      const at = await page.evaluate((S) => {
+        const R = (e) => e.getBoundingClientRect();
+        const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > -3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > -3;
+        const boxes = [...document.querySelectorAll(S + ' .sit-plan .pn')];
+        return [...document.querySelectorAll(S + ' .sit-plan .pz-legend')].flatMap((lg) => boxes.filter((b) => hit(R(lg), R(b))).map((b) => `${lg.textContent.trim().slice(0, 40)} / ${b.dataset.node}`));
+      }, S);
+      legends.push(...at.map((x) => `${w}x${hgt}: ${x}`));
+    }
+    check('reader: on Sam\'s plan no zone\'s name touches a box at 1440 x 900, 1366 x 650 or 1280 x 580 ("On the cluster, outside the room" stands clear)', !legends.length, legends.join(' | '));
+    check('reader: Sam\'s plan opens with no page errors', problems.length === 0, problems.slice(0, 3).join(' | '));
+    await context.close();
+  }
+
+  // 2. the plan: the five checks that matter most first, the rest folded under one control; one
+  // recommendation for the first answer
+  {
+    const a = READERS.ravi;
+    const res = resolveRules(file, a);
+    const ranked = rankChecklist(res);
+    const { page, context, problems } = await open(`${url}&${keyOf(a)}`);
+    const read = () =>
+      page.evaluate((P) => {
+        const sec = document.querySelector(P);
+        const vis = (e) => !!e.offsetParent;
+        const more = sec.querySelector('.ck-more');
+        return {
+          shown: [...sec.querySelectorAll('.ck-item')].filter(vis).map((e) => e.id.replace(/^ck-/, '')),
+          all: [...sec.querySelectorAll('.ck-item')].map((e) => e.id.replace(/^ck-/, '')),
+          more: more ? { text: more.textContent.trim(), expanded: more.getAttribute('aria-expanded'), primary: !more.classList.contains('btn-quiet') } : null,
+          height: Math.round(sec.getBoundingClientRect().height),
+          href: sec.querySelector('.pl-kit a[download]')?.getAttribute('href') || '',
+        };
+      }, P);
+    const before = await read();
+    check(`reader: Ravi's plan shows the ${FIRST_CHECKS} checks that rank first for his answers, in rank order`, JSON.stringify(before.shown) === JSON.stringify(ranked.slice(0, FIRST_CHECKS)) && JSON.stringify(before.all) === JSON.stringify(ranked), before.shown.join(' '));
+    check(`reader: the rest are folded under one plain "Show all ${ranked.length} checks"`, !!before.more && before.more.text === `Show all ${ranked.length} checks` && before.more.expanded === 'false' && !before.more.primary, JSON.stringify(before.more));
+    if (before.more) await page.locator(`${P} .ck-more`).click();
+    await page.waitForTimeout(200);
+    const after = await read();
+    check('reader: pressing it shows every check, and says it can fold them again', !!after.more && after.shown.length === ranked.length && after.more.expanded === 'true' && /first five/i.test(after.more.text), JSON.stringify(after.more));
+    const st = await page.evaluate(async (h) => (await fetch(h)).status, after.href);
+    check('reader: the kit download link still answers', st === 200, `${after.href} ${st}`);
+    const advice = res.checklist.map((x) => sit.checklist[x].advises && sit.checklist[x].advises.where).filter(Boolean).map((w) => [].concat(w).join('+'));
+    check('reader: Ravi gets one recommendation for the first answer, the small virtual machine', advice.length > 0 && new Set(advice).size === 1 && advice[0] === 'microvm' && !res.checklist.includes('ck-team-one-machine'), advice.join(' '));
+    const why = await page.evaluate((P) => [...document.querySelectorAll(P + ' .wy-say')].map((w) => w.textContent).join(' '), P);
+    check('reader: the plan says in one line that strangers\' content counts for more than team size', /strangers' content counts for more than team size/.test(why), '');
+    console.log(`  (the plan for Ravi, folded: ${before.height} px at 1440 x 900)`);
+    check('reader: the plan for Ravi opens with no page errors', problems.length === 0, problems.slice(0, 3).join(' | '));
+    await context.close();
+  }
+
+  // 3. the tour on a wide screen: from the top of the section, every lit box comes into the
+  // window, and the reading column stays in view
+  for (const [w, hgt] of [[1440, 900], [1366, 650], [1280, 580]]) {
+    for (const who of ['mei', 'sam']) {
+      const { page, context, problems } = await open(`${url}&${keyOf(READERS[who])}`);
+      await page.setViewportSize({ width: w, height: hgt });
+      await page.waitForTimeout(300);
+      await page.evaluate((S) => document.querySelector(S).scrollIntoView({ block: 'start' }), S);
+      await page.waitForTimeout(300);
+      const n = await page.evaluate((S) => document.querySelectorAll(S + ' .sit-plan .pn[data-tour], ' + S + ' .sit-plan .pn').length, S);
+      const bad = [];
+      await page.locator(`${S} .tour-go`).click();
+      for (let k = 0; k < 14; k++) {
+        await page.waitForTimeout(900);
+        const t = await page.evaluate((S) => {
+          const R = (e) => e.getBoundingClientRect();
+          const top = R(document.querySelector('.bar')).bottom;
+          const lit = document.querySelector(S + ' .sit-plan .pn.is-tour');
+          const read = R(document.querySelector(S + ' .sit-read'));
+          const stage = R(document.querySelector(S + ' .sit-stage'));
+          const b = lit ? R(lit) : null;
+          return { on: !!lit, node: lit?.dataset.node, inWin: !!b && b.top >= top - 1 && b.bottom <= innerHeight + 1, inStage: !!b && b.top >= stage.top - 1 && b.bottom <= stage.bottom + 1, read: read.top >= top - 1 && read.top < innerHeight - 120, last: /Done/.test(document.querySelector(S + ' .tour-next').textContent) };
+        }, S);
+        if (!t.on) break;
+        if (!t.inWin || !t.inStage || !t.read) bad.push(`${k + 1} ${t.node} ${JSON.stringify(t)}`);
+        if (t.last) break;
+        await page.locator(`${S} .tour-next`).click();
+      }
+      check(`reader: tour ${w} x ${hgt}, ${who}'s answers, started from the top of the section: every lit box is in the window, the reading column too`, !bad.length && n > 0, bad.slice(0, 2).join(' || '));
+      if (problems.length) check(`reader: tour ${w} x ${hgt} no page errors`, false, problems.slice(0, 3).join(' | '));
+      await context.close();
+    }
+  }
+
+  // 4. the report: the made-up example is the first button, and the page says where the Inspector
+  // comes from, in the report section and in "where this goes further"
+  {
+    const { page, context, problems } = await open(url);
+    const R = `#s${ix('report') + 1}`;
+    const F = `#s${ix('further') + 1}`;
+    const got = await page.evaluate(({ R, F }) => {
+      const btns = [...document.querySelectorAll(R + ' .yr-btns .btn')];
+      const link = (S) => {
+        const a = document.querySelector(S + ' .get-it a');
+        return a ? { href: a.getAttribute('href'), line: a.closest('.get-it').textContent.replace(/\s+/g, ' ').trim() } : null;
+      };
+      return { first: btns[0] ? [...btns[0].classList].join(' ') : '', pick: document.querySelector(R + ' .yr-pick')?.className || '', report: link(R), further: link(F) };
+    }, { R, F });
+    check('reader: the report section\'s first, filled button is "Try a made-up example"; choosing a file is the quiet one', /yr-example/.test(got.first) && !/btn-quiet/.test(got.first) && /btn-quiet/.test(got.pick), JSON.stringify(got));
+    const URL = 'https://github.com/beese54/nvidia-openshell-architecture-lesson/tree/main/watch';
+    for (const [name, g] of [['report', got.report], ['further', got.further]]) check(`reader: the ${name} section says the Inspector is a separate program, on your own computer, its report kept there, with a link to it`, !!g && g.href === URL && /separate program/i.test(g.line) && /your own computer/i.test(g.line) && /never leaves/i.test(g.line), JSON.stringify(g));
+    // 5. the boundary is one picture, the floor; the journey says nothing about the author's machine
+    const words = await page.evaluate(() => document.body.innerText);
+    const wallish = words.match(/[^.]*\b(wall around the agent|microVM wall|kind of wall|wall: container|The room's wall)[^.]*/gi) || [];
+    check('reader: the boundary is the floor everywhere: no "wall around the agent", "kind of wall" or "the room\'s wall"', !wallish.length, wallish.slice(0, 2).join(' | '));
+    const jtext = lesson.sections[ix('journey')].steps.map((s) => s.text).join(' ');
+    check('reader: the journey no longer says "the author\'s machine showed"', !/author's machine showed/.test(jtext) && !/author's machine showed/.test(words), '');
+    check('reader: the report and further sections open with no page errors', problems.length === 0, problems.slice(0, 3).join(' | '));
+    await context.close();
+  }
+
+  // 5. the journey's Next is on the first screen when the journey is reached, on a short window
+  {
+    const { page, context } = await open(url);
+    const bad = [];
+    for (const [w, hgt] of [[1440, 900], [1366, 650], [1280, 580]]) {
+      await page.setViewportSize({ width: w, height: hgt });
+      await page.waitForTimeout(300);
+      const J = `#s${ix('journey') + 1}`;
+      await page.evaluate((J) => document.querySelector(J).scrollIntoView({ block: 'start' }), J);
+      await page.waitForTimeout(500);
+      const r = await page.evaluate((J) => {
+        const b = document.querySelector(J + ' .sb-next').getBoundingClientRect();
+        return { bottom: Math.round(b.bottom), h: innerHeight };
+      }, J);
+      if (r.bottom > r.h) bad.push(`${w}x${hgt}: Next ends at ${r.bottom} of ${r.h}`);
+    }
+    check('reader: the journey\'s Next is on the first screen on arrival at 1440 x 900, 1366 x 650 and 1280 x 580', !bad.length, bad.join(' | '));
+    await context.close();
+  }
+
+  // 5. on a phone the threat map names each risk, not only its number
+  {
+    const T = `#s${ix('threatMap') + 1}`;
+    const threats = JSON.parse(await readFile(resolve(root, 'guide/lessons', lesson.sections[ix('threatMap')].threats), 'utf8'));
+    const { page, context, problems } = await open(url, { mobile: true });
+    await page.evaluate((T) => document.querySelector(T).scrollIntoView({ block: 'start' }), T);
+    await page.waitForTimeout(500);
+    const keys = await page.evaluate((T) => [...document.querySelectorAll(T + ' .tm-key')].filter((k) => k.offsetParent && k.getBoundingClientRect().width > 0).map((k) => k.textContent.replace(/\s+/g, ' ').trim()), T);
+    const want = threats.items.map((x, i) => `${String(i + 1).padStart(2, '0')}${x.short}`);
+    check('reader: on a phone the threat map lists all ten risks by short name under the ring', JSON.stringify(keys.map((k) => k.replace(/\s/g, ''))) === JSON.stringify(want.map((k) => k.replace(/\s/g, ''))), keys.slice(0, 3).join(' | '));
+    if (keys.length) {
+      await page.locator(`${T} .tm-key`).nth(4).tap();
+      await page.waitForTimeout(300);
+      const now = await page.evaluate((T) => ({ risk: document.querySelector(T + ' .tm-panel').dataset.risk, pressed: document.querySelector(T + ' .tm-key[aria-pressed="true"]')?.dataset.risk, cap: document.querySelector(T + ' .tm-cap').textContent }), T);
+      check('reader: tapping a name picks that risk, and the caption names it', now.risk === threats.items[4].id && now.pressed === now.risk && now.cap.includes(threats.items[4].short), JSON.stringify(now));
+    }
+    check('reader: the phone threat map opens with no page errors', problems.length === 0, problems.slice(0, 3).join(' | '));
+    await context.close();
+  }
+}
+
 async function testPictures(id, lesson, url) {
   const si = lesson.sections.findIndex((x) => x.type === 'situation');
   const mi = lesson.sections.findIndex((x) => x.type === 'mnemonic');

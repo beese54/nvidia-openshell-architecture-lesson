@@ -119,7 +119,9 @@
 .sb-choose .sb-seen { color: #fff; border-color: rgba(255, 255, 255, 0.7); margin: 0; }
 
 .sb-dock { display: contents; }
-.sb-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: auto; padding-top: 18px; }
+/* Back and Next follow the panel's words, so they are on the first screen when the journey is
+   reached (not held at the foot of the picture, which a short window cuts off). */
+.sb-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: 0; padding-top: 18px; }
 .sb-controls [hidden] { display: none; }
 .sb-controls .btn { padding: 13px 16px 12px; }
 .sb-next .sb-next-t { opacity: 1; margin: 0; }

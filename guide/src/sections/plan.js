@@ -2,7 +2,9 @@
 //
 //   why it changed   every fired rule's own words, with the answers that made it fire and, beside
 //                    it, what its part of the picture adds: new, moved, now reads (concept B)
-//   the checklist    the fired rules' checklist items, in rule order, to tick off
+//   the checklist    the fired rules' checklist items, to tick off, most important for these
+//                    answers first (rankChecklist in src/rules.js): the first five in full, the
+//                    rest folded under one button, "Show all N checks"
 //   the risks        all ten risks, the ones these answers make higher first: each with how this
 //                    setup bears on it (the rules' risk notes), and the threat map's verdict and
 //                    the condition that verdict depends on
@@ -18,7 +20,7 @@ import { numberWord } from '../figure.js';
 import { depth } from '../state.js';
 import { dress } from '../cite.js';
 import { loadFile, setupFor } from '../setup.js';
-import { becauseOf, layersOf, variantChanges, LEVELS } from '../rules.js';
+import { becauseOf, layersOf, variantChanges, rankChecklist, FIRST_CHECKS, LEVELS } from '../rules.js';
 import { policyPath } from '../kit.js';
 import { lb, oursTag, gapTag, plainText, changeLine } from './situation.js';
 
@@ -54,6 +56,7 @@ export default {
     const body = wrap.querySelector('.pl-body');
     const answersEl = wrap.querySelector('.pl-answers');
     const ticked = new Set();
+    let allChecks = false; // the folded checks are shown
     const t = (s) => rich(s, lesson);
     const mark = (rows, kind) => (rows && rows.length ? rich(`{{${[].concat(rows).join(',')}}}`, lesson, kind ? { kind } : {}) : '');
     const sitWrap = [...document.querySelectorAll('.sec')].find((x) => x.dataset.type === 'situation');
@@ -62,6 +65,12 @@ export default {
     change.addEventListener('click', (e) => {
       e.preventDefault();
       sitWrap?.scrollIntoView({ behavior: ctx.reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    });
+    body.addEventListener('click', (ev) => {
+      const b = ev.target.closest('.ck-more');
+      if (!b) return;
+      allChecks = !allChecks;
+      showChecks(b);
     });
     body.addEventListener('change', (ev) => {
       const box = ev.target.closest('input[data-ck]');
@@ -72,6 +81,15 @@ export default {
     });
 
     const labelOf = (q) => [].concat(S.answers.value[q.id]).map((id) => q.choices.find((c) => c.id === id).label);
+
+    // The checks past the first five: folded, or shown, under one plain button.
+    function showChecks(b = body.querySelector('.ck-more')) {
+      const rest = body.querySelector('.ck-rest');
+      if (!rest || !b) return;
+      rest.hidden = !allChecks;
+      b.setAttribute('aria-expanded', String(allChecks));
+      b.textContent = allChecks ? `Show only the first ${numberWord(FIRST_CHECKS)}` : `Show all ${S.res.checklist.length} checks`;
+    }
 
     function paintCount() {
       const n = S.res.checklist.length;
@@ -157,16 +175,18 @@ export default {
       answersEl.innerHTML = qs.map((q, i) => `<li><span class="q-n">${i + 1}</span><span class="sr">${esc(q.ask)} </span>${labelOf(q).map(esc).join(' + ')}</li>`).join('');
 
       const why = res.on.filter((r) => r.say && !(r.set && r.set.verdict)).map(whyHtml).join('');
-      const ck = res.checklist
-        .map((id) => {
-          const c = sit.checklist[id];
-          return `<li class="ck-item${c.ours ? ' is-ours' : ''}${c.gap ? ' has-gap' : ''}" id="ck-${esc(id)}">
-            <label><input type="checkbox" data-ck="${esc(id)}"${ticked.has(id) ? ' checked' : ''}><span class="ck-box" aria-hidden="true"></span><span class="ck-text">${plainText(c.text, lesson)}</span></label>
-            <p class="ck-why">${c.ours ? oursTag('ours') : ''}${c.gap ? gapTag : ''}${plainText(c.why, lesson)}${mark(c.rows)}${c.gap ? mark(c.gap, 'gap') : ''}</p>
-            ${c.detail ? `<p class="ck-detail d2"><span class="tag">The detail</span>${t(c.detail)}</p>` : ''}
-          </li>`;
-        })
-        .join('');
+      const ckItem = (id) => {
+        const c = sit.checklist[id];
+        return `<li class="ck-item${c.ours ? ' is-ours' : ''}${c.gap ? ' has-gap' : ''}" id="ck-${esc(id)}">
+          <label><input type="checkbox" data-ck="${esc(id)}"${ticked.has(id) ? ' checked' : ''}><span class="ck-box" aria-hidden="true"></span><span class="ck-text">${plainText(c.text, lesson)}</span></label>
+          <p class="ck-why">${c.ours ? oursTag('ours') : ''}${c.gap ? gapTag : ''}${plainText(c.why, lesson)}${mark(c.rows)}${c.gap ? mark(c.gap, 'gap') : ''}</p>
+          ${c.detail ? `<p class="ck-detail d2"><span class="tag">The detail</span>${t(c.detail)}</p>` : ''}
+        </li>`;
+      };
+      // the items in the order the plan ranks them: the first five, then the rest, folded
+      const ranked = rankChecklist(res);
+      const first = ranked.slice(0, FIRST_CHECKS).map(ckItem).join('');
+      const rest = ranked.slice(FIRST_CHECKS).map(ckItem).join('');
       const rank = (x) => LEVELS.indexOf(res.level.get(x.id) || 'same');
       const risks = [...threats.items].sort((a, b) => rank(a) - rank(b)).map((x, i) => riskHtml(x, i)).join('');
       const counts = LEVELS.map((l) => [l, threats.items.filter((x) => (res.level.get(x.id) || 'same') === l).length]);
@@ -179,8 +199,10 @@ export default {
         </section>
         <section class="pl-block" aria-labelledby="pl-ck-h">
           <h3 id="pl-ck-h">Before you let it run <span class="ck-count"></span></h3>
-          <p class="pl-lead">A finished list is not a promise that nothing can go wrong. It means the limits on this page are ones you chose.</p>
-          <ol class="ck">${ck}</ol>
+          <p class="pl-lead">${ranked.length > FIRST_CHECKS ? `The first ${numberWord(FIRST_CHECKS)} matter most for your answers: the checks for the risks your answers make higher come first, then those your answers added. ` : ''}A finished list is not a promise that nothing can go wrong. It means the limits on this page are ones you chose.</p>
+          <ol class="ck">${first}</ol>
+          ${rest ? `<ol class="ck ck-rest" id="pl-ck-rest" start="${FIRST_CHECKS + 1}" hidden>${rest}</ol>
+          <p class="ck-more-w"><button type="button" class="btn btn-quiet ck-more" aria-expanded="false" aria-controls="pl-ck-rest">Show all ${ranked.length} checks</button></p>` : ''}
         </section>
         <section class="pl-block" aria-labelledby="pl-rk-h">
           <h3 id="pl-rk-h">The ${numberWord(threats.items.length)} risks, for your answers</h3>
@@ -196,6 +218,7 @@ export default {
           <p class="pl-lead pl-kit"><a href="${esc(policyPath(sit, res.policy))}" download>Download this policy</a> as one file, with the sources of every part in comments. Not run: it has not been checked with OpenShell’s lint or prover.</p>
         </section>`;
       paintCount();
+      showChecks();
       dress(body);
     }
     S.subscribe(paint);

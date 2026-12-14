@@ -140,6 +140,33 @@ export function resolve(file, answers) {
   return { answers: structuredClone(answers), on, variantIds, touched, nodes, edges: live, checklist: uniq('checklist'), policy: arrangePolicy(uniq('policy'), sit.policyBlocks || {}), verdict, notes, level };
 }
 
+// The checklist in the order the plan shows it, most important for these answers first. The plan
+// shows the first FIRST_CHECKS and folds the rest under "Show all N checks"; the starter kit keeps
+// the same order. The rule, applied in turn:
+//   1. an item named by more of the risks these answers rate "higher" comes first (a higher risk's
+//      notes name the items that act on it);
+//   2. then an item that an answer brought (a fired rule that reads at least one question gives
+//      it) comes before one that every setup gets;
+//   3. then the order the rules give (res.checklist).
+// A stable sort on whole numbers: the same answers always give the same order.
+// tools/check-situation.mjs ranks the same way on its own, and tools/check-rules-agree.mjs
+// compares the two for every combination.
+export const FIRST_CHECKS = 5;
+export const readsAnswer = (rule) => [...alternatives(rule.when), ...alternatives(rule.unless)].some((c) => c && Object.keys(c).length > 0);
+export function rankChecklist(res) {
+  const weight = new Map(res.checklist.map((id) => [id, 0]));
+  for (const [risk, lv] of res.level) {
+    if (lv !== 'higher') continue;
+    const named = new Set((res.notes.get(risk) || []).flatMap((n) => n.checklist || []));
+    for (const id of named) if (weight.has(id)) weight.set(id, weight.get(id) + 1);
+  }
+  const specific = new Set(res.on.filter(readsAnswer).flatMap((r) => (r.set && r.set.checklist) || []));
+  return res.checklist
+    .map((id, i) => ({ id, i, w: weight.get(id), s: specific.has(id) ? 0 : 1 }))
+    .sort((a, b) => b.w - a.w || a.s - b.s || a.i - b.i)
+    .map((x) => x.id);
+}
+
 // What one rule's variant does to the base picture, in the reader's words: places that are new,
 // places moved, places and paths that now read differently.
 export function variantChanges(rule, file, res) {
@@ -148,7 +175,8 @@ export function variantChanges(rule, file, res) {
   const out = [];
   for (const id of v.show || []) if (res.nodes.has(id) && res.nodes.get(id).visible) out.push({ type: 'new', id });
   for (const id of v.hide || []) if (res.nodes.has(id)) out.push({ type: 'gone', id });
-  for (const id of Object.keys(v.move || {})) if (res.nodes.has(id)) out.push({ type: 'moved', id });
+  // (a place that is not drawn is not said to move: a variant may make room for a place another answer adds)
+  for (const id of Object.keys(v.move || {})) if (res.nodes.has(id) && res.nodes.get(id).visible) out.push({ type: 'moved', id });
   for (const [id, r] of Object.entries(v.rename || {})) {
     const n = res.nodes.get(id);
     if (!n) continue;

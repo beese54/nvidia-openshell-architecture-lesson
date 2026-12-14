@@ -3,7 +3,7 @@
 # these answers", as one file. It is a starting point to read and adapt, not a guarantee that a
 # setup is safe. A line the page marks as yours is an example (a host name, a program) to replace
 # with your own.
-# Which answers it is for: 64 of the 1024 combinations of the guide's six questions; index.json in
+# Which answers it is for: 64 of the 2048 combinations of the guide's six questions; index.json in
 # this folder lists every one under "combinations". In short, the parts beyond the base
 # (pb-version, pb-files, pb-landlock) are: pb-net-none, given when reach includes "Nothing". It
 # has none of: pb-provider-rules, pb-network, pb-model-local, pb-model-local-cluster, pb-registry,

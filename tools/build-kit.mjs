@@ -2,7 +2,7 @@
 // Writes the starter kit, guide/kit/, from guide/lessons/parts/situation.json: the starter policy
 // and the checklist the plan section shows, as files a reader can take away.
 //
-// Every one of the 1,024 combinations of answers is resolved with the page's own resolver
+// Every one of the 2,048 combinations of answers is resolved with the page's own resolver
 // (guide/src/rules.js) and its text taken as the page shows it (tools/kit-source.mjs). Then:
 //
 //   policies/<parts>.yaml   one file per distinct policy (24 today), named by guide/src/kit.js
@@ -15,9 +15,11 @@
 //                           network rules together under one network_policies part), so the file
 //                           is a policy OpenShell will read, and the build fails on a key that
 //                           appears twice (PL2).
-//   checklist/<item>.md     one file per checklist item (44), not one per checklist: the answers
-//                           give 768 distinct checklists, almost one per combination, so the items
-//                           are written once and index.json lists each checklist as items in order
+//   checklist/<item>.md     one file per checklist item (46), not one per checklist: the answers
+//                           give hundreds of distinct checklists, so the items are written once and
+//                           index.json lists each checklist as items in the plan's order (most
+//                           important for these answers first; the plan shows the first five and
+//                           folds the rest)
 //   index.json              every combination (written as the page's address writes the answers)
 //                           with its policy file and its checklist; every policy with its parts
 //                           and the answers it is for; the questions and their choices
@@ -179,7 +181,7 @@ export async function build() {
   const j = (x) => JSON.stringify(x);
   const out = [];
   out.push('{');
-  out.push(`  "about": ${j(`The starter kit of the guide's plan section, for OpenShell ${OPENSHELL}. Find your answers under "combinations" (written as the page's address writes them: question=choice, the choices of the multi question joined with commas). "policy" is the file to start from. "checklist" is a number in "checklist.lists": that list's numbers point into "checklist.items", and each item is the file checklist/<item>.md; put the item files together in that order, under the heading, to get your checklist.`)},`);
+  out.push(`  "about": ${j(`The starter kit of the guide's plan section, for OpenShell ${OPENSHELL}. Find your answers under "combinations" (written as the page's address writes them: question=choice, the choices of the multi question joined with commas). "policy" is the file to start from. "checklist" is a number in "checklist.lists": that list's numbers point into "checklist.items", and each item is the file checklist/<item>.md; put the item files together in that order, under the heading, to get your checklist. The order is the plan's: most important for your answers first (the checks for the risks your answers make higher, then those your answers added); the plan shows the first five and folds the rest.`)},`);
   out.push(`  "openshell": ${j(OPENSHELL)},`);
   out.push(`  "lintAndProver": "not run",`);
   out.push(`  "notRun": ${j(NOT_RUN)},`);

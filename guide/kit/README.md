@@ -2,18 +2,20 @@
 
 These are the starter rules and the checklist from the guide's plan section ("Your plan, for
 these answers"), as files you can keep. They hold the same words the page shows. A check
-(`tools/check-kit.mjs`) compares them with the page for every one of the 1,024 ways to answer
+(`tools/check-kit.mjs`) compares them with the page for every one of the 2,048 ways to answer
 the six questions, so the files and the page cannot drift apart.
 
 ## What is here
 
 - `policies/` holds the starter policies: one OpenShell policy file for each different set of
-  starter rules the answers can give (24 in all). Each file opens with comments that say what it
+  starter rules the answers can give (28 in all). Each file opens with comments that say what it
   is, which answers it is for, and the rows of the guide's record of the OpenShell docs that each
   part and each setting comes from.
-- `checklist/` holds the checklist items: one small file per item (44 in all). Most ways of
-  answering give a checklist of their own (768 different lists), so the items are kept once each
-  and `index.json` says which items make up your list, in order.
+- `checklist/` holds the checklist items: one small file per item (46 in all). Many ways of
+  answering give a checklist of their own (864 different lists), so the items are kept once each
+  and `index.json` says which items make up your list, in order. The order is the plan's: the
+  checks for the risks your answers make higher first, then those your answers added, then the
+  rest. The plan shows the first five and folds the others under "Show all".
 - `index.json` lists every way of answering, with the policy file and the checklist for it.
 
 ## Starting points, not a guarantee
