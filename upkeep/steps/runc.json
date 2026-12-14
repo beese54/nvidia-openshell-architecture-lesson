@@ -1,0 +1,109 @@
+{
+  "part": "runc",
+  "title": "runc",
+  "whoRuns": "owner",
+  "offered": true,
+  "source": "github.com/opencontainers/runc",
+  "channel": "unknown on 2026-12-14 (inventory: reported by the engine; no package listed). On Docker's apt repository runc ships inside containerd.io, so it cannot be upgraded on its own there (Docker's packaging, not in the evidence rows; confirm in the rehearsal).",
+  "howUpdated": "The operating system's package manager, through the package that carries runc. OpenShell does not ship or update it (UP summary table, row 'Host parts'); it only requires Docker Engine 28.0 or later (UP107).",
+  "stops": {
+    "what": "Every room: runc starts every container. Upgrading the package that carries it restarts containerd and the engine.",
+    "howLong": null,
+    "howLongWhy": "Not documented. Measured in the rehearsal.",
+    "rows": [
+      "UP107"
+    ]
+  },
+  "wayBack": {
+    "openshell": "Not covered by OpenShell's docs (UP summary table, row 'Host parts').",
+    "ours": "The whole-distribution snapshot (steps/snapshot.json), restored with go-back.mjs.",
+    "rows": []
+  },
+  "firstRun": {
+    "path": "the installed 1.5.x to the approved release",
+    "notes": [
+      "One runc advisory covers a 1.5 release older than 1.5.3 by version number: GHSA-g2c3-j8g3-7gpw (CVE-2026-119101, high), fixed in 1.5.3; the 1.5.3 note gives checkpoint and restore as the affected use (VS97).",
+      "runc 1.5.3 pins the library moby/sys/user v0.4.0, inside two library advisories: GHSA-ffh6-8jcg-cjmw (CVE-2026-135844) and GHSA-mjcv-p78q-w5fw (CVE-2026-61801). Moving to 1.5.3 closes the first runc advisory and NOT these two; of the released versions only 1.6.0 pins the fixed library (VS132 to VS136).",
+      "Since 1.6.0 the 1.5 line receives only security and significant bug fixes (VS28)."
+    ],
+    "rows": [
+      "VS28",
+      "VS97",
+      "VS132",
+      "VS133",
+      "VS134",
+      "VS135",
+      "VS136"
+    ]
+  },
+  "steps": [
+    {
+      "id": "find-channel",
+      "argv": [
+        "dpkg-query",
+        "-S",
+        "bin/runc"
+      ],
+      "explain": {
+        "dpkg-query": "ask the package database (reads only)",
+        "-S": "which installed package owns a file whose path ends like this",
+        "bin/runc": "the runc program"
+      },
+      "why": "If no package owns runc, STOP: these steps do not fit, and how runc was installed must be found first. Type 'stop'. If containerd.io owns it, the upgrade is a containerd.io upgrade.",
+      "rows": []
+    },
+    {
+      "id": "list-versions",
+      "argv": [
+        "apt-cache",
+        "show",
+        "containerd.io"
+      ],
+      "explain": {
+        "apt-cache": "read the package lists (changes nothing)",
+        "show": "show each offered version's details",
+        "containerd.io": "the package that carries runc on Docker's channel"
+      },
+      "why": "Find the containerd.io version that carries runc {version}. If none does, STOP: there is no package for the approved runc.",
+      "rows": []
+    },
+    {
+      "id": "install",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "--only-upgrade",
+        "containerd.io={aptVersion}"
+      ],
+      "explain": {
+        "sudo": "run as administrator",
+        "apt-get": "the package installer",
+        "install": "install the package named",
+        "--only-upgrade": "only upgrade what is installed",
+        "containerd.io={aptVersion}": "the package version from the step before, which carries the approved runc"
+      },
+      "why": "Install exactly that package version. containerd and the engine restart; every room stops.",
+      "rows": []
+    },
+    {
+      "id": "check-version",
+      "argv": [
+        "curl",
+        "-s",
+        "--unix-socket",
+        "/run/docker-openshell.sock",
+        "http://localhost/version"
+      ],
+      "explain": {
+        "curl": "send one request",
+        "-s": "quietly",
+        "--unix-socket": "through a socket file on this machine",
+        "/run/docker-openshell.sock": "the engine's socket that OpenShell's Docker driver uses",
+        "http://localhost/version": "ask the engine for its versions, runc included; reads only"
+      },
+      "why": "runc must report the approved version.",
+      "rows": []
+    }
+  ]
+}

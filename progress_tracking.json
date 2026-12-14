@@ -1,0 +1,315 @@
+{
+  "updated": "2026-12-14",
+  "plan": "tasks/todo.md, Plan 3",
+  "tasks": [
+    {
+      "id": "G00",
+      "step": "P0 Ground",
+      "task": "Match the playbook; research the reference engine, this page's facts, OWASP primary sources and current OpenShell docs",
+      "status": "done"
+    },
+    {
+      "id": "G01",
+      "step": "P0 Ground",
+      "task": "Blueprint files and Plan 3",
+      "status": "done"
+    },
+    {
+      "id": "G02",
+      "step": "P0 Ground",
+      "task": "Stop 1: the author approved the plan, the five decisions, and added the Inspector and Upkeep",
+      "status": "done"
+    },
+    {
+      "id": "G03",
+      "step": "P1 Evidence",
+      "task": "Clone OpenShell at v0.1.12 outside the repo; new audit rows with file and line",
+      "status": "done"
+    },
+    {
+      "id": "G04",
+      "step": "P1 Evidence",
+      "task": "Re-check each 0.1.2 row the guide reuses against 0.1.12 (done when the content names them)",
+      "status": "done"
+    },
+    {
+      "id": "G05",
+      "step": "P1 Evidence",
+      "task": "OWASP rows from the PDF text; three incident rows from pages read in full",
+      "status": "done"
+    },
+    {
+      "id": "G23",
+      "step": "P1 Evidence",
+      "task": "Read-only inventory of the author's machine (evidence/inventory_2026-12-14.md, kept locally and git-ignored)",
+      "status": "done"
+    },
+    {
+      "id": "G24",
+      "step": "P1 Evidence",
+      "task": "Rows for stated gaps, and for how each part is updated, verified and rolled back (UP)",
+      "status": "done"
+    },
+    {
+      "id": "G25",
+      "step": "P1 Evidence",
+      "task": "Rows for where each component publishes vulnerabilities, and current versions (VS)",
+      "status": "done"
+    },
+    {
+      "id": "G26",
+      "step": "P1 Evidence",
+      "task": "Weak-point register draft from the rows: every stage, every component, the people (WP)",
+      "status": "done"
+    },
+    {
+      "id": "G27",
+      "step": "P1 Evidence",
+      "task": "tools/check-audit.mjs: every quoted line is at the cited place",
+      "status": "done"
+    },
+    {
+      "id": "G06",
+      "step": "P1 Evidence",
+      "task": "Fresh agent attacks the verified rows; fix or downgrade",
+      "status": "done"
+    },
+    {
+      "id": "G32",
+      "step": "P1 Evidence",
+      "task": "Secret scan with self-test, allow list, and commit and push hooks",
+      "status": "done"
+    },
+    {
+      "id": "G33",
+      "step": "P1 Evidence",
+      "task": "Apply the four reviews to the rows; reconcile the register; checker at 0 problems",
+      "status": "done"
+    },
+    {
+      "id": "G34",
+      "step": "P1 Evidence",
+      "task": "contrib/: contribution rules, candidates still true on main, drafts (nothing filed)",
+      "status": "done"
+    },
+    {
+      "id": "G07",
+      "step": "P2 Content",
+      "task": "Copy the engine into guide/ at a recorded commit; serve, shot and self-test tools working",
+      "status": "done"
+    },
+    {
+      "id": "G08",
+      "step": "P2 Content",
+      "task": "Lesson file: parts, analogy, mnemonic, glossary, inherited sections",
+      "status": "done"
+    },
+    {
+      "id": "G09",
+      "step": "P2 Content",
+      "task": "Lesson file: topology and variants, situation questions and rules, threats",
+      "status": "done"
+    },
+    {
+      "id": "G10",
+      "step": "P2 Content",
+      "task": "Validator extended; claims tool; two fixtures of a different shape",
+      "status": "done"
+    },
+    {
+      "id": "G11",
+      "step": "P3 Concepts",
+      "task": "Scoring sheet, then three concept pages by three agents",
+      "status": "done"
+    },
+    {
+      "id": "G12",
+      "step": "P3 Concepts",
+      "task": "Contact sheet, my scores, borrow list; design note for the Inspector and Upkeep; Stop 2: the author picks the look and approves the two designs",
+      "status": "done"
+    },
+    {
+      "id": "G13",
+      "step": "P4 Hero",
+      "task": "Diagram module at four sizes; state and citation modules",
+      "status": "done"
+    },
+    {
+      "id": "G14",
+      "step": "P5 Layers",
+      "task": "Inherited sections with the new content, one at a time",
+      "status": "done"
+    },
+    {
+      "id": "G15",
+      "step": "P5 Layers",
+      "task": "Threat map section",
+      "status": "done"
+    },
+    {
+      "id": "G16",
+      "step": "P5 Layers",
+      "task": "Situation and plan sections; decoders fed by the answers",
+      "status": "done"
+    },
+    {
+      "id": "G17",
+      "step": "P5 Layers",
+      "task": "Self-test by real clicks, keys, hover and taps at four sizes",
+      "status": "in progress"
+    },
+    {
+      "id": "G18",
+      "step": "P6 Media",
+      "task": "Mnemonic drawings with link sentences; slots; image prompts",
+      "status": "done"
+    },
+    {
+      "id": "G19",
+      "step": "P7 Kit",
+      "task": "Starter policies and checklist as files; lint and prover if they can run safely",
+      "status": "done"
+    },
+    {
+      "id": "G28",
+      "step": "P5 Layers",
+      "task": "Weak-point map section and report section",
+      "status": "done"
+    },
+    {
+      "id": "G35",
+      "step": "P5 Layers",
+      "task": "'How it keeps itself safe' loop section and 'Where this goes further' section",
+      "status": "done"
+    },
+    {
+      "id": "G36",
+      "step": "P5 Layers",
+      "task": "Two depths on every section; no command at the first depth; 'what this means for me' line",
+      "status": "done"
+    },
+    {
+      "id": "G29",
+      "step": "P8 Inspector",
+      "task": "The checker in watch/, run for real on Docker on WSL 2",
+      "status": "done"
+    },
+    {
+      "id": "G30",
+      "step": "P9 Upkeep",
+      "task": "Manifest, in-sandbox self-check and proposal, second opinion, approve/apply/roll-back scripts",
+      "status": "done"
+    },
+    {
+      "id": "G31",
+      "step": "P9 Upkeep",
+      "task": "First real run: the out-of-date container engine and OpenShell, approved by the author",
+      "status": "todo"
+    },
+    {
+      "id": "G20",
+      "step": "P10 Verify",
+      "task": "Fresh-reader test with three made-up situations",
+      "status": "todo"
+    },
+    {
+      "id": "G21",
+      "step": "P10 Verify",
+      "task": "Fresh reviewer attacks every 'contains' verdict; planted weaknesses found; tampering from inside a sandbox fails; Stop 3: the author reads the page",
+      "status": "todo"
+    },
+    {
+      "id": "G22",
+      "step": "P11 Publish",
+      "task": "Licence, README, commits, push on the author's word, live check",
+      "status": "todo"
+    },
+    {
+      "id": "G37",
+      "step": "P12 Contribute",
+      "task": "Send contributions upstream one at a time, each with the author's go-ahead; security items by the private route",
+      "status": "todo"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "Where the page is built",
+      "recommended": "this repo, guide/ folder, engine copied in",
+      "answer": "as recommended (2026-12-14)"
+    },
+    {
+      "id": "D2",
+      "question": "Which OWASP list is the spine",
+      "recommended": "Top 10 for Agentic Applications 2026",
+      "answer": "as recommended (2026-12-14)"
+    },
+    {
+      "id": "D3",
+      "question": "Which OpenShell version",
+      "recommended": "0.1.12 from docs and source; no upgrade of the installed 0.1.2",
+      "answer": "as recommended (2026-12-14)"
+    },
+    {
+      "id": "D4",
+      "question": "Who picks the look",
+      "recommended": "the author, from three concept pages",
+      "answer": "as recommended (2026-12-14)"
+    },
+    {
+      "id": "D5",
+      "question": "Licence for the page content",
+      "recommended": "CC BY-SA 4.0",
+      "answer": "as recommended (2026-12-14)"
+    },
+    {
+      "id": "D6",
+      "question": "The look of the page (Stop 2)",
+      "answer": "A, the stack, with the borrows listed in guide/docs/01-concepts.md (2026-12-14)"
+    },
+    {
+      "id": "D7",
+      "question": "Who runs host-part patches after approval",
+      "answer": "The author runs them; the script snapshots, explains each step and waits. Revisit once the way back has worked once (2026-12-14)"
+    },
+    {
+      "id": "D8",
+      "question": "First real Upkeep run",
+      "answer": "This machine: Docker Engine, containerd, runc and OpenShell 0.1.2 to 0.1.12, snapshot first, way back shown on a copy first, the author approving each step at the time (2026-12-14)"
+    },
+    {
+      "id": "D9",
+      "question": "How often the Inspector runs",
+      "answer": "Weekly on a schedule, and before and after every change (2026-12-14)"
+    }
+  ],
+  "notes": [
+    "Facts about OpenShell 0.1.12 gathered in P0 were read through a summarising tool; none may appear on the page until P1 gives it a file-and-line citation.",
+    "No page code is written before G02 is answered.",
+    "The clone of OpenShell v0.1.12 is at .cache/openshell-v0.1.12 (commit 2b9b5356), ignored by git.",
+    "Work is on the local branch safe-room-guide; nothing is pushed. 1,117 evidence rows in tasks/audit_v12; node tools/check-audit.mjs must report 0 problems.",
+    "Decided 2026-12-14: the machine inventory and parts list stay local (git-ignored); the version rows are written for any version below a stated one; tools/check-public.mjs guards the push.",
+    "Git hooks are on (core.hooksPath = tools/hooks). A commit or push that adds a secret or a personal detail is refused.",
+    "guide/ holds the engine copied from the lesson repo at commit 9fc7ab00 (see guide/ENGINE.md). guide/lessons/osi-model.json is a fixture to be replaced by the real lesson.",
+    "Reviews applied to all eight row files (2026-12-14): about 215 rows corrected, 240 added, 1616 rows in all, checker at 0 problems. Rows whose meaning changed are marked in each file's change log.",
+    "contrib/: 52 candidates, 41 still on OpenShell main on 2026-12-14; seven drafted as issue plus pull request, two as discussion items. Nothing sent. 13 possible-security rows are in contrib/private/ (git-ignored).",
+    "Publish gate: tasks/audit_v12/WP.md and INF rows hold untested reasoning about OpenShell security controls. Before any push, decide with the author which of these are public, and report privately first where one is reproduced.",
+    "tasks/design_inspector_upkeep.md is the design note for Stop 2; no Inspector or Upkeep code before the author approves it.",
+    "Lesson cites ten 0.1.2 rows (Z1, W3, W7, W8, N4, N5, N15, P2, H2, Z4): G04 re-checks these against 0.1.12 once the situation data lists its own.",
+    "Engine does not yet render: citation lists (shown as raw braces), parts[].stops, detail, forMe; the hero counts the warm-up recall as the question total. All are Phase 4 and 5 work.",
+    "Situation data: 1,024 answer combinations checked by tools/check-situation.mjs. Policy text is written from the PL rows and has not been run through openshell policy lint (0.1.12 is not installed here): that is G19.",
+    "Verdict discipline: no risk is given \"contains\", in the threat map or in any situation. The threat map will add a second mark, works as shipped or needs a setting.",
+    "Register reconciled (2026-12-14): 362 weak points, 118 changed, 1 withdrawn, 38 added; 1,655 rows in all, checker at 0 problems.",
+    "Reused 0.1.2 rows re-checked (tasks/audit_v12/reuse_check.md): 9 of 10 hold in 0.1.12 docs or code, Z4 can only be confirmed by a run. Nothing was run on 0.1.12.",
+    "Concepts scored 2026-12-14: A stack 77, B floor plan 75, C under pressure 73. My pick A, with borrows from B and C (guide/docs/01-concepts.md). Waiting on the author at Stop 2.",
+    "Stop 2 passed 2026-12-14: look A with borrows; Inspector and Upkeep design approved with D7 to D9. Inspector and Upkeep code may now be written.",
+    "Page foundation built on concept A (2026-12-14): source marks in every section, the detail switch, forMe lines, situation and plan sections. Self-test 168 passed; rules agree with the checker on all 1,024 combinations.",
+    "Inspector built (2026-12-14): 189 checks for 320 machine-checkable entries, 112 with positive controls, 649 tests. Default run never starts a stopped WSL distribution. Reports are git-ignored; only fingerprints are committed.",
+    "Publish gate addition, settled 2026-12-14: the watch/ and upkeep/ test fixtures now use invented versions, and upkeep/manifest.json is git-ignored (upkeep/manifest.example.json is tracked).",
+    "Withheld for a private report, 2026-12-14: 32 weak points out of every published file (stubs remain); their Inspector checks run from a git-ignored add-on. Published total 330.",
+    "Upkeep built and tested on fixtures (2026-12-14): 84 tests. Nothing run on the machine. Open items for the real run are in upkeep/README.md.",
+    "Threat map, loop and further sections built (2026-12-14). Page jump fixed at its cause (sections slid while the test tapped). Self-test 289 passed in three runs. Round 2 (pictures, storyboard journey, fewer stacks) awaits the author: tasks/todo.md.",
+    "Round 2 built (2026-12-14): the journey is a storyboard with a choice of ending; the setup has a Start here picture, a picture per question and a guided tour of the plan; the phrase and loop no longer repeat the stack. 26 author-generated pictures as web copies (2.2 MB); originals stay local. Self-test 485 passed twice. Next: Stop 3, the author reads the whole page.",
+    "Weak-point map, report reader and starter kit built (2026-12-14). Self-test 615 passed. Publish gate additions: guide/data/withheld.json must list every item reported privately to OpenShell before any push; the example report and the weak-point map publish register text, decided with the author together with WP.md."
+  ]
+}

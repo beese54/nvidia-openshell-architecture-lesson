@@ -1,0 +1,44 @@
+{
+  "part": "wsl-kernel",
+  "title": "The WSL 2 kernel",
+  "whoRuns": "owner",
+  "offered": false,
+  "notOfferedWhy": "Design note: 'to be confirmed in testing before it is offered'. No documented way to roll a WSL kernel back was found (VS115), and the snapshot holds the distribution, not the kernel, which belongs to Windows. apply.mjs refuses this part until this file says offered: true after a rehearsal.",
+  "source": "github.com/microsoft/WSL2-Linux-Kernel",
+  "channel": "wsl (shipped inside a WSL release; Windows updates it)",
+  "howUpdated": "WSL updates itself and its kernel with wsl --update; --web-download fetches from GitHub instead of the Microsoft Store (VS34). The kernel ships inside a WSL release (VS35).",
+  "stops": {
+    "what": "Everything in WSL: the new kernel is used only after every distribution is stopped and started again.",
+    "howLong": null,
+    "howLongWhy": "Not documented. Measured in the rehearsal.",
+    "rows": ["VS34", "VS35"]
+  },
+  "wayBack": {
+    "openshell": "Not covered by OpenShell's docs (UP summary table, row 'Host parts').",
+    "ours": "None yet. No documented way to roll the WSL kernel back was found (VS115). The distribution snapshot does not contain the kernel.",
+    "rows": ["VS115"]
+  },
+  "steps": [
+    {
+      "id": "read-version",
+      "argv": ["wsl.exe", "--version"],
+      "explain": { "wsl.exe": "the Windows program that manages WSL", "--version": "print WSL's version and its kernel's version; starts nothing" },
+      "why": "Confirm the kernel you are moving from.",
+      "rows": []
+    },
+    {
+      "id": "update",
+      "argv": ["wsl.exe", "--update"],
+      "explain": { "wsl.exe": "the Windows program that manages WSL", "--update": "install the newest WSL release, and the kernel it ships (VS34)" },
+      "why": "The documented way. The newest kernel tag can ship only in a pre-release WSL (VS91): the second opinion refuses that case.",
+      "rows": ["VS34", "VS91"]
+    },
+    {
+      "id": "restart-wsl",
+      "argv": ["wsl.exe", "--shutdown"],
+      "explain": { "wsl.exe": "the Windows program that manages WSL", "--shutdown": "stop every distribution and the WSL virtual machine; the next start uses the new kernel" },
+      "why": "The new kernel is used only after a full restart of WSL. Every room stops.",
+      "rows": []
+    }
+  ]
+}

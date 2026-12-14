@@ -1,0 +1,417 @@
+{
+ "about": "A planted, clean OpenShell 0.1.12 machine for tools/check-inspector.mjs. Nothing here comes from a real system: every command output and every feed answer is made up in the shape the real one has. Each control in controls.json changes this copy a little (a planted weakness, or a clean case) and says which answer the check must give. Command values: a string is stdout with exit 0; {code, stdout, stderr} is a failed command; {timeout: true} never answers; {json: ...} is stdout written as JSON. Feed values: JSON or text; {status: N} is an HTTP error. Files (gateway.toml, gateway.env, metadata.json) are planted as file contents, and the test applies the allow-listed grep patterns to them, so a value the patterns do not select never reaches the Inspector.",
+ "commands": {
+  "wsl-list": "  NAME            STATE           VERSION\n* Ubuntu-Dev    Running         2\n",
+  "wsl-version": "WSL version: 3.2.7.0\nKernel version: 6.18.64.2-1\n",
+  "desktop-version": {
+   "code": 1,
+   "stderr": "ERROR: The system was unable to find the specified registry key or value."
+  },
+  "home": "/home/user\n",
+  "id": "uid=1000(user) gid=1000(user) groups=1000(user),27(sudo)\n",
+  "uname": "6.18.64.2-microsoft-standard-WSL2\n",
+  "os-release": "PRETTY_NAME=\"Ubuntu 24.04.9 LTS\"\nVERSION_ID=\"24.04\"\n",
+  "wsl-conf": "[boot]\nsystemd=true\n[automount]\nenabled=false\n",
+  "lsm": "lockdown,capability,landlock,yama,apparmor",
+  "openshell-version": "openshell 0.1.12\n",
+  "openshell-pkg": "openshell 0.1.12-1 install ok installed\n",
+  "snap-openshell": {
+   "code": 1,
+   "stderr": "stat: cannot statx '/snap/bin/openshell': No such file or directory"
+  },
+  "gateway-unit": "LoadState=loaded\nFragmentPath=/home/user/.config/systemd/user/openshell-gateway.service\nActiveState=active\n",
+  "gateway-process": "openshell      812    3600\n",
+  "list-config": "700 user user d 4096 1765000000.0 /home/user/.config/openshell\n600 user user f 290 1765000000.0 /home/user/.config/openshell/gateway.toml\n600 user user f 120 1765000000.0 /home/user/.config/openshell/gateway.env\n700 user user d 4096 1765000000.0 /home/user/.config/openshell/gateways/openshell/mtls\n600 user user f 1200 1765000000.0 /home/user/.config/openshell/gateways/openshell/mtls/tls.key\n",
+  "list-state": "700 user user d 4096 1765000000.0 /home/user/.local/state/openshell\n700 user user d 4096 1765000000.0 /home/user/.local/state/openshell/tls\n700 user user d 4096 1765000000.0 /home/user/.local/state/openshell/tls/jwt\n600 user user f 1700 1765000000.0 /home/user/.local/state/openshell/tls/jwt/signing.pem\n600 user user f 450 1765000000.0 /home/user/.local/state/openshell/tls/jwt/public.pem\n700 user user d 4096 1765000000.0 /home/user/.local/state/openshell/gateway\n600 user user f 98304 1765000000.0 /home/user/.local/state/openshell/gateway/openshell.db\n",
+  "listeners": "LISTEN 0      4096       127.0.0.1:17670      0.0.0.0:*\n",
+  "docker-group": "docker:x:999:\n",
+  "openshell-status": "Server Status\n\n  Gateway: openshell\n  Server: https://127.0.0.1:17670\n  Status: Connected\n  Version: 0.1.12\n  Authentication: Authenticated (mTLS transport)\n",
+  "settings-global": {
+   "json": {
+    "settings": {
+     "agent_policy_proposals_enabled": false,
+     "proposal_approval_mode": "manual",
+     "ocsf_json_enabled": true,
+     "ocsf_schema_version": "<unset>"
+    }
+   }
+  },
+  "sandbox-list": "NAME   STATUS   AGE\ndev    Ready    2h\n",
+  "provider-list": "NAME        TYPE        KEYS\nanthropic   anthropic   1\n",
+  "profile-vars": {
+   "code": 1,
+   "stdout": ""
+  },
+  "policy-global": {
+   "code": 1,
+   "stderr": "Error: no global policy revision found"
+  },
+  "repo-stat": {
+   "code": 1,
+   "stderr": "stat: cannot statx '/mnt/c/repo/watch': No such file or directory"
+  },
+  "socket-stat": "660 root docker socket 1765000000 /run/docker-openshell.sock\n",
+  "engine-version": {
+   "json": {
+    "Platform": {
+     "Name": "Docker Engine - Community"
+    },
+    "Version": "29.10.2",
+    "Components": [
+     {
+      "Name": "Engine",
+      "Version": "29.10.2"
+     },
+     {
+      "Name": "containerd",
+      "Version": "v2.4.3"
+     },
+     {
+      "Name": "runc",
+      "Version": "1.6.0"
+     }
+    ]
+   }
+  },
+  "engine-info": {
+   "json": {
+    "SecurityOptions": [
+     "name=apparmor",
+     "name=seccomp,profile=builtin",
+     "name=userns",
+     "name=cgroupns"
+    ]
+   }
+  },
+  "policy-sandbox:dev": {
+   "json": {
+    "sandbox": "dev",
+    "revision": 3,
+    "policy": {
+     "filesystem_policy": {
+      "read_only": [
+       "/usr",
+       "/lib"
+      ],
+      "read_write": [
+       "/sandbox",
+       "/tmp"
+      ]
+     },
+     "landlock": {
+      "compatibility": "hard_requirement"
+     },
+     "process": {
+      "run_as_user": "sandbox",
+      "run_as_group": "sandbox"
+     },
+     "network_policies": {
+      "github": {
+       "binaries": [
+        {
+         "path": "/usr/bin/git"
+        }
+       ],
+       "endpoints": [
+        {
+         "host": "api.github.com",
+         "port": 443,
+         "protocol": "rest",
+         "enforcement": "enforce",
+         "rules": [
+          {
+           "allow": {
+            "method": "GET",
+            "path": "/repos/acme/app/**"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "settings-sandbox:dev": {
+   "json": {
+    "settings": {}
+   }
+  }
+ },
+ "files": {
+  "gateway-toml": "[openshell]\nversion = 2\n\n[openshell.gateway]\nsupervisor_network_mode = \"bridge\"\nenable_loopback_service_http = false\nimage_pull_policy = \"if_not_present\"\noperator_enabled = false\nenable_secret_reveal = false\nallow_unauthenticated_users = false\nssh_session_ttl_secs = 3600\nallow_driver_config = false\nenable_bind_mounts = false\npolicy_validation_failure_mode = \"fail_closed\"\nproxy_connect_by_hostname = false\nenable_sandbox_updates = false\ncapture_setting_values = true\n\n[openshell.gateway.resource_admission]\nenabled = true\n\n[openshell.gateway_jwt]\nttl_secs = 3600\n\n[openshell.drivers.docker]\nsocket_path = \"/run/docker-openshell.sock\"\n\n[openshell.otlp]\nendpoint = \"https://collector.internal:4317\"\n\n[openshell.ocsf_log]\npath = \"/var/log/openshell/ocsf.jsonl\"\n",
+  "gateway-env": "OPENSHELL_COMPUTE_DRIVER=docker\nOPENSHELL_GATEWAY_CONFIG=/home/user/.config/openshell/gateway.toml\nOPENSHELL_TELEMETRY_ENABLED=false\n",
+  "gateway-metadata": "{\n  \"name\": \"openshell\",\n  \"gateway_endpoint\": \"https://127.0.0.1:17670\",\n  \"is_remote\": false,\n  \"auth_mode\": \"mtls\"\n}\n"
+ },
+ "feeds": {
+  "https://api.github.com/repos/ai-openshell/openshell/releases?per_page=100": [
+   {
+    "tag_name": "v0.1.12",
+    "published_at": "2026-12-08T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": ""
+   },
+   {
+    "tag_name": "v0.1.11",
+    "published_at": "2026-11-20T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": ""
+   },
+   {
+    "tag_name": "v0.1.8",
+    "published_at": "2026-10-30T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": ""
+   },
+   {
+    "tag_name": "v0.1.6",
+    "published_at": "2026-10-15T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": ""
+   },
+   {
+    "tag_name": "v0.1.5",
+    "published_at": "2026-10-08T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": ""
+   },
+   {
+    "tag_name": "v0.1.2",
+    "published_at": "2026-09-28T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": ""
+   }
+  ],
+  "https://api.github.com/repos/ai-openshell/openshell/security-advisories?per_page=100": [
+   {
+    "ghsa_id": "GHSA-94c7-w546-2p4f",
+    "severity": "medium",
+    "state": "published",
+    "description": "A sandbox start-up flaw.",
+    "vulnerabilities": [
+     {
+      "package": {
+       "name": "openshell-sandbox"
+      },
+      "vulnerable_version_range": "<= 0.1.7",
+      "patched_versions": "0.1.8"
+     }
+    ]
+   },
+   {
+    "ghsa_id": "GHSA-ph5m-9489-x9qm",
+    "severity": "medium",
+    "state": "published",
+    "description": "Provider credentials flaw.",
+    "vulnerabilities": [
+     {
+      "package": {
+       "name": "openshell"
+      },
+      "vulnerable_version_range": ">= 0.1.5, <= 0.1.7",
+      "patched_versions": "0.1.8"
+     }
+    ]
+   },
+   {
+    "ghsa_id": "GHSA-rh98-cmrc-mr4w",
+    "severity": "medium",
+    "state": "published",
+    "description": "Network policy flaw.",
+    "vulnerabilities": [
+     {
+      "package": {
+       "name": "openshell"
+      },
+      "vulnerable_version_range": ">= 0.1.4, < 0.1.7",
+      "patched_versions": "0.1.7"
+     }
+    ]
+   }
+  ],
+  "https://api.github.com/repos/moby/moby/releases?per_page=100": [
+   {
+    "tag_name": "docker-v29.10.2",
+    "published_at": "2026-12-10T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": "Update bundled BuildKit to fix CVE-2026-90001."
+   },
+   {
+    "tag_name": "docker-v29.8.2",
+    "published_at": "2026-10-01T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": "Security fix for CVE-2026-92543."
+   },
+   {
+    "tag_name": "docker-v29.7.4",
+    "published_at": "2026-08-20T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": ""
+   }
+  ],
+  "https://api.github.com/repos/moby/moby/security-advisories?per_page=100": [
+   {
+    "ghsa_id": "GHSA-7cfq-22r6-qp73",
+    "cve_id": "CVE-2026-92543",
+    "severity": "high",
+    "state": "published",
+    "description": "",
+    "vulnerabilities": [
+     {
+      "package": {
+       "name": "github.com/docker/docker"
+      },
+      "vulnerable_version_range": "< 29.8.2",
+      "patched_versions": "29.8.2"
+     }
+    ]
+   }
+  ],
+  "https://raw.githubusercontent.com/moby/moby/master/project/BRANCHES-AND-TAGS.md": "# Branches and tags\n\n| Branch | State |\n|---|---|\n| docker-29.x | Maintained |\n| docker-28.x | End of Life |\n",
+  "https://api.github.com/repos/containerd/containerd/releases?per_page=100": [
+   {
+    "tag_name": "v2.4.3",
+    "published_at": "2026-12-03T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": ""
+   },
+   {
+    "tag_name": "v2.3.8",
+    "published_at": "2026-11-20T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": ""
+   },
+   {
+    "tag_name": "v2.3.2",
+    "published_at": "2026-08-12T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": ""
+   }
+  ],
+  "https://api.github.com/repos/containerd/containerd/security-advisories?per_page=100": [
+   {
+    "ghsa_id": "GHSA-pg57-6jwg-q645",
+    "severity": "medium",
+    "state": "published",
+    "description": "",
+    "vulnerabilities": [
+     {
+      "package": {
+       "name": "github.com/containerd/containerd/v2"
+      },
+      "vulnerable_version_range": ">= 2.0.0 < 2.0.13, >= 2.3.0, < 2.3.6",
+      "patched_versions": "2.0.13, 2.3.6, 2.4.1"
+     }
+    ]
+   }
+  ],
+  "https://api.github.com/repos/opencontainers/runc/releases?per_page=100": [
+   {
+    "tag_name": "v1.6.0",
+    "published_at": "2026-11-27T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": ""
+   },
+   {
+    "tag_name": "v1.5.3",
+    "published_at": "2026-11-05T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": ""
+   },
+   {
+    "tag_name": "v1.5.2",
+    "published_at": "2026-08-05T00:00:00Z",
+    "prerelease": false,
+    "draft": false,
+    "body": ""
+   }
+  ],
+  "https://api.github.com/repos/opencontainers/runc/security-advisories?per_page=100": [
+   {
+    "ghsa_id": "GHSA-g2c3-j8g3-7gpw",
+    "severity": "high",
+    "state": "published",
+    "description": "",
+    "vulnerabilities": [
+     {
+      "package": {
+       "name": "github.com/opencontainers/runc"
+      },
+      "vulnerable_version_range": ">= 1.5.0, < 1.5.3",
+      "patched_versions": "1.5.3"
+     }
+    ]
+   }
+  ],
+  "https://raw.githubusercontent.com/opencontainers/runc/v1.6.0/go.mod": "module github.com/opencontainers/runc\n\nrequire (\n\tgithub.com/moby/sys/user v0.5.1\n)\n",
+  "https://raw.githubusercontent.com/opencontainers/runc/v1.5.3/go.mod": "module github.com/opencontainers/runc\n\nrequire (\n\tgithub.com/moby/sys/user v0.4.0\n)\n",
+  "https://raw.githubusercontent.com/opencontainers/runc/v1.5.2/go.mod": "module github.com/opencontainers/runc\n\nrequire (\n\tgithub.com/moby/sys/user v0.4.0\n)\n",
+  "https://api.github.com/repos/moby/sys/security-advisories?per_page=100": [
+   {
+    "ghsa_id": "GHSA-ffh6-8jcg-cjmw",
+    "severity": "medium",
+    "state": "published",
+    "description": "",
+    "vulnerabilities": [
+     {
+      "package": {
+       "name": "github.com/moby/sys/user"
+      },
+      "vulnerable_version_range": "<= 0.4.0",
+      "patched_versions": "0.5.0"
+     }
+    ]
+   }
+  ],
+  "https://api.github.com/repos/microsoft/WSL2-Linux-Kernel/releases?per_page=30": [
+   {
+    "tag_name": "linux-msft-wsl-6.18.64.2",
+    "published_at": "2026-12-11T00:00:00Z",
+    "prerelease": false,
+    "draft": false
+   },
+   {
+    "tag_name": "linux-msft-wsl-6.18.52.3",
+    "published_at": "2026-11-01T00:00:00Z",
+    "prerelease": false,
+    "draft": false
+   }
+  ],
+  "https://api.github.com/repos/microsoft/WSL/releases?per_page=30": [
+   {
+    "tag_name": "3.2.7",
+    "prerelease": false,
+    "draft": false,
+    "body": "Update the Linux kernel to 6.18.64.2"
+   }
+  ],
+  "https://www.kernel.org/releases.json": {
+   "releases": [
+    {
+     "version": "6.18.67",
+     "moniker": "longterm",
+     "released": {
+      "isodate": "2026-12-06"
+     },
+     "iseol": false
+    }
+   ]
+  }
+ },
+ "osv": {}
+}

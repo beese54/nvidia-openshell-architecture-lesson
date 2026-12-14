@@ -1,0 +1,4 @@
+{
+  "about": "Releases the second opinion refuses even when they exist, are newer and come from the pinned source: withdrawn, compromised or broken releases. Add one line per release with the row or page that says so. The second opinion also refuses, without a line here, a target that is inside an advisory range the current version is not (the change would bring in a known flaw), a draft or a pre-release, and a WSL kernel that ships only in a pre-release WSL (VS91). Empty on 2026-12-14: no withdrawn release of the five host parts was found in the evidence rows. The pattern this list exists for is the Trivy case (VS65, VS110), where named versions were compromised for a window.",
+  "releases": []
+}

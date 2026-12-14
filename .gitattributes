@@ -1,2 +1,12 @@
-* text=auto
+# Every file keeps Unix line endings on every machine: several checks compare text exactly
+# (the rules check, the Upkeep parts list, the starter kit), and a Windows checkout would
+# otherwise rewrite them with CRLF.
+* text=auto eol=lf
 *.sh text eol=lf
+
+# Shell scripts and git hooks must keep Unix line endings, or they do not run.
+tools/hooks/* text eol=lf
+
+# The starter kit is checked byte for byte against the page (tools/check-kit.mjs), and readers
+# download it: Unix line endings on every machine.
+guide/kit/** text eol=lf

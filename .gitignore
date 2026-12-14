@@ -1,1 +1,24 @@
 local/
+.cache/
+node_modules/
+contrib/private/
+# The Inspector: a report describes a real machine; the cache holds public feed answers
+watch/reports/
+watch/cache/
+
+# Upkeep: the agent's proposal and the second opinion (copied out of the room), logs, the feed cache, test scratch
+upkeep/inbox/
+upkeep/log/
+upkeep/cache/
+upkeep/.test-tmp/
+
+# The author's full-size generated pictures; only the web copies (.webp) are published
+guide/media/*/originals/
+
+# The author's writing workspace: voice profile, material bank and post drafts. Personal; never published.
+content/
+
+# One machine's own inventory and parts list: they say which versions it runs, so they stay on it.
+# Commit-ready examples with invented values: evidence/inventory.example.md, upkeep/manifest.example.json
+evidence/inventory_*.md
+upkeep/manifest.json

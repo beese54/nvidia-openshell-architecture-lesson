@@ -1,0 +1,6 @@
+# One line per Inspector run: the run time, the SHA-256 of the report (.json and .txt), of the
+# Inspector code (every file in watch/ except reports/, cache/ and this file) and of the register.
+# This is the second copy of each report's fingerprint (the design's Level 1): commit and push it.
+# 2026-12-14: two earlier lines were removed; they came from code that has since been changed
+# (it started a stopped distribution and read gateway.env whole).
+2026-12-14T14:06:01+08:00  report=91043538ff20436e3d3e6072e527bc38a290452595c975a16c2698582bad784e  text=76cd0972763208619f4d3d86662b537fcf374fb04b70fb078fb9abf824defb3f  code=5ecdbbd0ba6d2b80a541851421e30e5368bb0c98e2815f4a6b5fbbea2eae204e  register=0e01a3638009ed1cf9163224253c073a5e4264c1481c12edf62c811001c7d3dd  file=2026-12-14-3.json

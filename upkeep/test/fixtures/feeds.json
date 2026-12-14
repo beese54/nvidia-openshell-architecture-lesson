@@ -1,0 +1,58 @@
+{
+  "about": "Planted feed answers for tools/check-upkeep.mjs. Versions, ids, ranges and dates follow the VS rows read on 2026-12-14 (runc: VS90, VS97, VS132 to VS136; OpenShell: VS5 to VS7, VS92; Docker Engine: VS88, VS94; containerd: VS89, VS96; WSL kernel: VS91). Two entries exist only for tests: runc v1.5.0 and a go.mod for v1.5.9, a tag with no release. Nothing here is fetched; the tests answer from this file.",
+  "feeds": {
+    "https://api.github.com/repos/opencontainers/runc/releases?per_page=100": [
+      { "tag_name": "v1.6.0", "published_at": "2026-11-27T21:17:46Z", "prerelease": false, "draft": false, "html_url": "https://github.com/opencontainers/runc/releases/tag/v1.6.0", "body": "This release includes github.com/moby/sys/user v0.5.1, which fixes the CVE-2026-135844 issue." },
+      { "tag_name": "v1.5.3", "published_at": "2026-11-12T09:30:30Z", "prerelease": false, "draft": false, "html_url": "https://github.com/opencontainers/runc/releases/tag/v1.5.3", "body": "This release includes a fix for the following high-severity security issue: CVE-2026-119101, affecting users who checkpoint and restore containers." },
+      { "tag_name": "v1.5.2", "published_at": "2026-08-05T01:36:25Z", "prerelease": false, "draft": false, "html_url": "https://github.com/opencontainers/runc/releases/tag/v1.5.2", "body": "" },
+      { "tag_name": "v1.5.0", "published_at": "2026-06-01T00:00:00Z", "prerelease": false, "draft": false, "html_url": "https://github.com/opencontainers/runc/releases/tag/v1.5.0", "body": "" }
+    ],
+    "https://api.github.com/repos/opencontainers/runc/security-advisories?per_page=100": [
+      { "ghsa_id": "GHSA-g2c3-j8g3-7gpw", "cve_id": "CVE-2026-119101", "severity": "high", "state": "published", "published_at": "2026-11-12T09:34:20Z", "summary": "malicious image can bind-mount an arbitrary host directory into a container across checkpoint/restore", "description": "", "vulnerabilities": [ { "package": { "name": "github.com/opencontainers/runc" }, "vulnerable_version_range": ">= 1.5.0-rc.1, < 1.5.3", "patched_versions": "1.5.3" } ] }
+    ],
+    "https://raw.githubusercontent.com/opencontainers/runc/v1.5.0/go.mod": "module github.com/opencontainers/runc\n\nrequire (\n\tgithub.com/moby/sys/user v0.4.0\n)\n",
+    "https://raw.githubusercontent.com/opencontainers/runc/v1.5.2/go.mod": "module github.com/opencontainers/runc\n\nrequire (\n\tgithub.com/moby/sys/user v0.4.0\n)\n",
+    "https://raw.githubusercontent.com/opencontainers/runc/v1.5.3/go.mod": "module github.com/opencontainers/runc\n\nrequire (\n\tgithub.com/moby/sys/user v0.4.0\n)\n",
+    "https://raw.githubusercontent.com/opencontainers/runc/v1.5.9/go.mod": "module github.com/opencontainers/runc\n\nrequire (\n\tgithub.com/moby/sys/user v0.5.1\n)\n",
+    "https://raw.githubusercontent.com/opencontainers/runc/v1.6.0/go.mod": "module github.com/opencontainers/runc\n\nrequire (\n\tgithub.com/moby/sys/user v0.5.1\n)\n",
+    "https://api.github.com/repos/moby/sys/security-advisories?per_page=100": [
+      { "ghsa_id": "GHSA-ffh6-8jcg-cjmw", "cve_id": "CVE-2026-135844", "severity": "medium", "state": "published", "published_at": "2026-11-24T00:00:00Z", "summary": "sys/user: incomplete mitigation of unbounded passwd/group file reads", "description": "", "vulnerabilities": [ { "package": { "name": "github.com/moby/sys/user" }, "vulnerable_version_range": "<= v0.5.0", "patched_versions": "v0.5.1" } ] },
+      { "ghsa_id": "GHSA-mjcv-p78q-w5fw", "cve_id": "CVE-2026-61801", "severity": "medium", "state": "published", "published_at": "2026-06-25T00:00:00Z", "summary": "Possible DoS via unbounded parsing of user and group database files", "description": "", "vulnerabilities": [ { "package": { "name": "github.com/moby/sys/user" }, "vulnerable_version_range": "<= v0.4.0", "patched_versions": "v0.4.1" } ] }
+    ],
+    "https://api.github.com/repos/ai-openshell/openshell/releases?per_page=100": [
+      { "tag_name": "v0.1.12", "published_at": "2026-12-08T21:06:04Z", "prerelease": false, "draft": false, "html_url": "https://github.com/ai-openshell/openshell/releases/tag/v0.1.12", "body": "" },
+      { "tag_name": "v0.1.8", "published_at": "2026-11-10T18:14:42Z", "prerelease": false, "draft": false, "html_url": "https://github.com/ai-openshell/openshell/releases/tag/v0.1.8", "body": "" },
+      { "tag_name": "v0.1.7", "published_at": "2026-11-03T19:24:39Z", "prerelease": false, "draft": false, "html_url": "https://github.com/ai-openshell/openshell/releases/tag/v0.1.7", "body": "" },
+      { "tag_name": "v0.1.2", "published_at": "2026-09-28T03:58:00Z", "prerelease": false, "draft": false, "html_url": "https://github.com/ai-openshell/openshell/releases/tag/v0.1.2", "body": "" }
+    ],
+    "https://api.github.com/repos/ai-openshell/openshell/security-advisories?per_page=100": [
+      { "ghsa_id": "GHSA-94c7-w546-2p4f", "cve_id": null, "severity": "medium", "state": "published", "summary": "Sandbox Landlock policy follows a workload-planted symlink at the working directory on later exec sessions", "description": "Earlier releases: Unknown — needs the same file comparison.", "vulnerabilities": [ { "package": { "name": "openshell-sandbox" }, "vulnerable_version_range": ">= 0.1.0, <= 0.1.7", "patched_versions": "0.1.8" } ] },
+      { "ghsa_id": "GHSA-ph5m-9489-x9qm", "cve_id": null, "severity": "medium", "state": "published", "summary": "Credential boundary bypass: provider secrets resolved into any request location and reflected to the sandboxed agent", "description": "The first affected release is unknown.", "vulnerabilities": [ { "package": { "name": "openshell-sandbox" }, "vulnerable_version_range": ">= 0.1.5, <= 0.1.7", "patched_versions": "0.1.8" } ] },
+      { "ghsa_id": "GHSA-rh98-cmrc-mr4w", "cve_id": null, "severity": "medium", "state": "published", "summary": "Policy DNS destination authorization", "description": "OpenShell v0.1.6 is confirmed affected. The first affected release is unknown.", "vulnerabilities": [ { "package": { "name": "openshell-sandbox" }, "vulnerable_version_range": ">= 0.1.6, < 0.1.7", "patched_versions": "0.1.7" } ] }
+    ],
+    "https://api.github.com/repos/moby/moby/releases?per_page=100": [
+      { "tag_name": "docker-v29.10.2", "published_at": "2026-12-10T21:46:02Z", "prerelease": false, "draft": false, "html_url": "https://github.com/moby/moby/releases/tag/docker-v29.10.2", "body": "" },
+      { "tag_name": "docker-v29.8.2", "published_at": "2026-09-30T20:28:33Z", "prerelease": false, "draft": false, "html_url": "https://github.com/moby/moby/releases/tag/docker-v29.8.2", "body": "" },
+      { "tag_name": "docker-v29.7.4", "published_at": "2026-08-20T17:05:26Z", "prerelease": false, "draft": false, "html_url": "https://github.com/moby/moby/releases/tag/docker-v29.7.4", "body": "" }
+    ],
+    "https://api.github.com/repos/moby/moby/security-advisories?per_page=100": [
+      { "ghsa_id": "GHSA-7cfq-22r6-qp73", "cve_id": "CVE-2026-92543", "severity": "high", "state": "published", "summary": "Docker Engine insecure-registry fallback via malicious DNS responses", "description": "", "vulnerabilities": [ { "package": { "name": "github.com/docker/docker" }, "vulnerable_version_range": "< 29.8.2", "patched_versions": "29.8.2" } ] },
+      { "ghsa_id": "GHSA-6jhp-7446-hf7f", "cve_id": "CVE-2026-115538", "severity": "high", "state": "published", "summary": "Race in docker cp lets a container write through read-only bind mounts", "description": "", "vulnerabilities": [ { "package": { "name": "github.com/docker/docker" }, "vulnerable_version_range": "< 29.9.3", "patched_versions": "29.9.3" } ] }
+    ],
+    "https://api.github.com/repos/containerd/containerd/releases?per_page=100": [
+      { "tag_name": "v2.3.8", "published_at": "2026-12-03T05:39:33Z", "prerelease": false, "draft": false, "html_url": "https://github.com/containerd/containerd/releases/tag/v2.3.8", "body": "" },
+      { "tag_name": "v2.3.2", "published_at": "2026-08-12T20:49:28Z", "prerelease": false, "draft": false, "html_url": "https://github.com/containerd/containerd/releases/tag/v2.3.2", "body": "" }
+    ],
+    "https://api.github.com/repos/containerd/containerd/security-advisories?per_page=100": [
+      { "ghsa_id": "GHSA-pg57-6jwg-q645", "cve_id": "CVE-2026-53493", "severity": "medium", "state": "published", "summary": "Image-pull DoS via crafted OCI index graph amplification", "description": "", "vulnerabilities": [ { "package": { "name": "github.com/containerd/containerd/v2" }, "vulnerable_version_range": ">= 2.3.0, < 2.3.6", "patched_versions": "2.4.1, 2.3.6, 2.2.9, 2.0.13" } ] }
+    ],
+    "https://api.github.com/repos/microsoft/WSL2-Linux-Kernel/releases?per_page=30": [
+      { "tag_name": "linux-msft-wsl-6.18.64.2", "published_at": "2026-12-11T00:33:58Z", "prerelease": false, "draft": false, "html_url": "https://github.com/microsoft/WSL2-Linux-Kernel/releases/tag/linux-msft-wsl-6.18.64.2" },
+      { "tag_name": "linux-msft-wsl-6.18.52.3", "published_at": "2026-10-27T20:49:21Z", "prerelease": false, "draft": false, "html_url": "https://github.com/microsoft/WSL2-Linux-Kernel/releases/tag/linux-msft-wsl-6.18.52.3" }
+    ],
+    "https://api.github.com/repos/microsoft/WSL/releases?per_page=30": [
+      { "tag_name": "3.1.0", "prerelease": true, "draft": false, "body": "Update Microsoft.WSL.Kernel to 6.18.64.2" },
+      { "tag_name": "3.0.5", "prerelease": false, "draft": false, "body": "Update Microsoft.WSL.Kernel version to 6.18.52.3-1" }
+    ]
+  }
+}

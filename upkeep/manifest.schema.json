@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "upkeep/manifest.schema.json",
+  "title": "Upkeep manifest: every component in use, one per line",
+  "description": "Checked by upkeep/lib/common.mjs checkManifest (Node has no schema validator built in) and by tools/check-upkeep.mjs, which also checks that the file is written one component per line.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["about", "components"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "about": { "type": "string" },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["part", "name", "kind", "version", "digest", "channel", "seen", "evidence"],
+        "properties": {
+          "part": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,40}$", "description": "Short name; unique. The parts Upkeep can change are openshell, docker-engine, containerd, runc, wsl-kernel, agent-image and agent-policy." },
+          "name": { "type": "string" },
+          "kind": { "enum": ["host", "agent", "os", "tool"], "description": "host: Level 1, the owner runs the steps. agent: applied by script beside the running room. os and tool: listed, never changed by Upkeep." },
+          "version": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9.:+~-]{1,80}$", "description": "As read on the machine. Null only with a note saying why. For agent-image and agent-policy: sha256:<64 hex>." },
+          "digest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$", "description": "SHA-256 of what is installed, where one exists. Null only with a note saying why." },
+          "channel": { "type": "string", "description": "How it was installed: deb, rpm, snap, wsl, windows, apt, openshell-sandbox, openshell-policy, or unknown." },
+          "source": { "type": "string", "pattern": "^[a-z0-9.-]+(/[A-Za-z0-9._-]+){1,3}$", "description": "The pinned source the second opinion checks releases against, e.g. github.com/opencontainers/runc." },
+          "seen": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "evidence": { "type": "string" },
+          "note": { "type": "string" },
+          "room": { "type": ["string", "null"], "pattern": "^[a-z0-9][a-z0-9-]{0,62}$", "description": "Agent parts only: the sandbox name now in use." }
+        },
+        "allOf": [
+          { "if": { "properties": { "version": { "type": "null" } } }, "then": { "required": ["note"] } },
+          { "if": { "properties": { "digest": { "type": "null" } } }, "then": { "required": ["note"] } }
+        ]
+      }
+    }
+  }
+}

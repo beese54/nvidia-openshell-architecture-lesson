@@ -1,0 +1,1283 @@
+{
+  "schema": 1,
+  "id": "openshell-safe-room",
+  "meta": {
+    "kicker": "Agent safety · OpenShell 0.1.12",
+    "title": "A safe room for an AI agent",
+    "promise": "An agent that works for you will read things written by strangers. See the eight layers that keep it in one room, and what each layer does not stop.",
+    "minutes": 20,
+    "pictures": true,
+    "describes": "NVIDIA OpenShell 0.1.12, read from its docs and source. Rows with ids like N5 or W3 are observations of 0.1.2 on one machine.",
+    "sources": [
+      {
+        "label": "NVIDIA OpenShell, docs and source at tag v0.1.12",
+        "url": "https://github.com/NVIDIA/OpenShell/tree/v0.1.12"
+      },
+      {
+        "label": "OWASP Top 10 for Agentic Applications 2026 (CC BY-SA 4.0)",
+        "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+      },
+      {
+        "label": "The deep dive: OpenShell 0.1.2, part by part, as seen on one machine",
+        "url": "../index.html"
+      }
+    ]
+  },
+  "shape": "stack",
+  "partWord": "layer",
+  "traveller": "one request from the agent",
+  "analogy": {
+    "title": "A safe room in a building",
+    "intro": "Picture a room inside a building. The agent works in the room. Whatever it wants from outside has to pass a guard at the only hatch."
+  },
+  "parts": [
+    {
+      "id": "boundary",
+      "n": 1,
+      "name": "Boundary",
+      "short": "The wall around the agent's work. {{RT16,RT31}}",
+      "plain": "The agent runs in a sealed space, and every program it starts stays inside. {{RT3}} The [[guard|supervisor]] stands on the other side. {{RT2,RT5}} In most setups the space is a [[container]]. {{RT16,RT24}} You can ask for a [[microVM]]: a small virtual machine for each agent. {{RT30,RT31}}",
+      "analogy": "The floor the whole room stands on.",
+      "stops": "The agent's programs starting outside the room: every one of them runs inside the wall. {{RT3}}",
+      "examples": [
+        "container",
+        "microVM"
+      ],
+      "facts": [
+        {
+          "label": "In the room",
+          "value": "the floor"
+        },
+        {
+          "label": "Does not stop",
+          "value": "Our reading: a container shares your machine's kernel, so a flaw in the kernel could get past every layer above it. {{Z1,RT122}} OpenShell's docs say a microVM gives stronger isolation than a container alone. {{RT121}} Stronger is not total. {{RT84}}"
+        },
+        {
+          "label": "How we know",
+          "value": "Read in OpenShell's docs and code for version 0.1.12. {{RT16,RT31}} The shared-kernel point is our own reasoning, first made for Docker on 0.1.2 and made again from the 0.1.12 rows. {{Z1,RT122}}"
+        }
+      ],
+      "forMe": "Ask which kind of wall your setup uses: a container or a microVM. {{RT16,RT31}}",
+      "detail": "On Docker and Podman the boundary is a container. {{RT16,RT24}} The microVM driver is opt-in: it must be named in `compute_driver` or in `OPENSHELL_COMPUTE_DRIVER`. {{RT30}} The support matrix lists MicroVM as supported and the VM driver's own README marks it experimental. {{RT29}} A microVM needs KVM on Linux or Hypervisor.framework on Apple Silicon macOS. {{RT32}}",
+      "rows": [
+        "RT2",
+        "RT3",
+        "RT5",
+        "RT16",
+        "RT24",
+        "RT29",
+        "RT30",
+        "RT31",
+        "RT32",
+        "Z1"
+      ]
+    },
+    {
+      "id": "fence",
+      "n": 2,
+      "name": "Fence",
+      "short": "No exit but past the guard; on Kubernetes, if enforced. {{RT11,RT42}}",
+      "plain": "On Docker, Podman and a microVM the room has no network. {{RT19,RT35}} On Kubernetes a network rule does that, if the cluster enforces it. {{RT41,RT42}} Its one line out goes to the guard. {{RT11}} The fence blocks any direct connection around the guard. {{RT111}}",
+      "analogy": "The room has no door to the outside.",
+      "stops": "A direct connection from the room to the internet that goes around the guard. {{RT11,RT111}}",
+      "examples": [
+        "no network",
+        "outer fence"
+      ],
+      "facts": [
+        {
+          "label": "In the room",
+          "value": "no outside door"
+        },
+        {
+          "label": "Does not stop",
+          "value": "Anything sent through the guard to a place the rules allow: every allowed place is a possible way out for data. {{UP4}} On a shared cluster the fence also depends on a network part that your operator must supply and check. {{RT42,RT43}}"
+        },
+        {
+          "label": "How we know",
+          "value": "Read in the docs and code for 0.1.12. {{RT19,RT20}} On the author's machine, on 0.1.2, the room had no network link except the one to itself, and no routes. {{W3}}"
+        }
+      ],
+      "forMe": "The agent has no road of its own to the internet, whatever the checks higher up do. {{RT111}} On Kubernetes, check that your cluster enforces the fence. {{RT42,RT43}}",
+      "detail": "Docker and Podman: the workload container runs with `network_mode=none`, and the driver refuses a container that has any network. {{RT19,RT20,RT26}} MicroVM: the guest has no network interface. {{RT35}} Kubernetes: a namespace-wide `NetworkPolicy` denies workload egress, and each new sandbox gets one admitted flow, to its own supervisor Pod. {{RT41}} That fence works only if the cluster's CNI enforces `NetworkPolicy`; Kubernetes accepts the policy without confirming it, and the docs make checking the operator's job. {{RT42,RT43}}",
+      "rows": [
+        "RT11",
+        "RT19",
+        "RT20",
+        "RT26",
+        "RT35",
+        "RT41",
+        "RT42",
+        "RT43",
+        "RT111",
+        "UP4",
+        "W3"
+      ]
+    },
+    {
+      "id": "locks",
+      "n": 3,
+      "name": "Locks",
+      "short": "Limits what programs in the room can do and open. {{RT90,PL7}}",
+      "plain": "Programs in the room never run as the administrator ([[root]]) and get no special powers. {{RT90,RT91}} A fixed filter blocks certain requests to the [[kernel]]. {{RT94,RT95}} They open only the folders on your list and a few OpenShell adds, if the list loads. {{PL11,PL17,PL21}}",
+      "analogy": "The cupboards are locked. Only a few shelves are open.",
+      "stops": "Running as the administrator, certain requests to the kernel, and opening a folder that is not on the list, once that list is applied. {{RT91,RT94,PL11,PL21}}",
+      "examples": [
+        "no root",
+        "Landlock",
+        "seccomp"
+      ],
+      "facts": [
+        {
+          "label": "In the room",
+          "value": "locked cupboards"
+        },
+        {
+          "label": "Does not stop",
+          "value": "Changes to any folder you list as writable. {{PL10}} And in the default mode, if the folder rules cannot be applied, the room runs without them and logs a serious warning. {{PL21}}"
+        },
+        {
+          "label": "How we know",
+          "value": "Read in the docs and code for 0.1.12. {{RT90,PL21}} On the author's machine, on 0.1.2, writing to a folder listed as read-only failed, and so did listing a folder that was on no list. {{W7,W8}}"
+        }
+      ],
+      "forMe": "List as few folders as the job needs, and mark as writable only what the agent must change.",
+      "detail": "Folder rules live in `filesystem_policy` (`read_only`, `read_write`) and are enforced by Landlock. {{PL7,PL9,PL10}} `landlock.compatibility` is `best_effort` by default; `hard_requirement` makes the sandbox fail to start instead. {{PL20,PL22}} The seccomp filter blocks, among others, `ptrace`, `mount` and `bpf`, and cannot be changed by the user. {{RT94,RT95}} Folder, Landlock and process settings are fixed once the sandbox starts. {{PL5}} Listing system paths under `read_write` lets the agent replace programs or change trust settings. {{PL19}}",
+      "rows": [
+        "RT90",
+        "RT91",
+        "RT94",
+        "RT95",
+        "PL5",
+        "PL7",
+        "PL9",
+        "PL10",
+        "PL11",
+        "PL17",
+        "PL19",
+        "PL20",
+        "PL21",
+        "PL22",
+        "W7",
+        "W8"
+      ]
+    },
+    {
+      "id": "guard",
+      "n": 4,
+      "name": "Guard",
+      "short": "A separate program that decides on every connection. {{RT99}}",
+      "plain": "The guard ([[supervisor]]) is a separate program on the trusted side of the wall. {{RT2,RT5}} Every attempt to connect is caught and handed to it. {{RT98}} It refuses what the rulebook does not allow. {{PL30}} If the answer is yes, it opens the connection itself. {{RT99}}",
+      "analogy": "A guard at the only hatch checks everything going out.",
+      "stops": "A connection that the rulebook does not allow: the guard decides, never the room. {{RT99,PL30}}",
+      "examples": [
+        "supervisor",
+        "proxy",
+        "policy engine"
+      ],
+      "facts": [
+        {
+          "label": "In the room",
+          "value": "guard at the hatch"
+        },
+        {
+          "label": "Does not stop",
+          "value": "Our reading: the guard checks where a request goes and what kind it is, not what it is for. {{CR97}} For the finer request rules it blocks only in enforce mode. In the default mode it writes the request down and lets it through. {{PL70,PL71}}"
+        },
+        {
+          "label": "How we know",
+          "value": "Read in the docs and code for 0.1.12. {{RT5,RT99}} On the author's machine, on 0.1.2, a refused connection came back as a 'permission denied' error. {{N4}}"
+        }
+      ],
+      "forMe": "The agent never decides for itself what it may reach. A separate program does. {{RT99}}",
+      "detail": "The network proxy and the OPA policy engine belong to the supervisor. {{RT6}} No workload code runs until the supervisor has attached and confirmed the boundary. {{RT64}} If the link to the supervisor is lost the sandbox freezes the agent; after 30 seconds by default the workload is terminated. {{RT66,RT67}} With `tls: skip` on an endpoint the proxy relays encrypted traffic without seeing it. {{UP8,PL69}} An endpoint with no `protocol` allows any method and path. {{PL65}}",
+      "rows": [
+        "RT2",
+        "RT5",
+        "RT6",
+        "RT64",
+        "RT66",
+        "RT67",
+        "RT98",
+        "RT99",
+        "PL30",
+        "PL65",
+        "PL69",
+        "PL70",
+        "PL71",
+        "UP8",
+        "CR97",
+        "N4"
+      ]
+    },
+    {
+      "id": "rulebook",
+      "n": 5,
+      "name": "Rulebook",
+      "short": "Lists which program may reach which place. {{PL32}}",
+      "plain": "The rulebook ([[policy]]) names programs and the places they may reach. {{PL32}} A connection no rule allows is refused. {{PL30}} Finer rules, on what may be asked at a place, block only in [[enforce]] mode. The default, [[audit]], logs the request and lets it through. {{PL70,PL71}}",
+      "analogy": "The rulebook the guard reads from.",
+      "stops": "A connection to any place no rule names. With no rules at all, nothing gets out. {{PL30,PL131}}",
+      "examples": [
+        "policy",
+        "enforce",
+        "audit"
+      ],
+      "facts": [
+        {
+          "label": "In the room",
+          "value": "the rulebook"
+        },
+        {
+          "label": "Does not stop",
+          "value": "A harmful request that follows the rules. {{UP4}} A rule-breaking request while the rule is left in the default audit mode. {{PL71}} Anything at all sent to an allowed place that has no finer rules. {{UP6}}"
+        },
+        {
+          "label": "How we know",
+          "value": "Read in the docs and code for 0.1.12. {{PL30,PL70}} On the author's machine, on 0.1.2, a room with no rules could reach nothing, and a rule set to enforce let a read through and refused a write. {{P2,N15}}"
+        }
+      ],
+      "forMe": "Ask of every rule: is it set to block, or only to write things down?",
+      "detail": "The policy is a YAML file; its `network_policies` section holds the rules. {{PL1,PL29}} Each inspected endpoint has an `enforcement` key with the values `enforce` and `audit`; the default is `audit`. {{PL70}} A `deny_rules` entry blocks only under `enforce`. {{PL83,PL84}} Malformed requests are still rejected in audit mode. {{PL72}} The docs' advice is to start in `audit` and switch to `enforce` once the rules are validated. {{UP28}} `openshell policy lint` checks a file without a gateway. {{PL145}}",
+      "rows": [
+        "PL1",
+        "PL29",
+        "PL30",
+        "PL32",
+        "PL70",
+        "PL71",
+        "PL72",
+        "PL83",
+        "PL84",
+        "PL131",
+        "PL145",
+        "UP4",
+        "UP6",
+        "UP28",
+        "P2",
+        "N15"
+      ]
+    },
+    {
+      "id": "keys",
+      "n": 6,
+      "name": "Keys",
+      "short": "Keeps stored keys outside; the agent holds a stand-in. {{CR6,CR98}}",
+      "plain": "For a key you store with it, the agent holds only a [[placeholder]] ([[credential]]). {{CR6,CR98}} The real key stays outside, at the front desk and with the guard. {{CR48,CR59}} The guard swaps it in as an allowed request leaves, only for the key's own place. {{CR16,CR18}}",
+      "analogy": "The pen that signs for you stays outside the room.",
+      "stops": "The agent reading the real key from its own settings, or using it at a place the key is not tied to. {{CR6,CR24}}",
+      "examples": [
+        "credential",
+        "placeholder",
+        "provider"
+      ],
+      "facts": [
+        {
+          "label": "In the room",
+          "value": "the pen outside"
+        },
+        {
+          "label": "Does not stop",
+          "value": "Our reading: a hijacked agent can still send any request the rules allow and have the real key added to it. {{CR97}} An error message a program prints can contain a key, and the room does not clean it out. {{CR92}} A secret you hand to the agent directly is not protected at all. {{CR98}}"
+        },
+        {
+          "label": "How we know",
+          "value": "Read in the docs and code for 0.1.12, and not watched on a real machine. {{CR6,CR16}}"
+        }
+      ],
+      "forMe": "Through the key store, the agent is not handed your key. {{CR6,CR98}} Our reading: it can still use it, wherever the rules allow. {{CR97}}",
+      "detail": "The placeholder arrives as the value of an environment variable; the docs give its form as `openshell:resolve:env:KEY`. {{CR7,CR8}} A value passed with `--env` is read by the agent directly. {{CR98}} Every shipped example profile sets `enforce` on its inspected endpoints, so the `audit` default bears on rules a user writes without the field. {{CR124}} To revoke, detach the provider: its placeholders stop resolving once the sandbox acknowledges. {{CR64}} The supervisor is sent the real values by the gateway. {{CR116}} Our reading, not tested: the placeholder is not itself a secret, so the protection is the proxy's checks. {{CR10}}",
+      "rows": [
+        "CR6",
+        "CR7",
+        "CR8",
+        "CR10",
+        "CR16",
+        "CR18",
+        "CR24",
+        "CR48",
+        "CR59",
+        "CR64",
+        "CR92",
+        "CR97",
+        "CR98",
+        "CR116",
+        "CR124"
+      ]
+    },
+    {
+      "id": "desk",
+      "n": 7,
+      "name": "Desk",
+      "short": "Checks who gives orders; keeps each rule change. {{GW38,PL151}}",
+      "plain": "The front desk ([[gateway]]) manages the rooms. {{RT1}} With nothing set up for signing in, it refuses to start, unless that check is off. {{GW38}} Each rulebook change is kept as a numbered version. {{PL151}} By default a rule drafted for the agent waits here for a person. {{PL156}}",
+      "analogy": "The front desk knows who you are and who approved what.",
+      "stops": "Orders from someone who has not signed in. {{GW36,GW38}} A drafted rule taking effect before a person approves it, by default. {{PL156}}",
+      "examples": [
+        "gateway",
+        "sign-in",
+        "approval"
+      ],
+      "facts": [
+        {
+          "label": "In the room",
+          "value": "the front desk"
+        },
+        {
+          "label": "Does not stop",
+          "value": "A person who approves without reading. OWASP describes a hijacked agent talking a reviewer into a harmful approval. {{OW103}} Sign-in can also be switched off, and then everyone who can reach the desk is an administrator. {{GW36,GW37}}"
+        },
+        {
+          "label": "How we know",
+          "value": "Read in the docs and code for 0.1.12. {{GW38,PL151}} On the author's machine, on 0.1.2, the desk answered only on that machine and asked the command-line tool for a certificate. {{H2}}"
+        }
+      ],
+      "forMe": "You are a layer too. An approval you give without reading is a hole in the room.",
+      "detail": "On a local gateway the default sign-in is mTLS: the CLI presents a client certificate. {{GW16}} For shared deployments the docs point to OIDC. {{GW18}} `allow_unauthenticated_users = true` accepts calls that carry no credential. {{GW36}} The shipped Docker Compose config sets it, and its files say they suit local development. {{GW9,GW10}} Review drafts with `openshell rule get`, `openshell rule approve` and `openshell rule reject`. {{PL172}} `proposal_approval_mode` is `manual` by default; `auto` approves some proposals with no review. {{GW101,PL178}} An approval is merged as a new durable revision. {{PL182}}",
+      "rows": [
+        "RT1",
+        "GW9",
+        "GW10",
+        "GW16",
+        "GW18",
+        "GW36",
+        "GW37",
+        "GW38",
+        "GW101",
+        "PL151",
+        "PL156",
+        "PL172",
+        "PL178",
+        "PL182",
+        "OW103",
+        "H2"
+      ]
+    },
+    {
+      "id": "witness",
+      "n": 8,
+      "name": "Witness",
+      "short": "Writes down the guard's decisions, apart from the room. {{LG2,LG61}}",
+      "plain": "The guard writes down its decisions: allowed or refused, which program, which place. {{LG20,LG21}} The files sit on its side, apart from the room. {{LG61}} The record is small and short-lived, and sending it elsewhere is off until you turn it on. {{LG62,LG67,LG88}}",
+      "analogy": "The logbook: decisions are written down, line by line.",
+      "stops": "Nothing by itself. It lets a person see afterwards what the guard decided. {{LG20,LG21}}",
+      "examples": [
+        "OCSF log",
+        "export"
+      ],
+      "facts": [
+        {
+          "label": "In the room",
+          "value": "the logbook"
+        },
+        {
+          "label": "Does not stop",
+          "value": "Lost events. The docs call the record best-effort and not a complete history. {{LG72,LG73}} It keeps few lines, in storage that does not last, and a busy channel can drop events. {{LG63,LG67,LG69}} Export is off until you turn it on, and it can lose records too. {{LG88,LG90}}"
+        },
+        {
+          "label": "How we know",
+          "value": "Read in the docs and code for 0.1.12. {{LG72,LG73}} On the author's machine, on 0.1.2, each refused connection left a line, and a refused file write left none. {{N5,Z4}} For 0.1.12 the docs describe log lines for folder rules at start-up and when a listed folder is skipped, and none for a single refused file. {{LG58}}"
+        }
+      ],
+      "forMe": "Export is off until you turn it on. {{LG88}} If you will need to show what the agent did, turn it on first.",
+      "detail": "Events use the OCSF format. {{LG1}} On Docker and Podman the supervisor's `/var/log` is a tmpfs that is lost when its container stops. {{LG63}} The gateway keeps up to 2,000 recent lines per sandbox, in memory only. {{LG67}} `ocsf_json_enabled`, default false, turns on full JSON records. {{LG80}} `[openshell.gateway.otlp.ocsf]` sends events to a collector and is off by default. {{LG88}} After a loss the next exported batch carries a gap record. {{LG91}} `openshell logs` reads the lines. {{LG126}}",
+      "rows": [
+        "LG1",
+        "LG2",
+        "LG20",
+        "LG21",
+        "LG30",
+        "LG61",
+        "LG62",
+        "LG63",
+        "LG67",
+        "LG69",
+        "LG72",
+        "LG73",
+        "LG80",
+        "LG88",
+        "LG90",
+        "LG91",
+        "LG126",
+        "N5",
+        "Z4"
+      ]
+    }
+  ],
+  "mnemonic": {
+    "phrase": "Brick Fences, Locked Gates: Read, Knock, Declare, Write",
+    "how": "Picture a sign on the door of the room. The first letter of each word is the first letter of a layer.",
+    "direction": "Read it from layer 1 at the bottom up to layer 8 at the top.",
+    "words": [
+      {
+        "word": "Brick",
+        "part": "boundary",
+        "picture": "brick-floor",
+        "scene": "One brick in the floor that the whole room stands on.",
+        "why": "Brick is what the floor is made of. The boundary is the floor under it all.",
+        "prompt": "a single large brick set into a floor, the walls of a small plain room rising from it, seen from a low angle",
+        "image": "media/openshell-safe-room/brick-floor.webp"
+      },
+      {
+        "word": "Fences",
+        "part": "fence",
+        "picture": "fence-all-round",
+        "scene": "A fence that runs all the way round the room, with no gap in it.",
+        "why": "Fenced all round. No way out of its own; on Kubernetes, if enforced. {{RT11,RT42}}",
+        "prompt": "a small room seen from above, ringed by an unbroken fence with no gate or gap anywhere in it",
+        "image": "media/openshell-safe-room/fence-all-round.webp"
+      },
+      {
+        "word": "Locked",
+        "part": "locks",
+        "picture": "locked-cupboards",
+        "scene": "A row of cupboards with padlocks, and one open shelf.",
+        "why": "Locked cupboards. The agent opens only the folders allowed, once applied. {{PL11,PL21}}",
+        "prompt": "a row of four cupboards, three fastened with padlocks and one standing open to show a single shelf with a few folders",
+        "image": "media/openshell-safe-room/locked-cupboards.webp"
+      },
+      {
+        "word": "Gates",
+        "part": "guard",
+        "picture": "guard-at-gate",
+        "scene": "The one gate, with a guard in it, hand raised, reading a slip.",
+        "why": "One gate, one guard. Every connection has to ask the guard. {{RT99}}",
+        "prompt": "one narrow gate in a wall with a guard standing in it, one hand raised to stop, the other holding a paper slip",
+        "image": "media/openshell-safe-room/guard-at-gate.webp"
+      },
+      {
+        "word": "Read",
+        "part": "rulebook",
+        "picture": "open-rulebook",
+        "scene": "An open book of rules on a stand, a finger on one line.",
+        "why": "The guard reads the rulebook. No rule for it, no way through. {{PL30}}",
+        "prompt": "a thick open book on a reading stand, a finger pointing at one line of a numbered list of rules",
+        "image": "media/openshell-safe-room/open-rulebook.webp"
+      },
+      {
+        "word": "Knock",
+        "part": "keys",
+        "picture": "knock-no-key",
+        "scene": "A hand knocking on a door, the key on a hook on the far side.",
+        "why": "You knock because you hold no key. A stored key stays outside. {{CR6,CR98}}",
+        "prompt": "a hand knocking on a closed door seen from inside a room, and through a small window a key hanging on a hook on the far side",
+        "image": "media/openshell-safe-room/knock-no-key.webp"
+      },
+      {
+        "word": "Declare",
+        "part": "desk",
+        "picture": "desk-name-badge",
+        "scene": "A visitor at a front desk, saying their name and showing a badge.",
+        "why": "At the desk you declare who you are before anything changes. {{GW38}}",
+        "prompt": "a visitor at a front desk holding up a name badge to a clerk who is checking a list",
+        "image": "media/openshell-safe-room/desk-name-badge.webp"
+      },
+      {
+        "word": "Write",
+        "part": "witness",
+        "picture": "logbook-pen",
+        "scene": "A logbook open on a counter, a pen writing a new line.",
+        "why": "Decisions are written in the logbook. That is the witness. {{LG2}}",
+        "prompt": "a large logbook open on a counter with ruled lines of entries, a pen writing a fresh line at the bottom",
+        "image": "media/openshell-safe-room/logbook-pen.webp"
+      }
+    ]
+  },
+  "glossary": {
+    "OpenShell": "The program this lesson is about. It runs an agent in a sandbox and controls what the agent can reach. The lesson describes version 0.1.12. {{UP1,UP2}}",
+    "agent": "An AI program that takes steps by itself to do a job: it reads, runs tools and sends requests without asking you each time.",
+    "sandbox": "A closed space for running a program. In OpenShell each one is the place the agent runs plus a separate guard, the supervisor. {{RT2}}",
+    "container": "A sealed space for running programs on a machine. In most OpenShell setups it is the wall around the agent. {{RT16,RT24}}",
+    "microVM": "A small virtual machine: a pretend computer run by the real one. OpenShell can give each agent one of its own. {{RT31}}",
+    "kernel": "The core of an operating system. Programs ask it for files, memory and the network.",
+    "root": "The administrator account on a Linux machine. OpenShell always refuses it as the identity the agent runs under. {{RT91}}",
+    "supervisor": "OpenShell's name for the guard: a separate, trusted program that checks requests, supplies keys and opens approved connections. {{RT5}}",
+    "policy": "OpenShell's name for the rulebook: a file that lists the folders the agent may use and the places its programs may reach. {{PL7,PL29}}",
+    "enforce": "A rule mode in which a request that breaks the rule is blocked. You have to choose it; it is not the default. {{PL70,PL73}}",
+    "audit": "The default rule mode. A request that breaks the rule is written down and still sent on. {{PL70,PL71}}",
+    "credential": "A password, key or token that tells an outside service who is asking. OpenShell manages each one as a provider. {{CR1}}",
+    "placeholder": "A stand-in text the agent holds in place of a real key. The guard swaps it for the real key on the way out. {{CR6,CR16}}",
+    "gateway": "OpenShell's name for the front desk: the control point that manages the life of every sandbox. {{RT1}}",
+    "hijack": "When text the agent reads makes it follow someone else's orders. Agents cannot reliably tell instructions from other content. {{OW24}}",
+    "export": "Sending each record to a store outside OpenShell as it is made. It is off until you turn it on. {{LG88}}",
+    "our design": "This project's own design for the Inspector and Upkeep, from its design note. It is not something OpenShell does, and not a statement by NVIDIA or OWASP."
+  },
+  "sections": [
+    {
+      "type": "hero",
+      "forMe": "By the end you can say what protects you, and what does not.",
+      "limit": {
+        "part": "fence",
+        "label": "What the wall does not stop"
+      }
+    },
+    {
+      "type": "recall",
+      "label": "Predict",
+      "warmup": true,
+      "title": "Before you start: a prediction",
+      "body": "Guess first. A wrong guess now makes the right answer stay with you later.",
+      "forMe": "An agent cannot reliably tell orders from other text. {{OW24}} Plan for the day it is fooled.",
+      "questions": [
+        {
+          "q": "Your agent reads a message with hidden orders in it. There is no safe room. What is the worst it can do on your machine?",
+          "choices": [
+            "Nothing: it only writes text",
+            "Only the job I gave it",
+            "Whatever its tools can reach",
+            "Read things, but never change them"
+          ],
+          "answer": 2,
+          "why": "An agent cannot reliably tell orders from other text. {{OW24}} In one researcher's test, orders in a message title made an agent run an install command. {{OW197,OW220}} OWASP's list of results includes running code on the machine. {{OW63}}",
+          "detail": "The test was on an issue-triage workflow: the issue title was placed directly into the agent's prompt, and the agent ran `npm install` through its Bash tool. {{OW197,OW220}}"
+        },
+        {
+          "q": "Now put the same agent in a safe room. What does the room change?",
+          "choices": [
+            "The agent can no longer be fooled",
+            "A fooled agent can reach far less",
+            "Every action is checked for good sense",
+            "Nothing"
+          ],
+          "answer": 1,
+          "why": "Our reading of one disclosed flaw: a sandbox would not have stopped the hidden orders themselves. {{OW215}} What a room can do is limit the result. OWASP's advice is the same: least privilege, to minimise the impact. {{OW25}}"
+        }
+      ]
+    },
+    {
+      "type": "bigPicture",
+      "title": "One room, one guard, eight layers",
+      "body": "[[OpenShell]] keeps an [[agent]] in a room it cannot leave by itself, a [[sandbox]]; on Kubernetes, only if the cluster enforces that. {{RT2,RT11,RT42}} The agent works inside. A separate guard outside the room decides what may go out, supplies the real keys and opens each allowed connection itself. {{RT5,RT99}} The eight layers are listed here from the top down, with the floor last.",
+      "flow": {
+        "back": "One request from the agent, from layer 1 up"
+      },
+      "note": "An honest note, and our own reading: the room limits the damage. It does not decide whether what the agent does is a good idea. An agent that has been [[hijacked|hijack]] can still do anything the rules allow. {{CR97}}",
+      "forMe": "Think of the room as damage control. Deciding what the agent should do is still your job.",
+      "detail": "OpenShell's own docs name four layers: network, filesystem, process and provider credentials. {{UP1}} The eight layers here are this lesson's way of drawing them, with the boundary, the gateway and the log added."
+    },
+    {
+      "type": "mnemonic",
+      "order": "column",
+      "title": "The sign on the door: eight words",
+      "body": "Each word starts with the same letter as one layer, from the floor up. Look at each picture for a few seconds. The picture is what ties the word to the job its layer does.",
+      "forMe": "Eight words are enough to ask good questions about any setup someone shows you."
+    },
+    {
+      "type": "explorer",
+      "title": "Open each layer",
+      "body": "Point at a layer, tap it, or use the arrow keys. Press More to read what the layer does, what it does not stop, and how we know.",
+      "forMe": "For each layer, ask the person who sets it up two things: what does it stop, and what does it not?"
+    },
+    {
+      "type": "journey",
+      "title": "Follow one request to the internet",
+      "body": "A program in the room tries to reach a website. Follow the red-orange envelope. At the rulebook you choose the ending, and you can come back for the other one.",
+      "forMe": "A refusal is written down and can be put in front of you to decide. {{LG21,PL157}}",
+      "plan": [
+        {
+          "id": "room",
+          "name": "Room"
+        },
+        {
+          "id": "hatch",
+          "name": "Hatch"
+        },
+        {
+          "id": "guard",
+          "name": "Guard"
+        },
+        {
+          "id": "outside",
+          "name": "Road out"
+        },
+        {
+          "id": "logbook",
+          "name": "Logbook",
+          "aside": true
+        },
+        {
+          "id": "desk",
+          "name": "Front desk",
+          "aside": true
+        }
+      ],
+      "fork": {
+        "ask": "What does the rulebook say about this place?",
+        "endings": [
+          {
+            "id": "refused",
+            "button": "No rule names this place",
+            "short": "Refused"
+          },
+          {
+            "id": "allowed",
+            "button": "A rule allows it",
+            "short": "Allowed"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "part": "boundary",
+          "title": "A program wants a web page",
+          "text": "The agent starts a program inside the room. The program tries to open a connection to a website. {{RT3}}",
+          "picture": "journey-01-wants",
+          "alt": "A small white robot sits at a desk inside a windowless room. A red-orange envelope has just come out of its computer, and the robot holds it up, looking toward the outside.",
+          "at": "room",
+          "envelope": [
+            "Request"
+          ]
+        },
+        {
+          "part": "fence",
+          "title": "There is no road out",
+          "text": "On Docker, Podman and a microVM the room has no network of its own, so a direct connection has nowhere to go. {{RT19,RT35}} On Kubernetes a network rule blocks it, if enforced. {{RT41,RT42}} The only line out leads to the guard. {{RT11}}",
+          "picture": "journey-02-no-road",
+          "alt": "The robot holds the envelope up against the room's solid walls, looking for a way out. There is no door and no window. The only opening is a narrow hatch in the back wall.",
+          "at": "room",
+          "envelope": [
+            "Request"
+          ],
+          "detail": "On the author's machine, on 0.1.2, the workload had only the `lo` interface and an empty routing table. {{W3}}"
+        },
+        {
+          "part": "locks",
+          "title": "The attempt is caught",
+          "text": "A helper inside the room catches the attempt to connect and notes which program made it. {{RT98}}",
+          "picture": "journey-03-caught",
+          "alt": "At the hatch, a small round helper with a clipboard catches the envelope as the robot pushes it toward the opening, and clips on a tag that names who sent it.",
+          "at": "hatch",
+          "envelope": [
+            "Request"
+          ],
+          "detail": "The helper is `openshell-sandbox`. It intercepts TCP opens and DNS queries with seccomp and identifies the calling program from `/proc`. {{RT98}}"
+        },
+        {
+          "part": "guard",
+          "title": "The guard is asked",
+          "text": "The question goes to the guard, the separate program outside the room. The room and its helper never decide. {{RT99}}",
+          "picture": "journey-04-asked",
+          "alt": "A thick wall splits the picture. The envelope slides from the hatch on the room side through the wall, and arrives in front of a guard in a teal uniform at a small booth outside.",
+          "at": "guard",
+          "envelope": [
+            "Request"
+          ]
+        },
+        {
+          "part": "rulebook",
+          "title": "The guard reads the rulebook",
+          "text": "Does a rule name this program and this place? {{PL32}} A connection that no rule allows is refused. {{PL30}}",
+          "picture": "journey-05-rulebook",
+          "alt": "In the booth outside the room, the guard holds the envelope in one hand and runs a finger down the open rulebook with the other, looking for a matching line.",
+          "at": "guard",
+          "envelope": [
+            "Request"
+          ]
+        },
+        {
+          "part": "guard",
+          "title": "Refused",
+          "text": "The program is told no. In the code, the refusal is a 'permission denied' error. {{RT105}} That is also what the author's machine showed on 0.1.2. {{N4}}",
+          "picture": "journey-06-refused",
+          "alt": "The guard shakes their head and sends the envelope back through the wall, unopened, with a stamp mark across it. The robot gets it back, unharmed. The gate behind the guard stays shut.",
+          "at": "room",
+          "ending": "refused",
+          "envelope": [
+            "Refusal"
+          ],
+          "detail": "In the 0.1.12 code the error is `EACCES`. {{RT105}} A client that goes through the proxy sees a 403 after CONNECT instead. {{PL208}}"
+        },
+        {
+          "part": "witness",
+          "title": "The refusal is written down",
+          "text": "The record names the program and the place it tried to reach. {{LG21}} A refused line ends with the reason. {{LG30}}",
+          "picture": "journey-07-logged",
+          "alt": "An open logbook lies on a counter away from the room. A pen writes a new line at the bottom of the page, and a tiny envelope at the start of the line shows which request it records.",
+          "at": "logbook",
+          "ending": "refused",
+          "envelope": [
+            "Refusal"
+          ],
+          "detail": "The docs' example of a denied line has class `NET`, activity `OPEN`, severity `[MED]`, action `DENIED`, program `/usr/bin/curl`, destination `github.com:443` and reason `transparent_tcp_policy_denied`. {{LG24}}"
+        },
+        {
+          "part": "desk",
+          "title": "A person can be asked",
+          "text": "OpenShell drafts a new rule from each connection it blocks. {{PL157}} The connection stays blocked until the draft is approved, and by default a person has to do that. {{PL158,PL156}}",
+          "picture": "journey-08-person",
+          "alt": "At the front desk outside the room, a person in a sweater studies a drafted new rule on a card, holding a stamp above it but not yet pressing it. The envelope waits beside the card.",
+          "at": "desk",
+          "ending": "refused",
+          "envelope": [
+            "Refusal"
+          ],
+          "detail": "Drafts are flushed about every 10 seconds by default. {{PL159}} Review them with `openshell rule get <sandbox> --status pending`. {{PL172}}"
+        },
+        {
+          "part": "keys",
+          "title": "Allowed, with the real key kept outside",
+          "text": "If a rule does name the program and the place, the guard opens the connection itself. {{RT99}} For a place with a key, it swaps the placeholder for the real key just before the request leaves. {{CR16}}",
+          "picture": "journey-09-allowed",
+          "alt": "The guard opens the gate in the outer wall and sends the envelope along a road toward a distant building, with the large real key attached. Inside the room the robot holds only a blank card.",
+          "at": "outside",
+          "ending": "allowed",
+          "envelope": [
+            "Real key, added outside",
+            "Request"
+          ]
+        },
+        {
+          "part": "witness",
+          "title": "Allowed is written down too",
+          "text": "An allowed line carries the name of the rule that allowed it. {{LG25}} Keep in mind that the record is best-effort: the docs say it is not a complete history. {{LG72,LG73}}",
+          "picture": "journey-10-allowed-logged",
+          "alt": "The open logbook again. A pen writes a new line that starts with a tiny envelope, and a ribbon links the line to the open rulebook beside it: the rule that let the request through.",
+          "at": "logbook",
+          "ending": "allowed",
+          "envelope": [
+            "Real key, added outside",
+            "Request"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "threatMap",
+      "title": "Ten risks, and how far the room answers each",
+      "body": "OWASP lists ten risks for AI agents that act on their own. {{OW1,OW2}} Pick one to see which layers answer it, what the room does about it, and what stays with you. The line from every risk reaches the agent: the room makes these risks smaller, and removes none of them.",
+      "threats": "parts/threats.json",
+      "data": "parts/situation.json",
+      "forMe": "No layer stops a risk outright. For each one I should know which layers make it smaller, and which part is still mine to handle."
+    },
+    {
+      "type": "weakMap",
+      "label": "Weak points",
+      "title": "Where it can still break",
+      "body": "A strong room still falls at its one weak point. Here is every weak point the register lists, at each of nine stages, people included. Pick a square to read them in plain words: what can go wrong, who can use it, what stops it, how to check it and the fix. Each one says how sure we are.",
+      "weakPoints": "../data/weakmap.json",
+      "data": "parts/situation.json",
+      "stages": [
+        "What you install",
+        "Your machine",
+        "Signing in",
+        "Making a room",
+        "While it runs",
+        "Reaching out",
+        "Changes and updates",
+        "The record",
+        "Keeping watch"
+      ],
+      "rows": [
+        {
+          "kind": "part",
+          "name": "Software",
+          "note": "installed and running"
+        },
+        {
+          "kind": "setting",
+          "name": "Settings",
+          "note": "switches and rules"
+        },
+        {
+          "kind": "process",
+          "name": "Routines",
+          "note": "updates and approvals"
+        },
+        {
+          "kind": "person",
+          "name": "People",
+          "note": "you and your team"
+        }
+      ],
+      "forMe": "The room is only as strong as its weakest square. I should find the squares that fit my setup, and treat “nothing in OpenShell” as a job for me."
+    },
+    {
+      "type": "report",
+      "label": "Your report",
+      "title": "Read your own Inspector report",
+      "body": "The Inspector looks at your real setup from outside the room and writes a report. Open it here, and the weak-point map above shows your own answers: sound, weak, unknown, or a question only you can answer. No answer says your setup is secure; each says what was checked and what was seen.",
+      "weakPoints": "../data/weakmap.json",
+      "example": "../data/example-report.json",
+      "forMe": "My report tells me where to start: the weak findings first, then the unknowns. A report with nothing weak is not a promise; it is what one check could see."
+    },
+    {
+      "type": "compare",
+      "title": "Two kinds of wall: container and microVM",
+      "body": "Layer 1 can be built in two ways. Most of the room is the same on both. Look at what differs.",
+      "forMe": "If the agent will run code from strangers, ask whether the microVM wall is an option for you.",
+      "sides": [
+        {
+          "name": "Container",
+          "note": "Docker or Podman"
+        },
+        {
+          "name": "MicroVM",
+          "note": "a small virtual machine"
+        }
+      ],
+      "rows": [
+        {
+          "what": "The wall is",
+          "cells": [
+            "A container. {{RT16,RT24}}",
+            "A virtual machine for each room. {{RT31}}"
+          ]
+        },
+        {
+          "what": "The kernel",
+          "cells": [
+            "Shared with your machine: our reading. {{Z1,RT122}}",
+            "A guest kernel inside the machine. {{RT84}}"
+          ]
+        },
+        {
+          "what": "Why there is no way out",
+          "cells": [
+            "The room has no network at all. {{RT19}}",
+            "The room has no network device. {{RT35}}"
+          ]
+        },
+        {
+          "what": "Where the guard runs",
+          "cells": [
+            "In a second container beside the room. {{RT16}}",
+            "As a program on the host machine. {{RT33}}"
+          ]
+        },
+        {
+          "what": "The locks inside",
+          "same": "No root, and the folder lock must work, on both. {{RT56,RT91}}"
+        },
+        {
+          "what": "Who decides",
+          "same": "The guard, never the room. {{RT99}}"
+        },
+        {
+          "what": "How you get it",
+          "cells": [
+            "Picked automatically. {{RT13}}",
+            "Only if you ask for it by name. {{RT30}}"
+          ]
+        },
+        {
+          "what": "Its stated status",
+          "cells": [
+            "Supported. {{RT15,RT22}}",
+            "Supported on one page, experimental on another. {{RT29}}"
+          ]
+        }
+      ],
+      "note": "Our reading: a container shares your machine's kernel, so a flaw there could get past every layer above. {{Z1,RT122}} OpenShell's docs say a microVM, with a kernel of its own, isolates more strongly. {{RT121}} Stronger is not total. {{RT84}}",
+      "detail": "The driver is chosen with `compute_driver`; when it is unset the gateway auto-detects Kubernetes, then Podman, then Docker, and never the VM driver. {{RT12,RT13}} Sharing host folders into a microVM weakens it: libkrun does not confine a compromised guest kernel to the shared directory. {{RT84}} On Docker and Podman, bind mounts are off by default and can bypass the folder rules. {{RT83}} Kubernetes is a third option, not compared here. {{RT36}}"
+    },
+    {
+      "type": "situation",
+      "title": "Fit the room to your situation",
+      "body": "Six questions about how you would run an agent. Each question has its own picture and names the layers it concerns. The plan of the whole system redraws for every answer, and a list says what is new, what moved and what now reads differently.",
+      "data": "parts/situation.json",
+      "forMe": "The same room is built differently for different people. Your answers decide which limits apply to you, and which ones you have to add yourself."
+    },
+    {
+      "type": "plan",
+      "title": "Your plan, for these answers",
+      "body": "What to check before you let the agent run, how your answers change each of the ten risks, and the starter rules, said in words. A plan does not make a setup safe: it shows the limits you chose and what stays open.",
+      "data": "parts/situation.json",
+      "threats": "parts/threats.json",
+      "forMe": "A finished plan is a list of limits I chose, not a promise. I still look at what the agent asks for before I say yes."
+    },
+    {
+      "type": "loop",
+      "title": "How it keeps itself safe",
+      "body": "The room does not update itself or say where it is weak. This project adds two helpers beside it: the Inspector, which checks from outside, and Upkeep, which makes a change only after you approve it. Step through one change, start to finish.",
+      "oursNote": "Everything on this screen is this project's own design, not something OpenShell does. The Inspector is built and has run on one machine. Upkeep is built and tested, but has not yet been run on a real machine, and its way back has not yet been shown working on one. A sentence about OpenShell itself carries its source mark.",
+      "cast": {
+        "agent": "The agent",
+        "inspector": "The Inspector",
+        "script": "A script",
+        "person": "You"
+      },
+      "zones": {
+        "inside": "Inside the room",
+        "outside": "On the machine, outside the room",
+        "person": "You"
+      },
+      "room": {
+        "picture": "cast-room",
+        "alt": "The room drawn as a cutaway with its front wall taken off: a small windowless room with a narrow hatch and no door, and the little robot, the agent, at its desk inside."
+      },
+      "rulesTitle": "Three rules this design never bends",
+      "rules": [
+        {
+          "id": "commands",
+          "step": "propose",
+          "text": "The agent's proposal holds no commands."
+        },
+        {
+          "id": "approval",
+          "step": "approve",
+          "text": "Nothing changes without your yes."
+        },
+        {
+          "id": "backup",
+          "step": "backup",
+          "text": "A backup comes first, and the way back is shown working."
+        }
+      ],
+      "proposal": {
+        "title": "The agent's proposal",
+        "fields": [
+          [
+            "Part",
+            "the container engine"
+          ],
+          [
+            "Has",
+            "the version it runs"
+          ],
+          [
+            "Should have",
+            "a newer one"
+          ],
+          [
+            "Flaws",
+            "their public names"
+          ]
+        ],
+        "none": "Commands: none. It cannot carry any."
+      },
+      "gate": {
+        "shut": "Nothing changes until you say yes",
+        "open": "You said yes to this one change"
+      },
+      "backup": {
+        "none": "No backup yet",
+        "taken": "Backup taken and checked",
+        "back": "If worse: this backup is restored"
+      },
+      "wayBack": "the way back",
+      "again": "and round again, next week",
+      "steps": [
+        {
+          "id": "check",
+          "title": "Check",
+          "who": [
+            "agent",
+            "inspector"
+          ],
+          "where": [
+            "inside",
+            "outside"
+          ],
+          "text": "The agent compares its list of parts with the public lists of known flaws. The Inspector makes the same check from outside the room, on its own weekly schedule, without asking the agent.",
+          "sourced": [
+            {
+              "text": "No step was found in OpenShell itself that looks for a newer version or a published flaw while it runs.",
+              "gap": [
+                "UP124",
+                "UP125"
+              ]
+            }
+          ],
+          "detail": "The Inspector reads the weak-point register, `register/weak-points.json`, and asks each project's own advisory feed; with `--offline` it uses a saved copy."
+        },
+        {
+          "id": "propose",
+          "title": "Propose",
+          "who": "agent",
+          "where": "inside",
+          "text": "The agent writes down four things: the part, the version it has, the version it should have, and the names of the flaws. The proposal holds no commands. A script outside reads it as plain data and throws away anything else.",
+          "sourced": [
+            {
+              "text": "As shipped, OpenShell treats the agent's requests for new network access the same way: each waits for a person. {{PL156}} An automatic mode can approve some with no person. {{PL178}}"
+            }
+          ],
+          "detail": "The proposal is a file of the shape `{ part, from, to, advisories }`. The steps for each part come from a fixed list kept outside the room, written and reviewed in advance."
+        },
+        {
+          "id": "second",
+          "title": "Second opinion",
+          "who": "inspector",
+          "where": "outside",
+          "text": "The Inspector checks that the new version exists, is newer, comes from the agreed source and is not a release known to be bad. It adds what the agent left out: the flaws the change does not close, and where its own findings differ.",
+          "sourced": [
+            {
+              "text": "A newer release does not always close every flaw: for the container runner, the newest fix on one line closes one flaw and leaves two in a library it bundles. {{VS97,VS135}}"
+            }
+          ]
+        },
+        {
+          "id": "approve",
+          "title": "You approve",
+          "who": "person",
+          "where": "person",
+          "text": "You see one screen: what is wrong, what the change fixes, what it leaves open, what stops while it runs, for how long, and the way back. Nothing changes until you say yes. A proposal that changes must be approved again.",
+          "sourced": [
+            {
+              "text": "OWASP describes a hijacked agent talking a person into approving a harmful action. {{OW103}}"
+            }
+          ],
+          "detail": "The approval is recorded with the date and a fingerprint of exactly what was approved."
+        },
+        {
+          "id": "backup",
+          "title": "Back up",
+          "who": "script",
+          "where": "outside",
+          "text": "Before any change, a script outside the room takes a backup and checks it. For parts of the machine itself, the backup is one file holding its whole Linux side. That way back is offered only once it has worked, start to finish, on a copy.",
+          "sourced": [
+            {
+              "text": "OpenShell's own upgrade pages say to back up its database before upgrading. {{UP152,UP153}}"
+            }
+          ],
+          "detail": "On Docker on WSL 2, everything on the Linux side lives in one WSL distribution, which Windows can export to one file and import again."
+        },
+        {
+          "id": "apply",
+          "title": "Apply",
+          "who": [
+            "script",
+            "person"
+          ],
+          "where": "outside",
+          "text": "The fixed steps for that part run. For parts of the machine itself you run them, one explained step at a time. The agent's own room and rules are rebuilt by a script beside the running room, and switched in only after they pass.",
+          "sourced": [
+            {
+              "text": "Depending on how OpenShell was installed, upgrading it can stop or interrupt the rooms that are running. {{UP142,UP143}}"
+            }
+          ]
+        },
+        {
+          "id": "inspect",
+          "title": "Inspect",
+          "who": "inspector",
+          "where": "outside",
+          "text": "The Inspector runs again and compares the result with its run before the change. If anything is worse, the change is not kept.",
+          "sourced": [
+            {
+              "text": "The big shared lists of flaws can lag weeks behind a project's own notice, which is why the Inspector asks each project directly. {{VS120,VS105}}"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "title": "Keep or go back",
+          "who": "script",
+          "where": "outside",
+          "text": "If the check passes, the change is kept. If not, the script restores the backup and the previous line of the parts list, and the machine is back where it started. Either way, the loop starts again next week.",
+          "sourced": [
+            {
+              "text": "OpenShell ships no step that undoes a change to its database; the one way back it names is restoring a backup taken before the upgrade. {{UP94,UP93}}"
+            }
+          ]
+        }
+      ],
+      "forMe": "In this design the agent can point out a problem but never fix it. Nothing changes until I say yes, and a checked backup comes first."
+    },
+    {
+      "type": "further",
+      "title": "Where this goes further",
+      "body": "OpenShell keeps the agent in its room. A few jobs around the room it leaves to you. On the left, what OpenShell 0.1.12's own docs and source say; on the right, what this project built beside it, and how far each part has been tried.",
+      "heads": [
+        "OpenShell 0.1.12, as its own docs and source say",
+        "What this project adds"
+      ],
+      "states": {
+        "built": "Built, and run on one machine",
+        "tested": "Built and tested; not yet run on a real machine",
+        "part": "The Inspector is built and has run on one machine. Upkeep is built and tested; not yet run on a real machine, and its way back not yet shown working on one"
+      },
+      "rows": [
+        {
+          "what": "Updates, known flaws, and the way back",
+          "openshell": [
+            {
+              "text": "No step was found in the program or its gateway that checks for a newer version or a published flaw.",
+              "gap": [
+                "UP124",
+                "UP125"
+              ]
+            },
+            {
+              "text": "Its database only moves forward, and the one way back it names is restoring a backup taken before the upgrade. {{UP94,UP93}}"
+            },
+            {
+              "text": "Its upgrade pages say to take that backup first. {{UP152,UP153}}"
+            },
+            {
+              "text": "How to restore it, or how to go back to an older version in general, is not written out step by step.",
+              "gap": [
+                "UP155",
+                "UP98"
+              ]
+            }
+          ],
+          "added": [
+            {
+              "text": "The Inspector checks every part against each project's own list of flaws, from outside the room, every week and before and after every change."
+            },
+            {
+              "text": "Upkeep takes a backup before any change, and its way back is shown working on a copy before it is offered."
+            }
+          ],
+          "state": "part"
+        },
+        {
+          "what": "Where its flaws are published",
+          "openshell": [
+            {
+              "text": "OpenShell publishes its security notices on its own code repository, each with the affected and fixed versions. {{VS2}}"
+            },
+            {
+              "text": "When last checked, none of its three notices was in the two big shared lists of flaws, so a scanner that reads only those finds none. {{VS9}}"
+            },
+            {
+              "text": "Fixes go only to the newest release of each line. {{VS10}}"
+            }
+          ],
+          "added": [
+            {
+              "text": "The Inspector asks each project's own repository directly, and every report says which sources answered."
+            }
+          ],
+          "state": "built"
+        },
+        {
+          "what": "Upgrades and the rooms that are running",
+          "openshell": [
+            {
+              "text": "Depending on how it was installed, an upgrade can stop or interrupt the rooms that are running. {{UP142,UP143}}"
+            },
+            {
+              "text": "On a cluster upgraded with its chart, running rooms keep going until they stop. {{UP122}}"
+            }
+          ],
+          "added": [
+            {
+              "text": "Upkeep treats an upgrade as planned downtime, and says what stops, and for how long, before you approve."
+            }
+          ],
+          "state": "tested"
+        },
+        {
+          "what": "The record of what happened",
+          "openshell": [
+            {
+              "text": "In the docs' own words, its record is not a complete history: it is kept briefly, and some entries can be dropped. {{LG72,LG67,LG62,LG69}}"
+            }
+          ],
+          "added": [
+            {
+              "text": "The Inspector keeps its own reports outside the room, each with a fingerprint of its own code and of the list of weak points it used."
+            }
+          ],
+          "state": "built"
+        },
+        {
+          "what": "Weak points, all in one place",
+          "openshell": [
+            {
+              "text": "Its security pages name weak settings one at a time, such as rules that only record a breach, or file limits that are skipped when they cannot be applied. {{PL71,PL21}}"
+            }
+          ],
+          "added": [
+            {
+              "text": "The weak-point register lists every weak point the evidence showed, stage by stage from installing to looking after it, people included, each with how it can be checked."
+            }
+          ],
+          "state": "built"
+        }
+      ],
+      "forMe": "OpenShell will not tell me when it needs an update, or walk me back from a bad one. That is mine to do, or this project's tools do it with my yes."
+    },
+    {
+      "type": "recall",
+      "label": "Check",
+      "title": "Check yourself",
+      "body": "Answer first. The page shows its answer only after you choose.",
+      "forMe": "If you miss one, open that layer's card again before you go on.",
+      "questions": [
+        {
+          "q": "A rule lets the agent only read from a site. The rule is left in its default mode. The agent sends a delete. What happens?",
+          "choices": [
+            "It is blocked",
+            "It is written down and let through",
+            "The agent is shut down",
+            "Nothing is recorded"
+          ],
+          "answer": 1,
+          "why": "Request rules block only in enforce mode. The default mode, audit, logs the rule-breaking request and sends it on. {{PL70,PL71}} A connection through the guard to a place no rule names is still refused. {{PL30}}"
+        },
+        {
+          "q": "The agent holds a placeholder, not the real key. Which of these can still happen?",
+          "choices": [
+            "The agent reads the real key from its settings",
+            "A fooled agent sends an allowed request, with the real key added",
+            "The agent uses the key at any site it likes",
+            "None of them"
+          ],
+          "answer": 1,
+          "why": "Our reading: a hijacked agent can still send any request the rules allow, and the guard adds the real key to it. {{CR97}} It cannot use the key elsewhere: at a place the key is not tied to, the request is refused. {{CR24}}"
+        },
+        {
+          "q": "The room's wall is a container. What is the limit of that wall?",
+          "choices": [
+            "It has none",
+            "It shares your machine's kernel",
+            "It cannot run programs",
+            "It needs the internet to work"
+          ],
+          "answer": 1,
+          "why": "Our reading: room and machine share one kernel, so a flaw in it could get past every layer above. {{Z1,RT122}} We think a microVM narrows this, because each room gets a virtual machine of its own. {{RT31}}"
+        },
+        {
+          "q": "On the sign on the door, which word holds the place of the Keys layer?",
+          "choices": [
+            "Read",
+            "Gates",
+            "Knock",
+            "Declare"
+          ],
+          "answer": 2,
+          "why": "Knock. You knock because you hold no key. The agent is given a placeholder, and the real key stays outside the room. {{CR6}}"
+        },
+        {
+          "q": "You never turned on export. How complete is the record of what the agent did?",
+          "choices": [
+            "Complete and permanent",
+            "Small, short-lived, and it can miss events",
+            "There is no record at all",
+            "Complete, but only for a week"
+          ],
+          "answer": 1,
+          "why": "The docs warn that neither the local files nor the front desk's copy is a complete history. {{LG72}} The desk keeps up to 2,000 recent lines per room, in memory only, and a busy channel can drop events. {{LG67,LG69}}"
+        },
+        {
+          "q": "You approve a drafted rule so the agent can reach a new site. How long does that last?",
+          "choices": [
+            "For that one request",
+            "Until the room restarts",
+            "It stays in that room's rulebook, across restarts",
+            "For one hour"
+          ],
+          "answer": 2,
+          "why": "An approval is merged into the room's rulebook as a new lasting version. It survives restarts of that room. It is lost when the room is destroyed and made again, or when someone reverses it by a technical route with no ordinary command. {{PL182,PL216,PL218}}"
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "title": "What to keep",
+      "forMe": "No layer makes the agent trustworthy. Together they limit what a bad day can cost.",
+      "points": [
+        "Our reading: the room limits what a hijacked agent can do. It does not stop the hijack. {{OW215,CR97}}",
+        "A place no rule names is refused. {{PL30}} Finer rules block only in enforce mode. {{PL70}}",
+        "A stored key reaches the agent as a placeholder. {{CR6,CR98}} A program's error can still show a key. {{CR92}}",
+        "Our reading: a container shares your machine's kernel. A microVM narrows that. {{Z1,RT122,RT84}}",
+        "The record is best-effort and can lose events. Export is off until you turn it on. {{LG73,LG69,LG88}}",
+        "By default a drafted rule waits for a person. {{PL156}} An approval lasts. {{PL182}}"
+      ],
+      "teachBack": "Close the page. Say the eight layers from 1 to 8. For each one, say one thing it stops and one thing it does not. Then tell a friend what the room would do, and would not do, if your agent read a message with hidden orders in it.",
+      "detail": "The deep-dive page at `../index.html` shows OpenShell 0.1.2 part by part, as observed on one machine. This lesson describes 0.1.12 from its docs and source; a 0.1.2 row is cited only for something that was seen."
+    }
+  ]
+}

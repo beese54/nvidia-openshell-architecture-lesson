@@ -1,0 +1,107 @@
+{
+  "part": "containerd",
+  "title": "containerd",
+  "whoRuns": "owner",
+  "offered": true,
+  "source": "github.com/containerd/containerd",
+  "channel": "unknown on 2026-12-14 (inventory: reported by the engine; no package listed). Written for Docker's apt repository, where containerd ships in the containerd.io package together with runc (Docker's packaging, not in the evidence rows; confirm in the rehearsal).",
+  "howUpdated": "The operating system's package manager. OpenShell does not ship or update it (UP summary table, row 'Host parts'); it only requires Docker Engine 28.0 or later (UP107).",
+  "stops": {
+    "what": "Every room: containerd runs every container under the engine.",
+    "howLong": null,
+    "howLongWhy": "Not documented. Measured in the rehearsal.",
+    "rows": [
+      "UP107"
+    ]
+  },
+  "wayBack": {
+    "openshell": "Not covered by OpenShell's docs (UP summary table, row 'Host parts').",
+    "ours": "The whole-distribution snapshot. Do not migrate containerd's configuration file to a newer version until a quick way back is no longer needed: a migrated file limits which older containerd can read it (VS108).",
+    "rows": [
+      "VS108"
+    ]
+  },
+  "firstRun": {
+    "path": "the installed 2.3.x to the approved 2.3.x (LTS until April 2028, VS27)",
+    "notes": [
+      "Five containerd advisories cover a 2.3 release older than 2.3.6 by version number, fixed in 2.3.6 and 2.3.7 (VS96).",
+      "containerd 2.3.8 lists two dependency updates marked (security) that no containerd advisory names, one of them 'update runc binary to v1.5.3' (VS130).",
+      "On Docker's apt channel, containerd.io also carries runc, so this update may change runc too. Read runc's version afterwards."
+    ],
+    "rows": [
+      "VS27",
+      "VS96",
+      "VS130"
+    ]
+  },
+  "steps": [
+    {
+      "id": "find-channel",
+      "argv": [
+        "dpkg-query",
+        "-W",
+        "containerd.io"
+      ],
+      "explain": {
+        "dpkg-query": "ask the package database what is installed (reads only)",
+        "-W": "show the name and version",
+        "containerd.io": "Docker's package that carries containerd and runc"
+      },
+      "why": "If this prints 'no packages found', STOP: these steps do not fit, and how containerd was installed must be found first. Type 'stop'.",
+      "rows": []
+    },
+    {
+      "id": "list-versions",
+      "argv": [
+        "apt-cache",
+        "madison",
+        "containerd.io"
+      ],
+      "explain": {
+        "apt-cache": "read the package lists (changes nothing)",
+        "madison": "list every version the configured sources offer",
+        "containerd.io": "the containerd package"
+      },
+      "why": "Find the package version that carries containerd {version}.",
+      "rows": []
+    },
+    {
+      "id": "install",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "--only-upgrade",
+        "containerd.io={aptVersion}"
+      ],
+      "explain": {
+        "sudo": "run as administrator",
+        "apt-get": "the package installer",
+        "install": "install the package named",
+        "--only-upgrade": "only upgrade what is installed",
+        "containerd.io={aptVersion}": "containerd (and runc), at exactly the version string from the step before"
+      },
+      "why": "Install exactly the approved release. Every room stops while containerd restarts.",
+      "rows": []
+    },
+    {
+      "id": "check-version",
+      "argv": [
+        "curl",
+        "-s",
+        "--unix-socket",
+        "/run/docker-openshell.sock",
+        "http://localhost/version"
+      ],
+      "explain": {
+        "curl": "send one request",
+        "-s": "quietly",
+        "--unix-socket": "through a socket file on this machine",
+        "/run/docker-openshell.sock": "the engine's socket that OpenShell's Docker driver uses",
+        "http://localhost/version": "ask the engine for its versions, containerd and runc included; reads only"
+      },
+      "why": "containerd must report the approved version; note runc's version too.",
+      "rows": []
+    }
+  ]
+}

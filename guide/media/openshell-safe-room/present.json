@@ -1,0 +1,31 @@
+{
+  "about": "Written by tools/link-media.mjs: the pictures saved in this folder.",
+  "pictures": [
+    "brick-floor.webp",
+    "cast-sheet.webp",
+    "desk-name-badge.webp",
+    "fence-all-round.webp",
+    "guard-at-gate.webp",
+    "journey-01-wants.webp",
+    "journey-02-no-road.webp",
+    "journey-03-caught.webp",
+    "journey-04-asked.webp",
+    "journey-05-rulebook.webp",
+    "journey-06-refused.webp",
+    "journey-07-logged.webp",
+    "journey-08-person.webp",
+    "journey-09-allowed.webp",
+    "journey-10-allowed-logged.webp",
+    "knock-no-key.webp",
+    "locked-cupboards.webp",
+    "logbook-pen.webp",
+    "open-rulebook.webp",
+    "setup-00-start.webp",
+    "setup-01-where.webp",
+    "setup-02-who.webp",
+    "setup-03-reads.webp",
+    "setup-04-reach.webp",
+    "setup-05-model.webp",
+    "setup-06-record.webp"
+  ]
+}

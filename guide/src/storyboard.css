@@ -1,0 +1,188 @@
+/* The journey as a storyboard (src/storyboard.js): a picture panel, a plan strip under it that
+   shows where the request is, and beside it the route, the words and the controls.
+
+   Sizes: the picture takes most of the width, as wide as the window's height lets picture and
+   plan fit one window together (1440 x 900, 1366 x 650, 1280 x 580), and never more than 62% of
+   the board, which leaves the words a column of their own. On a phone it is one column: the
+   panel numbers, the picture, the plan, then the words, with the controls held at the bottom of
+   the screen on a solid bar.
+
+   The frame is 16:10 and the generated pictures are 4:3 with wide empty margins: the frame and a
+   scale of 1.04 trim those margins only. Every panel keeps what it shows (the envelope, the robot,
+   the guard, the key, the road) inside the middle 92% of its width and 80% of its height, which
+   is what this crop shows. */
+
+.sec-journey:has(.sb) .sec-head { margin-bottom: 24px; }
+.sec-journey:has(.sb) .sec-head h2 { font-size: clamp(28px, 2.7vw, 40px); margin-top: 14px; }
+.sec-journey:has(.sb) .sec-body { font-size: 18px; margin-top: 10px; }
+
+.sb {
+  /* the height the picture may take: the window, less the header and the plan strip under it */
+  --ph: max(240px, calc(100vh - var(--run) - 126px));
+  display: grid;
+  grid-template-columns: min(calc(var(--ph) * 1.6), 62%) minmax(0, 1fr);
+  gap: 0 clamp(28px, 3vw, 48px);
+  align-items: stretch;
+  scroll-margin-top: calc(var(--run) + 10px);
+}
+.sb:focus { outline: none; }
+
+/* ---------- the picture ---------- */
+.sb-fig { min-width: 0; }
+.sb-pic { position: relative; aspect-ratio: 16 / 10; background: var(--surface); border: 1.5px solid var(--ink); box-shadow: 6px 6px 0 rgba(21, 33, 31, 0.06); overflow: hidden; }
+.sb-img, .sb-standin { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sb-img { object-fit: cover; display: block; transform: scale(1.04); }
+.sb-svg { display: block; width: 100%; height: 100%; }
+.sb-pic > * { animation: sb-in 0.28s ease backwards; }
+@keyframes sb-in { from { opacity: 0; } }
+
+/* the drawing classes of src/storyboard-art.js */
+.sb [class*='sb-'] :is(rect, circle, ellipse, polygon, path, line), .sb-svg :is(rect, circle, ellipse, polygon, path, line) { stroke-linecap: round; stroke-linejoin: round; }
+.sb :is(.sb-fill, .sb-tint, .sb-mid, .sb-solid, .sb-ink, .sb-hot, .sb-line, .sb-lite, .sb-hatch) { fill: none; stroke: none; }
+.sb .sb-fill { fill: var(--surface); }
+.sb .sb-tint { fill: var(--accent-tint); }
+.sb .sb-mid { fill: color-mix(in srgb, var(--accent) 40%, var(--surface)); }
+.sb .sb-solid { fill: var(--accent); }
+.sb .sb-ink { fill: var(--ink); }
+.sb .sb-hot { fill: var(--hot); }
+.sb :is(.sb-fill, .sb-tint, .sb-mid, .sb-solid, .sb-hot, .sb-line) { stroke: var(--ink); stroke-width: 1.7; }
+.sb .sb-lite { stroke: var(--surface); stroke-width: 1.5; }
+.sb .sb-hatch { stroke: var(--ink); stroke-width: 0.7; opacity: 0.55; stroke-linecap: butt; }
+.sb .sb-thin { stroke-width: 1; }
+.sb .sb-bold { stroke-width: 3.4; }
+.sb .sb-dash { stroke-dasharray: 4 5; }
+.sb .sb-ribbon { fill: none; stroke: var(--accent); stroke-width: 5; }
+.sb-ink { stroke: none; }
+
+/* ---------- the plan strip ---------- */
+.sb-plan { margin-top: 12px; }
+.sb-places { display: flex; align-items: stretch; gap: 10px; }
+.sb-path, .sb-aside { position: relative; display: flex; }
+.sb-path { flex: 4 1 0; }
+.sb-aside { flex: 2 1 0; padding-left: 10px; border-left: 1.5px dashed var(--line); }
+/* the road the request travels: a line through the four places on it */
+.sb-path::before { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 34px; height: 0; border-top: 1.5px solid var(--ink); opacity: 0.5; }
+.sb-place { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.sb-env-slot { height: 17px; display: flex; align-items: flex-end; }
+.sb-env { width: 24px; height: 17px; visibility: hidden; }
+.sb-icon { position: relative; width: 48px; height: 32px; padding: 2px 4px; box-sizing: content-box; background: var(--paper); border: 1px solid transparent; border-radius: 2px; }
+.sb-place-name { font: 500 12px/1.2 var(--font-mono); letter-spacing: 0.04em; color: var(--muted); text-align: center; }
+.sb-place.is-here .sb-env { visibility: visible; animation: sb-drop 0.3s var(--ease) backwards; }
+.sb-place.is-here .sb-icon { background: var(--surface); border-color: var(--hot); box-shadow: 0 0 0 1.5px var(--hot); }
+.sb-place.is-here .sb-place-name { color: var(--hot-text); font-weight: 600; }
+@keyframes sb-drop { from { transform: translateY(-6px); opacity: 0; } }
+.sb-travel { margin-top: 8px; font: 500 12.5px/1.4 var(--font-mono); color: var(--ink); min-height: 1.4em; }
+.sb-travel span { color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-right: 6px; font-size: 11.5px; }
+.sb-travel i { font-style: normal; color: var(--muted); }
+
+/* ---------- the route: every panel, and the fork ---------- */
+.sb-side { min-width: 0; display: flex; flex-direction: column; }
+.sb-route { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; }
+.sb-shared, .sb-branch ol { display: flex; gap: 4px; }
+.sb-chip {
+  min-width: 36px; height: 32px; padding: 0 6px;
+  font: 500 12.5px/1 var(--font-mono);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 2px; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.sb-chip:hover { border-color: var(--ink); }
+.sb-chip.is-done { color: var(--muted); }
+.sb-chip.is-done::after { content: " ✓"; color: var(--accent); }
+.sb-chip.is-next { border-color: var(--hot); box-shadow: inset 0 -2px 0 var(--hot); }
+.sb-chip.is-off { background: transparent; color: var(--muted); border-style: dashed; }
+.sb-chip.is-now { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+/* the fork: two short branches leaving the last shared panel */
+.sb-branches { position: relative; display: grid; gap: 6px; padding-left: 26px; }
+.sb-branches::before { content: ""; position: absolute; left: 6px; top: 16px; bottom: 16px; border-left: 1.5px solid var(--ink); opacity: 0.5; }
+.sb-branch { position: relative; display: flex; align-items: center; gap: 10px; }
+.sb-branch::before { content: ""; position: absolute; left: -20px; width: 18px; top: 50%; border-top: 1.5px solid var(--ink); opacity: 0.5; }
+.sb-branches::after { content: ""; position: absolute; left: -2px; width: 8px; top: 50%; border-top: 1.5px solid var(--ink); opacity: 0.5; }
+.sb-branch-name { font: 500 11.5px/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.sb-branch.is-taken .sb-branch-name { color: var(--ink); }
+.sb-seen { margin-left: 8px; padding: 2px 5px 1px; font: 500 10.5px/1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 2px; }
+.sb-seen::before { content: "✓ "; }
+.sb-seen[hidden] { display: none; }
+
+/* ---------- the words ---------- */
+.sb-card { margin-top: 18px; }
+.sb .jr-title { font-size: clamp(26px, 2.3vw, 34px); margin: 10px 0 10px; }
+.sb .jr-text { min-height: 0; font-size: 18px; max-width: 32em; }
+.sb .jr-detail { max-width: 36em; }
+
+/* the fork's question and its two buttons */
+.sb-fork { margin-top: 18px; padding: 14px 16px 16px; background: var(--surface); border: 1.5px solid var(--ink); box-shadow: 5px 5px 0 rgba(21, 33, 31, 0.06); max-width: 36em; }
+.sb-fork[hidden] { display: none; }
+.sb-ask { font: 700 18px/1.25 var(--font-display); letter-spacing: -0.01em; margin-bottom: 12px; }
+.sb-choices { display: flex; flex-wrap: wrap; gap: 10px; }
+.sb-choose { flex: 1 1 210px; justify-content: space-between; text-align: left; }
+.sb-choose .sb-choose-t { opacity: 1; margin: 0; flex: 1; }
+.sb-choose .sb-seen { color: #fff; border-color: rgba(255, 255, 255, 0.7); margin: 0; }
+
+.sb-dock { display: contents; }
+.sb-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin-top: auto; padding-top: 18px; }
+.sb-controls [hidden] { display: none; }
+.sb-controls .btn { padding: 13px 16px 12px; }
+.sb-next .sb-next-t { opacity: 1; margin: 0; }
+
+/* a short window: the same layout, a little tighter */
+@media (max-height: 700px) and (min-width: 701px) {
+  .sb { --ph: max(220px, calc(100vh - var(--run) - 116px)); }
+  .sb .jr-title { font-size: 25px; margin: 6px 0 6px; }
+  .sb .jr-text { font-size: 16.5px; line-height: 1.45; }
+  .sb-card { margin-top: 12px; }
+  .sb-fork { margin-top: 12px; padding: 10px 12px 12px; }
+  .sb-ask { font-size: 16.5px; margin-bottom: 8px; }
+  .sb-controls { padding-top: 12px; }
+  .sb-controls .btn { padding: 11px 14px 10px; font-size: 14px; }
+  .sb-chip { height: 29px; min-width: 33px; }
+  .sb-plan { margin-top: 8px; }
+  .sb-travel { margin-top: 4px; }
+}
+
+/* narrower screens: one column, the picture on top */
+@media (max-width: 980px) {
+  .sb { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
+  .sb-fig { width: min(100%, calc(var(--ph) * 1.6)); }
+}
+@media (max-width: 700px) {
+  .sb { --ph: 9999px; row-gap: 14px; }
+  .sb-fig { width: 100%; }
+  .sb-plan { margin-top: 8px; }
+  .sb-places { gap: 6px; }
+  .sb-aside { padding-left: 6px; }
+  .sb-path::before { top: 31px; }
+  .sb-icon { width: 38px; height: 26px; padding: 2px; }
+  .sb-place-name { font-size: 11px; letter-spacing: 0; }
+  .sb-env { width: 20px; height: 14px; }
+  .sb-env-slot { height: 14px; }
+  .sb-chip { min-width: 30px; height: 30px; padding: 0 3px; font-size: 12px; }
+  .sb-chip.is-done::after { content: none; }
+  .sb-branches { padding-left: 20px; }
+  .sb-branch::before { left: -14px; width: 12px; }
+  /* the panel numbers come first, above the picture, so the pinned bar never sits on them */
+  .sb-side { display: contents; }
+  .sb-route { order: -1; }
+  .sb-card { margin-top: 0; }
+  .sb .jr-title { font-size: 25px; margin: 6px 0 8px; }
+  .sb .jr-text { font-size: 16.5px; line-height: 1.5; }
+  /* the controls, and at the fork its two choices, stay at the bottom of the screen, under the
+     thumb, while the panel is read: a solid bar with a rule on top, so nothing shows through it.
+     At the end of the board the bar is back in the flow, under the last words. */
+  .sb-dock { display: block; position: sticky; bottom: 0; z-index: 5; margin: 0 calc(-1 * var(--gut)); padding: 8px var(--gut) calc(8px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1.5px solid var(--ink); box-shadow: 0 -8px 14px rgba(21, 33, 31, 0.07); }
+  .sb-next .sb-next-t { display: none; }
+  .sb-fork { margin: 0 0 8px; padding: 0; background: none; border: 0; box-shadow: none; }
+  .sb-ask { font-size: 15.5px; margin-bottom: 7px; }
+  .sb-choices { gap: 6px; }
+  .sb-choose { flex-basis: 100%; padding: 12px 14px 11px; font-size: 14px; }
+  .sb-controls { padding-top: 0; }
+  .sb-controls .btn { flex: 1 1 auto; justify-content: center; padding: 13px 12px 12px; font-size: 14px; }
+  .sb.is-fork .sb-controls .btn { padding: 9px 12px 8px; }
+  .sb-controls .sb-back { flex: 0 0 auto; }
+  .sb-controls .jr-keys { display: none; }
+}
+
+/* reduced motion: a new panel and the envelope's new place are simply there */
+@media (prefers-reduced-motion: reduce) {
+  .sb-pic > *, .sb-place.is-here .sb-env { animation: none; }
+  .sb-chip { transition: none; }
+}

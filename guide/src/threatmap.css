@@ -1,0 +1,109 @@
+/* Threat map: the ring of ten risks (src/ring.js) and the panel beside it (src/sections/threatmap.js).
+   Borrowed from concept C, with what its score sheet faulted put right: every word is in the body
+   face (no monospaced answer text), every word is ink or accent (no pale grey), the layer names are
+   a legend at 14px or more, and on a phone the figure stays pinned while the panel scrolls. */
+
+.tm { display: flex; flex-direction: column; gap: 22px; }
+.tm-ours { max-width: 52em; font-size: 16.5px; line-height: 1.5; color: var(--ink); }
+.tm-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 40px; align-items: start; }
+.tm-fig { position: sticky; top: calc(var(--run) + 14px); padding: 40px 14px 12px; }
+.tm-cap { position: relative; margin-top: 8px; font: 400 15px/1.45 var(--font-body); color: var(--ink); text-wrap: balance; }
+.tm-cap b { display: inline-block; min-width: 26px; margin-right: 6px; padding: 2px 5px 1px; background: var(--hot); color: #fff; font-weight: 600; font-size: 14px; text-align: center; border-radius: 9px; }
+.tm-attr { max-width: 60em; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+
+/* ---------- the ring ---------- */
+.rg { position: relative; width: 100%; min-width: 0; }
+.rg-fig { position: relative; width: 100%; }
+.rg-svg { display: block; overflow: visible; }
+.rg-ring { fill: none; stroke: var(--ink); stroke-opacity: 0.55; stroke-width: 0.9; stroke-dasharray: 8 3 1.5 3; }
+.rg-ray { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 1.5 4.5; stroke-linecap: round; opacity: 0.6; }
+.rg-ray.is-shown { opacity: 0; }
+.rg-band { fill: color-mix(in srgb, var(--accent) calc(var(--pt, 0%) * 0.35), var(--surface)); stroke: var(--ink); stroke-width: 1; transition: fill 0.28s ease; }
+.rg-band.is-answer { fill: color-mix(in srgb, var(--accent) 52%, var(--surface)); }
+.rg-agent { fill: var(--ink); }
+.rg-agent-t { font-family: var(--font-body); font-weight: 600; fill: #fff; }
+.rg-ribbon { fill: var(--hot); }
+.rg-dot { fill: var(--hot); stroke: var(--surface); stroke-width: 1.4; }
+.rg-halo { fill: var(--hot); opacity: 0.22; }
+.rg-lead { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; opacity: 0.5; }
+.rg-lead.is-answer { stroke: var(--accent); stroke-width: 1.6; opacity: 1; }
+.rg-lead-dot { fill: var(--ink); }
+
+/* The legend: one name per layer, 14px or more, a leader from each into its band. */
+.rg-keys { position: absolute; inset: 0 0 auto 0; pointer-events: none; }
+.rg-key { position: absolute; display: inline-flex; align-items: baseline; gap: 4px; height: 24px; line-height: 24px; white-space: nowrap; font: 500 14.5px/24px var(--font-body); color: var(--ink); }
+.rg-key-n { font-weight: 700; color: var(--ink); }
+.rg-key.is-answer { color: var(--accent); box-shadow: inset 0 -2.5px 0 var(--accent); }
+.rg-key.is-answer .rg-key-n { color: var(--accent); }
+
+/* The marks: a number on the ring and, where there is room, the risk in plain words beside it. */
+.rg-marks { position: absolute; inset: 0; pointer-events: none; }
+.rg-mark { position: absolute; transform: translateY(-50%); display: flex; align-items: center; gap: 9px; margin: 0; padding: 4px 0; border: 0; background: none; color: var(--ink); font: 500 15px/1.2 var(--font-body); text-align: left; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.rg-mark.is-left { flex-direction: row-reverse; text-align: right; }
+.rg--narrow .rg-mark { padding: 0; }
+.rg-n { flex: none; display: grid; place-items: center; width: var(--badge, 32px); height: var(--badge, 32px); border: 1.4px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); font: 600 14px/1 var(--font-body); transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s; }
+.rg-t { min-width: 0; text-wrap: balance; }
+.rg-mark:hover .rg-n { border-color: var(--hot); }
+.rg-mark.is-shown .rg-n { background: var(--hot); border-color: var(--hot); color: #fff; }
+.rg-mark[aria-pressed="true"] .rg-n { box-shadow: 0 0 0 3px var(--paper), 0 0 0 4.4px var(--ink); }
+.rg-mark.is-shown .rg-t { font-weight: 600; }
+.rg-mark:focus-visible { outline: none; }
+.rg-mark:focus-visible .rg-n { outline: 2px solid var(--hot); outline-offset: 6px; }
+
+/* ---------- the panel ---------- */
+.tm-panel { display: flex; flex-direction: column; gap: 16px; padding-top: 6px; min-width: 0; }
+.tm-panel.is-preview { opacity: 0.94; }
+.tm-panel .tm-lab, .tm-lab { display: block; margin-bottom: 4px; font: 600 14px/1.3 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.tm-lab--hot { color: var(--hot-text); }
+.tm-kick { font: 600 14px/1.2 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--hot-text); }
+.tm-plain { margin: 0; font: 700 clamp(22px, 2vw, 28px) / 1.18 var(--font-display); letter-spacing: -0.015em; text-wrap: balance; }
+.tm-owasp { font-size: 17px; line-height: 1.45; }
+.tm-owasp q { font-weight: 600; quotes: "“" "”"; }
+.tm-id { margin-left: 4px; font-size: 14px; font-weight: 500; color: var(--ink); }
+.tm-verdict { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 13px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--ink); }
+.tm-marks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.tm .vw { font-family: var(--font-body); font-weight: 700; font-size: 14.5px; letter-spacing: 0.08em; }
+.tm-ship { display: inline-block; padding: 5px 10px 4px; border: 1.6px solid var(--accent); color: var(--accent); font: 600 14.5px/1.2 var(--font-body); }
+.tm-ship--needs { border-color: var(--hot); color: var(--hot-text); background: color-mix(in srgb, var(--hot) 8%, var(--surface)); }
+.tm-ship--none { border-style: dashed; border-color: var(--ink); color: var(--ink); }
+.tm-vmean, .tm-when { font-size: 16px; line-height: 1.48; }
+.tm-layers { padding-left: 4px; font-size: 16px; line-height: 1.9; }
+.tm-layers .ch-lay { display: inline-block; margin-right: 10px; white-space: nowrap; }
+.tm-two { gap: 0 20px; }
+.tm-two .two-cell h4 { font-family: var(--font-body); font-size: 14px; letter-spacing: 0.06em; }
+.tm-two .two-cell p { font-size: 16.5px; }
+.tm-yours p, .tm-inc p, .tm-mine p, .tm-d p { font-size: 16.5px; line-height: 1.5; }
+.tm-yours { padding-left: 14px; border-left: 3px solid var(--accent); }
+.tm-inc { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 13px; background: color-mix(in srgb, var(--warm) 16%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); }
+.tm-inc .tm-lab--hot { margin-top: 6px; }
+.tm-inc-src a { font-weight: 600; color: var(--accent); }
+.tm-mine { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 13px; border: 1.5px dashed var(--ink); }
+.tm-mine[data-level="higher"] { border: 2px solid var(--hot); }
+.tm-level { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.tm .lvl { font-family: var(--font-body); font-weight: 700; font-size: 14px; }
+.tm-level-w { font-size: 15px; font-weight: 500; }
+.tm-go { font-weight: 600; color: var(--accent); }
+.tm-d { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.tm-panel .forme--item { margin-top: 0; }
+/* the house's small monospaced labels, in the body face and at 14px here */
+.tm .lb { font: 700 14px/1.1 var(--font-body); padding: 2px 5px 1px; }
+.tm .forme-h { font: 600 14px/1.3 var(--font-body); letter-spacing: 0.06em; }
+.tm .gap-tag { font: 600 14px/1.2 var(--font-body); letter-spacing: 0.03em; }
+
+@media (max-width: 1180px) {
+  .tm-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+}
+
+/* A narrow window and a phone: the figure is pinned under the header and the panel scrolls
+   beneath it. The figure sheds its tag and caption to leave the panel room. */
+@media (max-width: 979px) {
+  .tm-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .tm-fig { top: var(--run); z-index: 5; padding: 8px 0 6px; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .tm-fig::before { display: none; }
+  .tm-fig .figtag, .tm-fig .crop { display: none; }
+  .tm-cap { margin-top: 2px; font-size: 14px; }
+}
+@media (max-width: 700px) {
+  .tm-two { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .tm-plain { font-size: 21px; }
+}

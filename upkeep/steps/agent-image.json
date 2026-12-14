@@ -1,0 +1,70 @@
+{
+  "part": "agent-image",
+  "title": "The agent's own image",
+  "whoRuns": "script",
+  "offered": true,
+  "source": "the image repository named in the manifest's agent-image line (set when the first room is built)",
+  "channel": "openshell-sandbox: a new room is built beside the running one",
+  "howUpdated": "Build a new room from the new image, beside the running one; the Inspector checks it; only then is it switched in. OpenShell's in-place image update is off by default and on Docker only for new persistent workspaces (UP77, UP78, UP146), so it is not used. A room is created from an image with --from (UP74).",
+  "stops": {
+    "what": "Nothing, until the switch: the running room keeps running while the new one is built and inspected. At the switch, your work moves to the new room; the old one is stopped, not deleted.",
+    "howLong": null,
+    "howLongWhy": "Nothing stops while the new room is built.",
+    "rows": ["UP74", "UP149"]
+  },
+  "wayBack": {
+    "openshell": "Recreate from the earlier image (UP149). Deleting a room removes its state and its approved endpoints (UP82, UP84), so the old room is stopped, never deleted, by these scripts.",
+    "ours": "The old room is kept, stopped, until the new one has passed and you are satisfied; go-back.mjs starts it again and restores the manifest line.",
+    "rows": ["UP82", "UP83", "UP84", "UP149"]
+  },
+  "steps": [
+    {
+      "id": "lint-policy",
+      "argv": ["openshell", "policy", "lint", "{policyFile}"],
+      "explain": { "openshell": "the OpenShell command-line program", "policy": "work with policies", "lint": "check a policy file locally; needs no gateway or room; fails on an invalid policy (PL145)", "{policyFile}": "the room's policy file, unchanged" },
+      "why": "Check the policy the new room will use before building it.",
+      "rows": ["PL145"]
+    },
+    {
+      "id": "create-room",
+      "argv": ["openshell", "sandbox", "create", "--name", "{room}", "--from", "{image}", "--policy", "{policyFile}"],
+      "explain": { "openshell": "the OpenShell command-line program", "sandbox": "work with rooms (sandboxes)", "create": "make a new room", "--name": "give it a name (the flag's spelling is not in the rows; check with openshell sandbox create --help before the first real run)", "{room}": "the new room's name, different from the running one", "--from": "build it from this image (UP74)", "{image}": "the approved image, named by its digest so it cannot change underneath (VS109)", "--policy": "the policy file it starts with (PL136)", "{policyFile}": "the room's policy file" },
+      "why": "Build the new room beside the running one. If this fails, nothing has changed.",
+      "rows": ["UP74", "PL136", "VS109"]
+    }
+  ],
+  "afterPass": [
+    {
+      "id": "stop-old",
+      "argv": ["openshell", "sandbox", "stop", "{oldRoom}"],
+      "explain": { "openshell": "the OpenShell command-line program", "sandbox": "work with rooms", "stop": "stop the room; its data, settings and attachments stay (UP83)", "{oldRoom}": "the room being replaced" },
+      "why": "Switch: the new room passed, so the old one is stopped and kept for the way back.",
+      "rows": ["UP83"]
+    }
+  ],
+  "afterFail": [
+    {
+      "id": "stop-new",
+      "argv": ["openshell", "sandbox", "stop", "{room}"],
+      "explain": { "openshell": "the OpenShell command-line program", "sandbox": "work with rooms", "stop": "stop the room, keeping it for a look", "{room}": "the new room that did not pass" },
+      "why": "The new room did not pass the Inspector: it is stopped and not switched in. The old room was never touched.",
+      "rows": ["UP83"]
+    }
+  ],
+  "goBack": [
+    {
+      "id": "start-old",
+      "argv": ["openshell", "sandbox", "start", "{oldRoom}"],
+      "explain": { "openshell": "the OpenShell command-line program", "sandbox": "work with rooms", "start": "start a stopped room; its data stayed (UP83)", "{oldRoom}": "the room from before the change" },
+      "why": "Bring the old room back.",
+      "rows": ["UP83"]
+    },
+    {
+      "id": "stop-new",
+      "argv": ["openshell", "sandbox", "stop", "{room}"],
+      "explain": { "openshell": "the OpenShell command-line program", "sandbox": "work with rooms", "stop": "stop the room", "{room}": "the room the change made" },
+      "why": "Stop the changed room. It is kept, not deleted, so it can be looked at.",
+      "rows": ["UP83"]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+# OpenShell starter policy: model-local-cluster+registry.yaml
+# What this is: the starter rules that the guide's plan section shows under "The starter rules for
+# these answers", as one file. It is a starting point to read and adapt, not a guarantee that a
+# setup is safe. A line the page marks as yours is an example (a host name, a program) to replace
+# with your own.
+# Which answers it is for: 8 of the 1024 combinations of the guide's six questions; index.json in
+# this folder lists every one under "combinations". In short, the parts beyond the base
+# (pb-version, pb-files, pb-landlock) are: pb-model-local-cluster, given when reach includes "A
+# model", and model is "On my own machine", and where is "A Kubernetes cluster"; pb-network, given
+# once, before the parts written under network_policies; pb-registry, given when reach includes "A
+# package registry". It has none of: pb-net-none, pb-provider-rules, pb-model-local, pb-internal.
+# Written for OpenShell 0.1.12.
+# Every key is taken from rows in tasks/audit_v12/PL.md, the guide's record of the OpenShell
+# 0.1.12 policy docs; before each part, a comment names the PL rows that state each key it writes.
+# Lint and prover: not run.
+# Not checked with OpenShell's lint or prover: OpenShell 0.1.12 is not installed on the machine this was built on.
+# To check it once OpenShell 0.1.12 is installed: openshell policy lint
+# model-local-cluster+registry.yaml (PL145; it checks the file only, not providers or whether the
+# room will start, PL146). The boundary check of the prover: openshell-prover check
+# model-local-cluster+registry.yaml --boundary boundary.yaml (PL187).
+# Made by tools/build-kit.mjs from guide/lessons/parts/situation.json; do not edit by hand.
+
+# ------------------------------------------------------------------------------------------------
+# Part 1 of 6 (pb-version). Every policy file starts with this line.
+# Rows: PL3.
+# Keys, each with the PL rows that state it: version (PL3).
+version: 1
+
+# ------------------------------------------------------------------------------------------------
+# Part 2 of 6 (pb-files). These are the folders that OpenShell's own restrictive default allows,
+# written out so you can see them. A folder that is not listed cannot be reached, apart from a few
+# OpenShell adds itself: when the policy has a network rule it adds a short list of basics, such
+# as /app, if they exist and are not already listed. These file rules are fixed once the room
+# starts.
+# Rows: PL7, PL8, PL11, PL17, PL129, PL130, PL5.
+# Keys, each with the PL rows that state it: filesystem_policy (PL5, PL7, PL8),
+# filesystem_policy.include_workdir (PL8), filesystem_policy.read_only (PL9),
+# filesystem_policy.read_write (PL8).
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /bin
+    - /usr
+    - /lib
+    - /proc
+    - /dev/urandom
+    - /etc
+    - /var/log
+  read_write:
+    - /tmp
+    - /dev/null
+
+# ------------------------------------------------------------------------------------------------
+# Part 3 of 6 (pb-landlock). Our advice, from what the docs say about the two values: a room that
+# will not start is easier to notice than one that runs without its folder rules.
+# The page marks this part "our advice": the guide's own reading of the docs.
+# Rows: PL20, PL21, PL22.
+# Keys, each with the PL rows that state it: landlock (PL20, PL21, PL22), landlock.compatibility
+# (PL20, PL21, PL22).
+landlock:
+  compatibility: hard_requirement
+
+# ------------------------------------------------------------------------------------------------
+# Part 4 of 6 (pb-model-local-cluster). The docs give a host name for a model server on the
+# gateway host and do not say what it reaches when the gateway is a Pod in a cluster.
+# The page marks this part "the docs do not say": CR76.
+# Rows: CR76, RT37.
+# No rule is written here for a model on your own machine.
+# On a cluster the docs do not say which host name reaches it.
+
+# ------------------------------------------------------------------------------------------------
+# Part 5 of 6 (pb-network). A policy names each section once: OpenShell refuses a file in which a
+# key appears twice. So the rules for every place you chose sit under this one heading, in the
+# parts that follow.
+# Rows: PL29, PL30, PL2, PL4.
+# Keys, each with the PL rows that state it: network_policies (PL4, PL29, PL30).
+network_policies:
+
+# ------------------------------------------------------------------------------------------------
+# Part 6 of 6 (pb-registry). One program may fetch from one registry, and nothing may be sent
+# there.
+# Rows: PL32, PL33, PL57, PL65, PL70, PL75, PL81, PL105, PL106, PL107.
+# Keys, each with the PL rows that state it: endpoints (PL32), endpoints.host (PL38, PL143,
+# PL234), endpoints.port (PL43, PL143, PL234), endpoints.protocol (PL65), endpoints.enforcement
+# (PL70), endpoints.access (PL65, PL75), binaries (PL33), binaries.path (PL103).
+# Yours to replace: package_registry:; host: packages.example.org; port: 443; path:
+# /usr/bin/python3.
+  package_registry:
+    endpoints:
+      - host: packages.example.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - path: /usr/bin/python3

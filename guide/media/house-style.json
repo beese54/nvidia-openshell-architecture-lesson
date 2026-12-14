@@ -1,0 +1,14 @@
+{
+  "about": "The one place the look of generated pictures is described. tools/media-prompts.mjs adds style.picture to every mnemonic picture prompt. Change it here and every prompt changes.",
+  "direction": "02 Lab notebook",
+  "style": {
+    "picture": "Style: a plate from a well-made science notebook. Confident dark ink outlines of even weight (colour #15211f), flat fills with no gradients, on a plain off-white paper background (#f1f4f3). Two colours only besides ink and paper: deep teal (#0e4a52, with a pale teal tint #c9dbdb for larger areas) and one small accent of red-orange (#e2481b) on the single most important detail. A few fine diagonal hatch lines for shadow. Simple, slightly playful shapes that read at thumbnail size. Hands, if any, are drawn simply, like a mitten with a thumb.",
+    "hero": "Style: an exploded isometric technical drawing from a science notebook. Dark ink outlines, flat pale teal and white fills, fine hatching on the shaded sides, thin leader lines and small monospace labels, a dotted grid on off-white paper (#f1f4f3), one red-orange (#e2481b) dot marking the thing that travels.",
+    "page": "Style: an editorial science notebook. Off-white paper, very large tight grotesque headline in near-black, small monospace labels, numbered figures with crop marks, deep teal accent, one red-orange mark. Generous empty space."
+  },
+  "format": {
+    "picture": "1:1, at least 1024 px, saved as PNG or WebP",
+    "hero": "16:9",
+    "page": "16:9"
+  }
+}

@@ -1,0 +1,175 @@
+/* Weak-point map (src/sections/weakmap.js) and your report (src/sections/report.js).
+   The grid is the figure; the reading is a column of fixed size beside it, so pointing at a square
+   never moves anything. Every word is 14px or more, in the body face, ink or accent.
+   Colour: the warm "hot" tint of a square grows with how many weak points it holds; the evidence
+   mark is filled (checked in the source), half filled (our reasoning) or a dashed ring (not yet
+   checked); a report's answer is a line under the square. */
+
+.wm { --wm-h: clamp(380px, calc(100vh - var(--run) - 32px), 660px); --cell-h: clamp(54px, calc((100vh - 380px) / 4.2), 84px); }
+.wm-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 28vw, 400px); gap: 28px; align-items: start; }
+.wm-fig { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 40px 8px 14px; }
+.wm-fig::before { opacity: 0.6; }
+
+/* ---------- the filters ---------- */
+.wm-tools { position: relative; display: flex; flex-wrap: wrap; gap: 8px; }
+.wm-chip { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 7px 12px 6px; border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent); border-radius: 18px; background: var(--surface); color: var(--ink); font: 500 14px/1.2 var(--font-body); cursor: pointer; }
+.wm-chip i { flex: none; width: 12px; height: 12px; border: 1.4px solid currentColor; border-radius: 3px; }
+.wm-chip:hover { border-color: var(--ink); }
+.wm-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.wm-chip[aria-pressed="true"] i { background: #fff; box-shadow: inset 0 0 0 2px var(--ink); }
+.wm-status { position: relative; font: 400 14.5px/1.35 var(--font-body); color: var(--ink); }
+
+/* ---------- the grid ---------- */
+.wm-matrix { position: relative; display: flex; flex-direction: column; gap: 3px; }
+.wm-row { display: grid; grid-template-columns: 104px repeat(9, minmax(0, 1fr)); gap: 3px; align-items: stretch; }
+.wm-row--head { align-items: end; }
+.wm-sh { display: flex; flex-direction: column; gap: 2px; padding: 0 1px 4px; font: 500 14px/1.15 var(--font-body); color: var(--ink); }
+.wm-sh b { font: 700 14px/1 var(--font-body); color: var(--accent); }
+.wm-rh { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding-right: 6px; }
+.wm-rh b { font: 700 15px/1.15 var(--font-body); color: var(--ink); }
+.wm-rh span { font: 400 14px/1.2 var(--font-body); color: var(--ink); }
+.wm-cell {
+  position: relative;
+  display: block;
+  height: var(--cell-h);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--hot) calc(var(--heat, 0) * 30%), var(--surface));
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.wm-cell.is-empty { background: transparent; border-style: dashed; }
+.wm-n { position: absolute; left: 8px; top: 6px; font: 700 18px/1 var(--font-body); }
+.wm-cell.is-empty .wm-n { font-weight: 500; }
+.wm-cell .wm-ev { position: absolute; right: 6px; top: 7px; }
+.wm-cell:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.wm-cell[aria-pressed="true"] { box-shadow: inset 0 0 0 2.5px var(--ink), 0 0 0 2px var(--paper), 0 0 0 3.5px var(--hot); }
+.wm-cell:focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
+
+/* evidence marks */
+.wm-ev { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; }
+.wm-ev--verified { background: var(--accent); border: 1.5px solid var(--accent); }
+.wm-ev--inferred { background: linear-gradient(90deg, var(--accent) 50%, var(--surface) 50%); border: 1.5px solid var(--accent); }
+.wm-ev--unverified { background: var(--surface); border: 1.8px dashed var(--hot-text); }
+
+/* your report's worst answer, a line under the square, and the count of weak ones */
+.wm-ans { position: absolute; left: 8px; right: 6px; bottom: 5px; font: 600 14px/1 var(--font-body); color: var(--hot-text); white-space: nowrap; overflow: hidden; }
+.wm-cell[data-answer]:not([data-answer=""])::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; border-radius: 0 0 2px 2px; background: var(--a); }
+.wm-cell[data-answer="weak"] { --a: var(--hot); }
+.wm-cell[data-answer="unknown"] { --a: var(--warm); }
+.wm-cell[data-answer="cannot-be-checked"] { --a: #6b5ea8; }
+.wm-cell[data-answer="sound"] { --a: var(--accent); }
+.wm-a { display: inline-block; width: 16px; height: 5px; border-radius: 2px; vertical-align: 3px; background: var(--a); }
+.wm-a--weak { --a: var(--hot); }
+.wm-a--unknown { --a: var(--warm); }
+.wm-a--cannot-be-checked { --a: #6b5ea8; }
+.wm-a--sound { --a: var(--accent); }
+
+.wm-legend { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.wm-legend p { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; row-gap: 2px; font: 400 14px/1.35 var(--font-body); color: var(--ink); min-height: 19px; }
+.wm-lk { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.wm-lk-note { color: var(--ink); font-style: italic; }
+
+/* ---------- the reading ---------- */
+.wm-read { height: var(--wm-h); overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px 16px 18px; border-left: 2px solid var(--line); background: var(--paper); scrollbar-gutter: stable; outline: none; }
+.wm-read.is-preview { border-left-color: var(--hot); }
+.wm-rhead { display: flex; flex-direction: column; gap: 5px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.wm-kick { font: 600 14px/1.2 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--hot-text); }
+.wm-rtitle { margin: 0; font: 700 22px/1.15 var(--font-display); letter-spacing: -0.01em; }
+.wm-rsub { font: 400 15px/1.4 var(--font-body); }
+.wm-rule { margin-top: 4px; padding: 8px 10px; background: color-mix(in srgb, var(--accent) 8%, transparent); font: 400 15px/1.45 var(--font-body); }
+.wm-go { color: var(--accent); font-weight: 600; }
+.wm-empty { margin-top: 14px; font-size: 16px; line-height: 1.5; }
+
+/* the evidence tag (wm-evt) and the report's answer tag (wm-ant) on every entry */
+.wm-evt, .wm-ant, .wm-who { display: inline-block; padding: 2px 8px 2px; border-radius: 10px; font: 600 14px/1.25 var(--font-body); white-space: nowrap; }
+.wm-evt--verified { background: var(--accent); color: #fff; }
+.wm-evt--inferred { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.wm-evt--unverified { background: var(--surface); color: var(--hot-text); outline: 1.5px dashed var(--hot-text); outline-offset: -1.5px; }
+.wm-ant--weak { background: var(--hot-text); color: #fff; }
+.wm-ant--unknown { background: var(--warm); color: var(--ink); }
+.wm-ant--cannot-be-checked { background: #4f4386; color: #fff; }
+.wm-ant--sound { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--accent); }
+.wm-who { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
+
+.wm-list { display: flex; flex-direction: column; }
+.wm-e { border-bottom: 1px solid var(--line); }
+.wm-e summary { display: flex; flex-direction: column; gap: 5px; padding: 10px 0 10px 18px; list-style: none; cursor: pointer; position: relative; }
+.wm-e summary::-webkit-details-marker { display: none; }
+.wm-e summary::before { content: ""; position: absolute; left: 2px; top: 17px; width: 7px; height: 7px; border-right: 1.6px solid var(--ink); border-bottom: 1.6px solid var(--ink); transform: rotate(-45deg); transition: transform 0.15s; }
+.wm-e details[open] > summary::before { transform: rotate(45deg); }
+.wm-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.wm-t { font: 600 16px/1.4 var(--font-body); color: var(--ink); }
+.wm-dl { display: flex; flex-direction: column; gap: 8px; padding: 0 0 8px 18px; }
+.wm-f dt { font: 600 14px/1.3 var(--font-body); letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); }
+.wm-f dd { margin: 2px 0 0; font: 400 15.5px/1.5 var(--font-body); overflow-wrap: anywhere; }
+.wm-f dd code { font: 400 0.88em/1.4 var(--font-mono); background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 0 4px; overflow-wrap: anywhere; }
+.wm-none { color: var(--hot-text); }
+.wm-fall { font-style: italic; }
+.wm-insp { font-weight: 600; }
+.wm-f--rp dd p + p { margin-top: 6px; }
+.wm-f--rp dd b { color: var(--hot-text); }
+.wm-src { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; padding: 0 0 10px 18px; font: 400 14px/1.4 var(--font-body); color: var(--ink); }
+.wm-reg { padding: 0 0 10px 18px; font: 400 14px/1.4 var(--font-body); }
+.wm-reg code { font: 400 0.9em/1.4 var(--font-mono); }
+
+/* ---------- a narrow window and a phone: stages down, the reading under the tapped row ---------- */
+@media (max-width: 980px) {
+  .wm { --cell-h: 48px; }
+  .wm-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .wm-fig { padding: 6px 0 8px; }
+  .wm-fig::before, .wm-fig .figtag, .wm-fig .crop { display: none; }
+  .wm-matrix[data-mode="tall"] .wm-row { grid-template-columns: 76px repeat(4, minmax(0, 1fr)); }
+  .wm-ch { padding: 0 1px 4px; font: 500 14px/1.15 var(--font-body); color: var(--ink); }
+  .wm-matrix[data-mode="tall"] .wm-sh { justify-content: center; padding: 0 4px 0 0; }
+  .wm-read { height: auto; max-height: none; margin: 4px 0 8px; padding: 10px 12px 12px; border-left: 0; border-top: 3px solid var(--hot); background: var(--surface); box-shadow: 0 1px 0 var(--line); }
+  .wm-n { left: 7px; top: 6px; font-size: 17px; }
+  .wm-ans { left: 7px; bottom: 6px; }
+}
+
+/* ---------- your report ("yr-"; "rp-" is the recap's) ---------- */
+.yr { display: flex; flex-direction: column; gap: 24px; }
+.yr-open { display: flex; flex-direction: column; gap: 14px; max-width: 60em; }
+.yr-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+.yr-pick { position: relative; }
+.yr-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.yr-pick:focus-within { outline: 2px solid var(--hot); outline-offset: 3px; }
+.yr-msg { min-height: 1.5em; font: 500 16px/1.45 var(--font-body); }
+.yr-msg[data-kind="refused"] { color: var(--hot-text); }
+.yr-msg[data-kind="ok"] { color: var(--accent); }
+.yr-promise { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.yr-promise li { padding: 10px 0 0 12px; border-left: 2px solid var(--accent); font: 400 15.5px/1.45 var(--font-body); }
+.yr-promise b { display: block; margin-bottom: 2px; }
+.yr-sum { display: flex; flex-direction: column; gap: 16px; max-width: 72em; }
+.yr-sum:empty { display: none; }
+.yr-kick { font: 600 14px/1.2 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--hot-text); }
+.yr-when { margin-top: 4px; font: 400 17px/1.4 var(--font-body); }
+.yr-note { font: 400 15.5px/1.45 var(--font-body); }
+.yr-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.yr-count { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-top: 4px solid var(--a); background: var(--surface); }
+.yr-count b { font: 700 28px/1 var(--font-display); }
+.yr-cw { font: 600 15px/1.3 var(--font-body); }
+.yr-cs { font: 400 14px/1.35 var(--font-body); }
+.yr-count--weak { --a: var(--hot); }
+.yr-count--unknown { --a: var(--warm); }
+.yr-count--cannot-be-checked { --a: #6b5ea8; }
+.yr-count--sound { --a: var(--accent); }
+.yr-h { margin: 0 0 8px; font: 700 20px/1.2 var(--font-display); }
+.yr-none { font-size: 16px; }
+.yr-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.yr-item { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-left: 3px solid var(--hot); background: var(--surface); }
+.yr-where { font: 600 14px/1.2 var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; color: var(--hot-text); }
+.yr-title { font: 600 16px/1.4 var(--font-body); }
+.yr-means, .yr-seen { font: 400 15px/1.45 var(--font-body); overflow-wrap: anywhere; }
+.yr-go { align-self: flex-start; margin-top: 4px; padding: 4px 0; border: 0; background: none; color: var(--accent); font: 600 14.5px/1.2 var(--font-body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.yr-more summary { cursor: pointer; font: 600 16px/1.4 var(--font-body); }
+.yr-more ul { margin-top: 6px; padding-left: 18px; list-style: disc; font: 400 15px/1.45 var(--font-body); overflow-wrap: anywhere; }
+
+@media (max-width: 980px) {
+  .yr-promise { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .yr-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

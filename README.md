@@ -1,66 +1,68 @@
 # OpenShell from the inside
 
-An interactive architecture diagram and lesson on how [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell) contains an AI agent, and what that teaches about running agents safely. Every claim on the page is tied to evidence.
+Two interactive pages about [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell), the sandbox
+that runs an AI agent in a closed room, and what it teaches about running agents safely. Claims on
+the pages cite rows of evidence kept in this repository.
+
+- **The guide** (OpenShell 0.1.12): what the safe room is, where it can still break, a plan for
+  your own setup and a starter kit.
+  https://beese54.github.io/nvidia-openshell-architecture-lesson/guide/?lesson=openshell-safe-room
+- **The older lesson** (OpenShell 0.1.2): an architecture diagram with a guided tour, ten short
+  modules and a network-rule simulator.
+  https://beese54.github.io/nvidia-openshell-architecture-lesson/
+
+This is an independent study project. It is not affiliated with or endorsed by NVIDIA or OWASP.
 
 ![The system map: a gateway, a supervisor container and a workload container on one host](docs/screenshot.png)
 
-## Open it
+## Run it locally
 
-Online: https://beese54.github.io/nvidia-openshell-architecture-lesson/
-
-Or download or clone the repository and open `index.html` in a browser. It is one self-contained file with no dependencies and works offline.
-
-- **Start here:** a guided tour of the system map. Press Next and a numbered marker walks you through the whole flow in eleven steps, from your command to the internet.
-- **Explore:** hover over, tap or tab to any part of a figure. A panel explains it in one plain sentence, then shows how it really works as a short sequence of pictures you can step through, then gives the evidence.
-- **Learn:** ten short modules, including one on TLS, mutual TLS and why the agent only sees made-up DNS addresses. Each asks you to predict first, then explore a figure, answer recall questions, run a command yourself, and take away one principle.
-
-## What it covers
-
-| | |
-|---|---|
-| Figure 1 | System map, with step-through paths for exec, `connect()`, DNS, file write and upload |
-| Figure 2 | Which part of a policy file is enforced where, and which part can change live |
-| Figure 3 | Twelve locks in four groups, and the one kernel they depend on |
-| Figure 4 | The life of a `connect()` call, with its deny and allow endings |
-| Figure 5 | Startup order, phases, and what happens when the supervisor disappears |
-| Limits | What the sandbox does not protect you from |
-| Simulator | Write network rules, send a request, see the verdict and the log line |
-
-## Ground rules
-
-- **Version:** OpenShell **0.1.2**, Docker driver, on WSL 2. Later versions may differ.
-- **Evidence:** each claim is badged as observed on a real machine, read in the OpenShell source at tag `v0.1.2`, taken from the docs shipped with that tag, or inferred. The claims table is `tasks/doc_audit.md`: 100 rows, each with its source and status.
-- **The simulator is a simplified model**, not OpenShell. It says what it leaves out.
-- A few rows rest on notes from a private project and are marked `OBS-P`; those cannot be checked from this repository.
-- This is an independent study project. It is not affiliated with or endorsed by NVIDIA.
-
-## Repository layout
-
-| Path | What it is |
-|---|---|
-| `index.html` | The page |
-| `tasks/doc_audit.md` | Every claim, its evidence and its status |
-| `tasks/todo.md` | The plan and the review of what was and was not verified |
-| `evidence/inspect.sh`, `evidence/probe.py` | The read-only inspection that produced the observations |
-| `evidence/policy_deny_all.yaml`, `evidence/policy_allow_example.yaml` | The two policies used |
-| `evidence/runs/` | Raw output of the two live runs |
-| `scripts/check_content.py` | Checks that every citation in the page points at a real audit row |
-| `scripts/selftest.sh`, `scripts/phone.html` | Run the page's built-in self-test at desktop and phone width |
-
-## Reproduce the observations
-
-On a machine with OpenShell 0.1.2 and its Docker engine, in WSL:
+Needs Node.js 20 or newer. The pages themselves have no dependencies and no build step.
 
 ```bash
-env IMG=my-image:tag POLICY=evidence/policy_deny_all.yaml bash -l evidence/inspect.sh
-env IMG=my-image:tag POLICY=evidence/policy_allow_example.yaml bash -l evidence/inspect.sh
+node tools/serve.mjs 5190
 ```
 
-`IMG` is any image in OpenShell's Docker engine that has `python3`; the allow example expects the interpreter at `/usr/local/bin/python3.12`. Each run creates one sandbox and deletes it at the end.
+Then open http://localhost:5190/guide/?lesson=openshell-safe-room for the guide, or
+http://localhost:5190/ for the older lesson.
 
-## Check the page
+## What else is here
+
+- **The Inspector** (`watch/`): a read-only check of a machine that runs OpenShell against the
+  weak-point register; its report stays on that machine. It proposes; a person approves every
+  change.
+- **Upkeep** (`upkeep/`): the agent may suggest an update but can never apply one; a second check
+  made outside its room gives its own opinion, a backup is taken first, and the Inspector looks
+  again afterwards. It proposes; a person approves every change.
+- **The evidence**: `tasks/audit_v12/` (rows for 0.1.12, each with its source and status),
+  `tasks/doc_audit.md` (rows for 0.1.2), and `register/weak-points.json`, the weak-point register
+  the guide and the Inspector read.
+- **One machine's details stay off the repository.** A real inventory and parts list are
+  git-ignored; `evidence/inventory.example.md` and `upkeep/manifest.example.json` show their shape
+  with invented values. Before a push, `tools/check-secrets.mjs` and `tools/check-public.mjs` scan
+  what would be published (`bash init.sh` turns the hooks on).
+
+## Checks
 
 ```bash
-python scripts/check_content.py
-scripts/selftest.sh        # needs Chrome; set CHROME=... if it is elsewhere
+node tools/validate-lesson.mjs guide/lessons/*.json
+node tools/check-threats.mjs      # threat map verdicts and second marks, no browser
+node tools/check-inspector.mjs
+node tools/check-upkeep.mjs
+node tools/check-audit.mjs        # needs the OpenShell v0.1.12 clone in .cache/ (it says how)
+python scripts/check_content.py   # the older lesson
 ```
+
+## Licence
+
+Code under `tools/`, `guide/src/`, `watch/`, `upkeep/` and `scripts/` is under the MIT licence.
+Everything else, including the page content, the lesson data and the pictures, is under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), because the guide builds on the
+OWASP Top 10 for Agentic Applications, which OWASP publishes under that licence. See `LICENSE`.
+
+## Report a problem
+
+Open an issue on this repository: say which page and section, what it says and what you expected.
+Please do not put the details of a security weakness in a public issue: open an issue asking for a
+private contact instead. A flaw in OpenShell itself belongs with OpenShell's maintainers, through
+the security policy in their repository.

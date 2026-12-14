@@ -1,0 +1,93 @@
+{
+  "part": "openshell",
+  "title": "OpenShell (CLI, gateway and prover), Debian package",
+  "whoRuns": "owner",
+  "offered": true,
+  "source": "github.com/ai-openshell/openshell",
+  "channel": "deb (Debian package installed by OpenShell's install script; inventory: openshell 0.1.2-1)",
+  "howUpdated": "Rerun the install script with OPENSHELL_VERSION set to the release tag (UP45, UP50). No apt command is documented (UP56).",
+  "stops": {
+    "what": "The gateway is restarted by the install script (UP144). For an RPM install the guide says running sandboxes are stopped during that restart; for the Debian package what happens to running sandboxes is not stated (UP142), so treat every room as stopped. The snapshot before it stops the whole Linux side anyway.",
+    "howLong": null,
+    "howLongWhy": "No row gives a time. The rehearsal on a copy measures it; write the measured time here after the rehearsal.",
+    "rows": ["UP142", "UP144"]
+  },
+  "wayBack": {
+    "openshell": "None stated: no downgrade command and no statement that an older version can be installed over a newer one (UP56). The database is migrated forward at startup and no down migration ships (UP92, UP94); the docs say only to restore a backup, with no procedure written out (UP93, UP155). Uninstalling and installing the older release loses the gateway's state (UP139). Do not downgrade while an image update is pending (UP95).",
+    "ours": "The whole-distribution snapshot taken first (steps/snapshot.json), restored with go-back.mjs. The database backup in step 'backup-db' is a second, smaller copy.",
+    "rows": ["UP56", "UP92", "UP93", "UP94", "UP95", "UP139", "UP155"]
+  },
+  "firstRun": {
+    "path": "0.1.2 to 0.1.12, ten releases (VS100)",
+    "notes": [
+      "OpenShell gives security fixes only to the newest patch of a maintained line, so 0.1.2 gets none until it is upgraded (VS10).",
+      "The install script has a breaking-upgrade guard: it stops and says manual cleanup is required, unless OPENSHELL_ACK_BREAKING_UPGRADE=1 is set; its help says to set that only after backing up and cleaning up a pre-v0.0.37 or non-snap installation (UP134). The design note counts this jump as crossing a breaking change (UP133). Whether the guard stops on 0.1.2 to 0.1.12 is not established by the rows. If it stops: do NOT set the variable; stop and go back.",
+      "A direct dpkg or apt install of the new package would skip that guard (UP133 says so for dnf and rpm). Use the install script only.",
+      "The gateway migrates its database at startup (UP92). The upgrade pages say: stop the gateway, back up the database, upgrade every part from the same release, start one gateway and wait (UP152, UP153). Back up SQLite with sqlite3 .backup, not by copying the file (UP154).",
+      "Upgrade every part together: mixing versions can silently drop fields (UP99). Rooms made with 0.1.2 should be recreated after the upgrade.",
+      "The Debian path passes --force-confdef and --force-confnew to dpkg; what that does to an edited gateway.toml is not stated (UP135). Step 'copy-config' keeps a copy first.",
+      "Images and charts moved from ghcr.io/nvidia/openshell to quay.io/ai-openshell; the old latest and dev tags no longer update (UP66, UP67, UP68, VS114). Step 'image-pins' shows whether gateway.env pins runtime images, which must come from the same release as the gateway (UP71, UP72).",
+      "Windows with WSL 2 and Docker Desktop is listed as Experimental in 0.1.12 (VS104). Docker Engine 28.0 or newer is required; check the installed engine before the upgrade (UP107, VS102).",
+      "Rolling back to lease-based installations is unsupported once installation reports are written (UP156, VS107). This matters only if that Experimental feature is turned on after the upgrade."
+    ],
+    "rows": ["VS10", "VS100", "UP92", "UP99", "UP133", "UP134", "UP135", "UP152", "UP153", "UP154", "UP66", "UP67", "UP68", "UP71", "UP72", "UP107", "UP156", "VS102", "VS104", "VS107", "VS114"]
+  },
+  "steps": [
+    {
+      "id": "read-version",
+      "argv": ["openshell", "--version"],
+      "explain": { "openshell": "the OpenShell command-line program", "--version": "print its version and nothing else" },
+      "why": "Confirm the version you are moving from is the one approved.",
+      "rows": []
+    },
+    {
+      "id": "stop-gateway",
+      "argv": ["systemctl", "--user", "stop", "openshell-gateway"],
+      "explain": { "systemctl": "the program that starts and stops background services on Linux", "--user": "your own services, not the whole machine's", "stop": "stop the service now (it starts again later)", "openshell-gateway": "OpenShell's gateway service: every room is managed through it" },
+      "why": "The upgrade pages say to stop the gateway before backing up its database (UP152). Rooms cannot be managed while it is stopped.",
+      "rows": ["UP144", "UP152"]
+    },
+    {
+      "id": "backup-db",
+      "argv": ["sqlite3", "~/.local/state/openshell/openshell.db", "\".backup ~/openshell-db-before-0.1.12.db\""],
+      "explain": { "sqlite3": "the SQLite database program", "~/.local/state/openshell/openshell.db": "the gateway's database, in its state folder (UP138 names the folder; confirm the file is there before running)", "\".backup ~/openshell-db-before-0.1.12.db\"": "SQLite's own backup command, writing a consistent copy into your home folder; copying the file by hand is not a backup (UP154)" },
+      "why": "A small second way back for the database alone. The documented backup method (UP154).",
+      "rows": ["UP138", "UP152", "UP154"]
+    },
+    {
+      "id": "copy-config",
+      "argv": ["cp", "-a", "~/.config/openshell", "~/openshell-config-before-0.1.12"],
+      "explain": { "cp": "copy files", "-a": "keep permissions, owners and times exactly", "~/.config/openshell": "OpenShell's settings folder (gateway.toml, gateway.env, certificates)", "~/openshell-config-before-0.1.12": "where the copy goes, in your home folder; it holds keys, so never put it in a repository" },
+      "why": "The Debian path's dpkg options may replace an edited settings file; their effect is not stated (UP135).",
+      "rows": ["UP135"]
+    },
+    {
+      "id": "image-pins",
+      "argv": ["grep", "-o", "-E", "^[A-Z_]*IMAGE[A-Z_]*=", "~/.config/openshell/gateway.env"],
+      "explain": { "grep": "search a file for lines that match a pattern", "-o": "print only the matching part, never the rest of the line", "-E": "the pattern below uses extended syntax", "^[A-Z_]*IMAGE[A-Z_]*=": "the NAME of any setting with IMAGE in it, up to the equals sign; the value (which could be private) is not printed", "~/.config/openshell/gateway.env": "the gateway's environment file, which can hold secrets" },
+      "why": "If gateway.env pins the supervisor or runtime image, the pin must be changed to the 0.1.12 pair: a mismatched pair fails when a room starts (UP71, UP72).",
+      "rows": ["UP71", "UP72"]
+    },
+    {
+      "id": "get-installer",
+      "argv": ["curl", "-fsSL", "-o", "install.sh", "https://raw.githubusercontent.com/ai-openshell/openshell/v{version}/install.sh"],
+      "explain": { "curl": "download a file", "-fsSL": "fail on an error page, stay quiet, show errors, follow redirects", "-o": "save to the file named next", "install.sh": "the install script, saved in the current folder", "https://raw.githubusercontent.com/ai-openshell/openshell/v{version}/install.sh": "the install script as it is at the approved release tag on the pinned source (the file the UP rows cite as install.sh)" },
+      "why": "Get the script for exactly the approved release, and read it before running it.",
+      "rows": ["UP45", "UP50"]
+    },
+    {
+      "id": "run-installer",
+      "argv": ["env", "OPENSHELL_VERSION=v{version}", "bash", "install.sh"],
+      "explain": { "env": "run the next program with the setting that follows", "OPENSHELL_VERSION=v{version}": "install this one release, not the latest (UP50)", "bash": "the shell that runs the script", "install.sh": "the script downloaded in the step before" },
+      "why": "The documented upgrade: the script picks the Debian package, checks its SHA-256 against the release checksum file, installs it and restarts the gateway (UP45, UP52, UP144). Do NOT add OPENSHELL_ACK_BREAKING_UPGRADE: if the script stops at its breaking-upgrade guard, stop here and go back (UP134).",
+      "rows": ["UP45", "UP50", "UP52", "UP134", "UP144"]
+    },
+    {
+      "id": "check-version",
+      "argv": ["openshell", "status"],
+      "explain": { "openshell": "the OpenShell command-line program", "status": "show whether the gateway answers, how you are signed in, and the gateway's version (UP117)" },
+      "why": "The gateway must answer and report the approved version before you go on. If it does not start, the database migration may have failed: go back (UP93).",
+      "rows": ["UP93", "UP117"]
+    }
+  ]
+}

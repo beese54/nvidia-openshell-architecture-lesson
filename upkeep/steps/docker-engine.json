@@ -1,0 +1,115 @@
+{
+  "part": "docker-engine",
+  "title": "Docker Engine (moby)",
+  "whoRuns": "owner",
+  "offered": true,
+  "source": "github.com/moby/moby",
+  "channel": "unknown on 2026-12-14: dpkg lists no Docker package and the engine listens on its own socket /run/docker-openshell.sock (inventory). The steps below are written for Docker's apt repository and stop at the first step if the engine came another way.",
+  "howUpdated": "The operating system's package manager. OpenShell does not ship or update the engine (UP summary table, row 'Host parts'); it requires Docker Engine 28.0 or later (UP107). The package commands below come from Docker's own install documentation, not from the evidence rows: confirm them in the rehearsal.",
+  "stops": {
+    "what": "Every room: the engine runs them all. OpenShell's gateway loses its engine while the engine restarts. The snapshot before it stops the whole Linux side anyway.",
+    "howLong": null,
+    "howLongWhy": "Not documented by OpenShell or in the rows. Measured in the rehearsal.",
+    "rows": [
+      "UP107"
+    ]
+  },
+  "wayBack": {
+    "openshell": "Not covered by OpenShell's docs (UP summary table, row 'Host parts'). OpenShell only warns, at connect time, when the engine is older than 28.0 (UP108).",
+    "ours": "The whole-distribution snapshot (steps/snapshot.json), restored with go-back.mjs.",
+    "rows": [
+      "UP108"
+    ]
+  },
+  "firstRun": {
+    "path": "the installed 29.x release to the approved 29.x release",
+    "notes": [
+      "Four moby/moby advisories cover an engine from 26.0.0 and older than 29.8.2 by version number; 29.8.2 closes two, 29.9.3 and 29.10.1 the others (VS94). Whether any can be reached here is not established: two concern Swarm overlay networks, one a registry name answered by hostile DNS, one docker cp (VS95).",
+      "Docker's release notes for 29.8.2 to 29.10.2 name 34 further CVE ids fixed in bundled parts; being named is not the same as an older engine being affected (VS129).",
+      "The docker-29.x branch is Maintained (VS25). OpenShell 0.1.12 needs 28.0 or newer (UP107, VS102).",
+      "Update the engine and OpenShell in the same window, after one snapshot, so the snapshot holds the old pair together."
+    ],
+    "rows": [
+      "VS25",
+      "VS94",
+      "VS95",
+      "VS102",
+      "VS129",
+      "UP107"
+    ]
+  },
+  "steps": [
+    {
+      "id": "find-channel",
+      "argv": [
+        "dpkg-query",
+        "-W",
+        "docker-ce",
+        "containerd.io"
+      ],
+      "explain": {
+        "dpkg-query": "ask the package database what is installed (reads only)",
+        "-W": "show the name and version of each package named",
+        "docker-ce": "Docker's own engine package",
+        "containerd.io": "Docker's package that carries containerd and runc"
+      },
+      "why": "On 2026-12-14 no Docker package was listed. If this still prints 'no packages found', STOP: these steps do not fit this engine, and how it was installed must be found first. Type 'stop'.",
+      "rows": []
+    },
+    {
+      "id": "list-versions",
+      "argv": [
+        "apt-cache",
+        "madison",
+        "docker-ce"
+      ],
+      "explain": {
+        "apt-cache": "read the package lists (changes nothing)",
+        "madison": "list every version of a package the configured sources offer",
+        "docker-ce": "Docker's engine package"
+      },
+      "why": "Find the exact package version string for the approved release {version}. Copy it for the next step.",
+      "rows": []
+    },
+    {
+      "id": "install",
+      "argv": [
+        "sudo",
+        "apt-get",
+        "install",
+        "--only-upgrade",
+        "docker-ce={aptVersion}",
+        "docker-ce-cli={aptVersion}"
+      ],
+      "explain": {
+        "sudo": "run as administrator; it asks for your password",
+        "apt-get": "the package installer",
+        "install": "install the packages named",
+        "--only-upgrade": "only upgrade packages already installed; never add a new one",
+        "docker-ce={aptVersion}": "the engine, at exactly the version string from the step before",
+        "docker-ce-cli={aptVersion}": "the matching command-line program"
+      },
+      "why": "Install exactly the approved release. The package restarts the engine; every room stops.",
+      "rows": []
+    },
+    {
+      "id": "check-version",
+      "argv": [
+        "curl",
+        "-s",
+        "--unix-socket",
+        "/run/docker-openshell.sock",
+        "http://localhost/version"
+      ],
+      "explain": {
+        "curl": "send one request",
+        "-s": "quietly",
+        "--unix-socket": "to a program on this machine through its socket file, not the network",
+        "/run/docker-openshell.sock": "the engine's socket that OpenShell's Docker driver uses",
+        "http://localhost/version": "ask the engine for its version; this reads only"
+      },
+      "why": "The engine must answer and report the approved version (the Inspector reads it the same way).",
+      "rows": []
+    }
+  ]
+}

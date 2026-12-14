@@ -1,0 +1,3425 @@
+{
+  "part": "situation",
+  "schema": 1,
+  "openshell": "0.1.12",
+  "note": "Fixed rules, no AI call. Every line that is shown names the audit rows it rests on. A line marked ours is this project's reasoning, not a statement by OpenShell, OWASP or anyone else. A line with gap rows says what the docs do not say or where they disagree.",
+  "addedFields": {
+    "file": [
+      "part",
+      "schema",
+      "openshell",
+      "note",
+      "addedFields"
+    ],
+    "topology.nodes[]": [
+      "sub is always present",
+      "hidden (not drawn unless a variant shows it)",
+      "rows",
+      "ours"
+    ],
+    "topology.edges[]": [
+      "status: allowed | checked | blocked",
+      "key (true when the guard adds a real key on this path)",
+      "rows",
+      "ours"
+    ],
+    "topology.variants{}": [
+      "why",
+      "rows",
+      "gap",
+      "ours"
+    ],
+    "situation.questions[]": [
+      "picture (the base name of its picture in guide/media/<lesson>/; a drawing stands in until the file is there)",
+      "alt (what the picture shows, for screen readers)"
+    ],
+    "situation.start": [
+      "picture and alt (the picture before the first question)",
+      "say (one plain sentence before the first question)",
+      "legend (one line beside \"Take the tour\": what the tour does, and how its step numbers differ from the layer tags)",
+      "path (the tour of the plan, in order: each stop names its node, or alternatives, the first one drawn is used; say is its one-line caption)"
+    ],
+    "situation.questions[].choices[]": [
+      "rows",
+      "exclusive (choosing it clears the other choices of a multi question)"
+    ],
+    "situation.rules[]": [
+      "unless (same shape as when; the rule does not fire if it matches)",
+      "when and unless may each be a list of alternatives, any of which may match",
+      "ours",
+      "gap",
+      "say and rows may be left out when set holds only risk; each risk note then carries its own"
+    ],
+    "situation.checklist{}": [
+      "detail",
+      "ours",
+      "gap"
+    ],
+    "situation.policyBlocks{}": [
+      "ours",
+      "gap",
+      "absent (top-level keys this block says are left out)",
+      "opens (the top-level key this block opens: its yaml is that key alone, and it is shown once, before the blocks written under it)",
+      "under (the top-level key this block is written under: its yaml is one entry, indented, and the plan puts it with the other blocks under that key, right after the block that opens it, so each key appears once in the whole policy, PL2)",
+      "tokens[].yours (an example value the reader replaces)"
+    ],
+    "situation": [
+      "verdictWords",
+      "risks",
+      "reading",
+      "reading.risk"
+    ],
+    "situation.rules[].set": [
+      "risk: { <ASI id>: { level: higher | lower | same, say, rows, ours, gap, detail, checklist (ids of checklist items the reader can act on; a higher note names at least one) } }"
+    ]
+  },
+  "topology": {
+    "columns": 12,
+    "nodes": [
+      {
+        "id": "z-outside",
+        "kind": "zone",
+        "name": "Outside your machine",
+        "sub": "the internet and your organisation's other systems",
+        "at": [
+          0,
+          0,
+          12,
+          2
+        ]
+      },
+      {
+        "id": "z-machine",
+        "kind": "zone",
+        "name": "On your machine, outside the room",
+        "sub": "the host",
+        "at": [
+          2,
+          2,
+          10,
+          8
+        ],
+        "rows": [
+          "RT5"
+        ]
+      },
+      {
+        "id": "z-room",
+        "kind": "zone",
+        "zone": "z-machine",
+        "layer": "boundary",
+        "name": "The room",
+        "sub": "sandbox workload",
+        "at": [
+          7,
+          5,
+          4,
+          3
+        ],
+        "rows": [
+          "RT2",
+          "RT3"
+        ]
+      },
+      {
+        "id": "person",
+        "kind": "box",
+        "name": "You",
+        "sub": "the person the agent works for",
+        "at": [
+          0,
+          4,
+          2,
+          2
+        ]
+      },
+      {
+        "id": "d-signon",
+        "kind": "chip",
+        "zone": "z-outside",
+        "layer": "desk",
+        "hidden": true,
+        "name": "Proves who each person is",
+        "sub": "single sign-on (OIDC)",
+        "at": [
+          0,
+          1,
+          2,
+          1
+        ],
+        "rows": [
+          "GW25"
+        ]
+      },
+      {
+        "id": "d-collector",
+        "kind": "chip",
+        "zone": "z-outside",
+        "layer": "witness",
+        "hidden": true,
+        "name": "Keeps a copy of the record",
+        "sub": "log collector (OTLP)",
+        "at": [
+          2,
+          1,
+          2,
+          1
+        ],
+        "rows": [
+          "LG88"
+        ]
+      },
+      {
+        "id": "d-model",
+        "kind": "chip",
+        "zone": "z-outside",
+        "hidden": true,
+        "name": "The model",
+        "sub": "hosted model API",
+        "at": [
+          4,
+          1,
+          2,
+          1
+        ],
+        "rows": [
+          "CR74"
+        ]
+      },
+      {
+        "id": "d-code",
+        "kind": "chip",
+        "zone": "z-outside",
+        "hidden": true,
+        "name": "Where your code is kept",
+        "sub": "code host API",
+        "at": [
+          6,
+          1,
+          2,
+          1
+        ],
+        "rows": [
+          "CR4"
+        ]
+      },
+      {
+        "id": "d-registry",
+        "kind": "chip",
+        "zone": "z-outside",
+        "hidden": true,
+        "name": "Where packages come from",
+        "sub": "package registry",
+        "at": [
+          8,
+          1,
+          2,
+          1
+        ],
+        "rows": [
+          "PL105"
+        ]
+      },
+      {
+        "id": "d-internal",
+        "kind": "chip",
+        "zone": "z-outside",
+        "hidden": true,
+        "name": "A service inside your organisation",
+        "sub": "internal service, private address",
+        "at": [
+          10,
+          1,
+          2,
+          1
+        ],
+        "rows": [
+          "PL47"
+        ]
+      },
+      {
+        "id": "d-none",
+        "kind": "chip",
+        "zone": "z-outside",
+        "hidden": true,
+        "name": "Nowhere: no way out is open",
+        "sub": "no network rule",
+        "at": [
+          4,
+          1,
+          8,
+          1
+        ],
+        "rows": [
+          "PL30",
+          "PL131"
+        ]
+      },
+      {
+        "id": "record",
+        "kind": "box",
+        "zone": "z-machine",
+        "layer": "witness",
+        "name": "Writes down every decision",
+        "sub": "OCSF log",
+        "at": [
+          2,
+          3,
+          2,
+          1
+        ],
+        "rows": [
+          "LG1",
+          "LG2"
+        ]
+      },
+      {
+        "id": "desk",
+        "kind": "box",
+        "zone": "z-machine",
+        "layer": "desk",
+        "name": "The front desk: who you are, which rules apply",
+        "sub": "gateway",
+        "at": [
+          2,
+          5,
+          2,
+          2
+        ],
+        "rows": [
+          "RT1",
+          "GW16"
+        ]
+      },
+      {
+        "id": "rulebook",
+        "kind": "box",
+        "zone": "z-machine",
+        "layer": "rulebook",
+        "name": "The rulebook: nothing out unless a rule allows it",
+        "sub": "policy",
+        "at": [
+          5,
+          3,
+          2,
+          1
+        ],
+        "rows": [
+          "PL29",
+          "PL30"
+        ]
+      },
+      {
+        "id": "keys",
+        "kind": "box",
+        "zone": "z-machine",
+        "layer": "keys",
+        "name": "The real keys, kept outside the room",
+        "sub": "provider credentials",
+        "at": [
+          5,
+          4,
+          2,
+          1
+        ],
+        "rows": [
+          "RT7",
+          "CR6"
+        ]
+      },
+      {
+        "id": "guard",
+        "kind": "box",
+        "zone": "z-machine",
+        "layer": "guard",
+        "name": "The guard: every connection must ask",
+        "sub": "supervisor (proxy and policy engine)",
+        "at": [
+          7,
+          3,
+          4,
+          1
+        ],
+        "rows": [
+          "RT5",
+          "RT6"
+        ]
+      },
+      {
+        "id": "m-local",
+        "kind": "chip",
+        "zone": "z-machine",
+        "hidden": true,
+        "name": "A model on this machine",
+        "sub": "host.openshell.internal",
+        "at": [
+          9,
+          4,
+          3,
+          1
+        ],
+        "rows": [
+          "CR76"
+        ]
+      },
+      {
+        "id": "agent",
+        "kind": "box",
+        "zone": "z-room",
+        "name": "The agent",
+        "sub": "your agent's own programs",
+        "at": [
+          7,
+          6,
+          2,
+          2
+        ],
+        "rows": [
+          "RT3"
+        ]
+      },
+      {
+        "id": "locks",
+        "kind": "box",
+        "zone": "z-room",
+        "layer": "locks",
+        "name": "Locks on what the agent can do",
+        "sub": "no root, seccomp, Landlock",
+        "at": [
+          9,
+          6,
+          2,
+          1
+        ],
+        "rows": [
+          "RT90",
+          "RT94",
+          "RT97"
+        ]
+      },
+      {
+        "id": "fence",
+        "kind": "box",
+        "zone": "z-room",
+        "layer": "fence",
+        "name": "No door to the outside",
+        "sub": "outer egress fence",
+        "at": [
+          9,
+          7,
+          2,
+          1
+        ],
+        "rows": [
+          "RT11"
+        ]
+      },
+      {
+        "id": "inspector",
+        "kind": "box",
+        "zone": "z-machine",
+        "ours": true,
+        "name": "The Inspector: checks every part, changes nothing",
+        "sub": "this project's read-only checker",
+        "at": [
+          2,
+          9,
+          3,
+          1
+        ],
+        "rows": [
+          "VS2",
+          "UP117"
+        ]
+      },
+      {
+        "id": "upkeep",
+        "kind": "box",
+        "zone": "z-machine",
+        "ours": true,
+        "name": "Upkeep: check, propose, approve, apply, go back",
+        "sub": "this project's update loop",
+        "at": [
+          6,
+          9,
+          3,
+          1
+        ],
+        "rows": [
+          "UP152",
+          "UP104"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-you-desk",
+        "from": "person",
+        "to": "desk",
+        "label": "you sign in, then give orders",
+        "kind": "one",
+        "status": "checked",
+        "rows": [
+          "GW16",
+          "GW38"
+        ]
+      },
+      {
+        "id": "e-desk-guard",
+        "from": "desk",
+        "to": "guard",
+        "label": "rules and keys go down; the guard signs in and reports back",
+        "kind": "two",
+        "status": "checked",
+        "rows": [
+          "RT103",
+          "GW51",
+          "CR116"
+        ]
+      },
+      {
+        "id": "e-rules",
+        "from": "rulebook",
+        "to": "guard",
+        "label": "the rules the guard follows",
+        "kind": "one",
+        "status": "allowed",
+        "rows": [
+          "RT5",
+          "RT6"
+        ]
+      },
+      {
+        "id": "e-keys",
+        "from": "keys",
+        "to": "guard",
+        "label": "real keys go to the guard, never into the room",
+        "kind": "one",
+        "status": "allowed",
+        "rows": [
+          "RT4",
+          "CR6",
+          "CR59"
+        ]
+      },
+      {
+        "id": "e-ask",
+        "from": "agent",
+        "to": "guard",
+        "label": "every connection has to ask",
+        "kind": "one",
+        "status": "checked",
+        "rows": [
+          "RT98",
+          "RT99"
+        ]
+      },
+      {
+        "id": "e-direct",
+        "from": "agent",
+        "to": "fence",
+        "label": "a way straight out: there is none",
+        "kind": "blocked",
+        "status": "blocked",
+        "rows": [
+          "RT11"
+        ]
+      },
+      {
+        "id": "e-guard-model",
+        "from": "guard",
+        "to": "d-model",
+        "label": "allowed requests only; the real key is added here",
+        "kind": "one",
+        "status": "checked",
+        "key": true,
+        "rows": [
+          "CR16",
+          "CR74"
+        ]
+      },
+      {
+        "id": "e-guard-local",
+        "from": "guard",
+        "to": "m-local",
+        "label": "allowed requests only; no key",
+        "kind": "one",
+        "status": "checked",
+        "key": false,
+        "rows": [
+          "CR76",
+          "PL55"
+        ]
+      },
+      {
+        "id": "e-guard-code",
+        "from": "guard",
+        "to": "d-code",
+        "label": "allowed requests only; the real key is added here",
+        "kind": "one",
+        "status": "checked",
+        "key": true,
+        "rows": [
+          "CR16",
+          "CR69"
+        ]
+      },
+      {
+        "id": "e-guard-registry",
+        "from": "guard",
+        "to": "d-registry",
+        "label": "downloads only; no key",
+        "kind": "one",
+        "status": "checked",
+        "key": false,
+        "rows": [
+          "PL75",
+          "PL32"
+        ]
+      },
+      {
+        "id": "e-guard-internal",
+        "from": "guard",
+        "to": "d-internal",
+        "label": "allowed requests only; the real key is added here",
+        "kind": "one",
+        "status": "checked",
+        "key": true,
+        "rows": [
+          "PL92",
+          "CR71"
+        ]
+      },
+      {
+        "id": "e-guard-none",
+        "from": "guard",
+        "to": "d-none",
+        "label": "nothing is let through",
+        "kind": "blocked",
+        "status": "blocked",
+        "rows": [
+          "PL30",
+          "PL131"
+        ]
+      },
+      {
+        "id": "e-log",
+        "from": "guard",
+        "to": "record",
+        "label": "a line for every decision",
+        "kind": "one",
+        "status": "allowed",
+        "rows": [
+          "LG2",
+          "LG20"
+        ]
+      },
+      {
+        "id": "e-export",
+        "from": "record",
+        "to": "d-collector",
+        "label": "a copy leaves the machine",
+        "kind": "one",
+        "status": "allowed",
+        "rows": [
+          "LG88",
+          "LG89"
+        ]
+      },
+      {
+        "id": "e-you-signon",
+        "from": "person",
+        "to": "d-signon",
+        "label": "you prove who you are",
+        "kind": "one",
+        "status": "checked",
+        "rows": [
+          "GW26"
+        ]
+      },
+      {
+        "id": "e-signon-desk",
+        "from": "d-signon",
+        "to": "desk",
+        "label": "a signed pass that names your role",
+        "kind": "one",
+        "status": "checked",
+        "rows": [
+          "GW25",
+          "GW57"
+        ]
+      },
+      {
+        "id": "e-inspect",
+        "from": "inspector",
+        "to": "desk",
+        "label": "reads versions and settings; changes nothing",
+        "kind": "one",
+        "status": "allowed",
+        "ours": true,
+        "rows": [
+          "UP117",
+          "UP118"
+        ]
+      },
+      {
+        "id": "e-propose",
+        "from": "agent",
+        "to": "upkeep",
+        "label": "may suggest a fix; can never apply one",
+        "kind": "one",
+        "status": "checked",
+        "ours": true,
+        "rows": [
+          "UP3",
+          "PL156"
+        ]
+      },
+      {
+        "id": "e-second",
+        "from": "inspector",
+        "to": "upkeep",
+        "label": "a second opinion on every suggested fix",
+        "kind": "one",
+        "status": "allowed",
+        "ours": true,
+        "rows": [
+          "VS2",
+          "VS9"
+        ]
+      },
+      {
+        "id": "e-approve",
+        "from": "person",
+        "to": "upkeep",
+        "label": "you approve or refuse",
+        "kind": "one",
+        "status": "checked",
+        "ours": true,
+        "rows": [
+          "OW35",
+          "OW69"
+        ]
+      },
+      {
+        "id": "e-apply",
+        "from": "upkeep",
+        "to": "desk",
+        "label": "applies an approved change, or goes back",
+        "kind": "one",
+        "status": "checked",
+        "ours": true,
+        "rows": [
+          "UP152",
+          "UP104",
+          "UP149"
+        ]
+      }
+    ],
+    "variants": {
+      "where-docker": {
+        "why": "With Docker the room is a container whose network is switched off, the guard is a second container, and the two talk through a private socket file. The Docker driver checks the room has no network and refuses one that has.",
+        "rows": [
+          "RT16",
+          "RT18",
+          "RT19",
+          "RT20"
+        ],
+        "rename": {
+          "z-room": {
+            "name": "The room",
+            "sub": "workload container (Docker)"
+          },
+          "z-machine": {
+            "name": "On your machine, outside the room",
+            "sub": "one computer running Docker"
+          },
+          "fence": {
+            "name": "No door to the outside",
+            "sub": "container network: none, checked by the Docker driver"
+          },
+          "guard": {
+            "name": "The guard: every connection must ask",
+            "sub": "supervisor, a second container"
+          }
+        },
+        "edge": {
+          "e-ask": {
+            "label": "every connection has to ask, over a private socket file",
+            "kind": "one"
+          }
+        }
+      },
+      "where-podman": {
+        "why": "With rootless Podman the room and the guard are two containers run without administrator rights. The room has no network, the guard checks that before each start, and the two talk through a private socket file.",
+        "rows": [
+          "RT22",
+          "RT24",
+          "RT25",
+          "RT26",
+          "RT27"
+        ],
+        "rename": {
+          "z-room": {
+            "name": "The room",
+            "sub": "workload container (rootless Podman)"
+          },
+          "z-machine": {
+            "name": "On your machine, outside the room",
+            "sub": "one computer running Podman as an ordinary user"
+          },
+          "fence": {
+            "name": "No door to the outside",
+            "sub": "container network: none, checked by the Podman driver"
+          },
+          "guard": {
+            "name": "The guard: every connection must ask",
+            "sub": "supervisor, a second container"
+          }
+        },
+        "edge": {
+          "e-ask": {
+            "label": "every connection has to ask, over a private socket file",
+            "kind": "one"
+          }
+        }
+      },
+      "where-microvm": {
+        "why": "With the virtual-machine driver each room is its own small virtual machine with its own guest kernel, the guard is a process on your machine, and the room has no network device at all. The two talk over a channel built into the virtual machine.",
+        "rows": [
+          "RT31",
+          "RT33",
+          "RT34",
+          "RT35",
+          "RT84"
+        ],
+        "rename": {
+          "z-room": {
+            "name": "The room: its own small virtual machine",
+            "sub": "microVM (libkrun) with its own guest kernel"
+          },
+          "z-machine": {
+            "name": "On your machine, outside the room",
+            "sub": "one computer that can run virtual machines"
+          },
+          "fence": {
+            "name": "No door to the outside",
+            "sub": "the guest has no network device"
+          },
+          "guard": {
+            "name": "The guard: every connection must ask",
+            "sub": "supervisor, a process on the host"
+          }
+        },
+        "edge": {
+          "e-ask": {
+            "label": "every connection has to ask, over vsock",
+            "kind": "one"
+          }
+        }
+      },
+      "where-kubernetes": {
+        "why": "On a cluster the front desk is a Pod, the room and the guard are two more Pods side by side, and they talk through a private Service. The fence is a network rule that the cluster must enforce; that needs a network plug-in which Kubernetes does not check for.",
+        "rows": [
+          "RT36",
+          "RT37",
+          "RT40",
+          "RT41",
+          "RT42",
+          "RT43"
+        ],
+        "rename": {
+          "z-room": {
+            "name": "The room",
+            "sub": "workload Pod"
+          },
+          "z-machine": {
+            "name": "On the cluster, outside the room",
+            "sub": "a Kubernetes cluster that you supply"
+          },
+          "fence": {
+            "name": "The fence, built by the cluster",
+            "sub": "NetworkPolicy; needs a network plug-in (CNI) that enforces it"
+          },
+          "guard": {
+            "name": "The guard: every connection must ask",
+            "sub": "supervisor, a second Pod beside the room"
+          },
+          "desk": {
+            "name": "The front desk: who you are, which rules apply",
+            "sub": "gateway, a Pod in the cluster"
+          }
+        },
+        "move": {
+          "guard": [
+            4,
+            6,
+            3,
+            2
+          ]
+        },
+        "edge": {
+          "e-ask": {
+            "label": "every connection has to ask, through a private Service",
+            "kind": "one"
+          }
+        }
+      },
+      "signin-cert": {
+        "why": "A local gateway signs its one user in with a certificate that the install makes for them.",
+        "rows": [
+          "GW16",
+          "GW17"
+        ],
+        "edge": {
+          "e-you-desk": {
+            "label": "you sign in with a certificate made on this machine",
+            "kind": "one"
+          }
+        }
+      },
+      "signin-sso": {
+        "why": "With single sign-on each person proves who they are to an identity provider, and the gateway checks the signed pass on every request.",
+        "rows": [
+          "GW25",
+          "GW26"
+        ],
+        "show": [
+          "d-signon"
+        ],
+        "edge": {
+          "e-you-desk": {
+            "label": "your orders, each carrying the signed pass",
+            "kind": "one"
+          }
+        }
+      },
+      "meets-own": {
+        "why": "The room starts and owns everything the agent runs; here that work is on material you trust.",
+        "rows": [
+          "RT3"
+        ],
+        "rename": {
+          "agent": {
+            "name": "The agent",
+            "sub": "working on your own code and data"
+          }
+        }
+      },
+      "meets-strangers": {
+        "why": "OWASP notes that an agent cannot reliably tell an instruction from other content, so content from strangers can steer it. The room still starts and owns everything the agent runs.",
+        "rows": [
+          "OW24",
+          "RT3"
+        ],
+        "rename": {
+          "agent": {
+            "name": "The agent",
+            "sub": "also reading code and content from strangers"
+          }
+        }
+      },
+      "reach-model-hosted": {
+        "why": "A hosted model is reached by attaching its provider; the guard adds the real key just before it forwards an allowed request.",
+        "rows": [
+          "CR74",
+          "CR16"
+        ],
+        "show": [
+          "d-model"
+        ]
+      },
+      "reach-model-local": {
+        "why": "A model server on the gateway's own machine is reached by the name host.openshell.internal; the docs' example needs no key.",
+        "rows": [
+          "CR76",
+          "PL55"
+        ],
+        "show": [
+          "m-local"
+        ]
+      },
+      "reach-model-local-cluster": {
+        "why": "The docs give the name host.openshell.internal for a model server on the gateway host. On a cluster the gateway is a Pod, and the docs do not say what that name reaches there.",
+        "rows": [
+          "CR76",
+          "RT37"
+        ],
+        "gap": [
+          "CR76"
+        ],
+        "show": [
+          "m-local"
+        ],
+        "rename": {
+          "m-local": {
+            "name": "A model on your own machine",
+            "sub": "host name on a cluster: the docs do not say"
+          }
+        }
+      },
+      "reach-code": {
+        "why": "Attaching a code-host provider adds its network rule, and the guard adds the real key only on requests that match the binding.",
+        "rows": [
+          "CR69",
+          "CR16",
+          "CR18"
+        ],
+        "show": [
+          "d-code"
+        ]
+      },
+      "reach-registry": {
+        "why": "A rule lets the programs it lists reach the places it lists; a read-only rule allows downloads and nothing that sends.",
+        "rows": [
+          "PL32",
+          "PL75"
+        ],
+        "show": [
+          "d-registry"
+        ]
+      },
+      "reach-internal": {
+        "why": "A rule that names a service exactly can reach the private address the name resolves to, and the rule itself names the provider whose key the guard adds.",
+        "rows": [
+          "PL47",
+          "PL92",
+          "CR71"
+        ],
+        "show": [
+          "d-internal"
+        ]
+      },
+      "reach-nothing": {
+        "why": "With no network rule, every connection out of the room is refused.",
+        "rows": [
+          "PL30",
+          "PL131"
+        ],
+        "show": [
+          "d-none"
+        ]
+      },
+      "audit-no": {
+        "why": "Without export the record is two rotating files beside the guard and the last 2,000 lines per room in the gateway's memory, lost when the gateway restarts or the room is deleted.",
+        "rows": [
+          "LG62",
+          "LG67",
+          "LG68"
+        ],
+        "rename": {
+          "record": {
+            "name": "Writes down every decision",
+            "sub": "OCSF log, kept briefly on the machine only"
+          }
+        }
+      },
+      "audit-yes": {
+        "why": "Full records and sending them to a collector are both off by default; switched on, each guard sends its records straight to the collector.",
+        "rows": [
+          "LG80",
+          "LG88",
+          "LG89"
+        ],
+        "show": [
+          "d-collector"
+        ],
+        "rename": {
+          "record": {
+            "name": "Writes down every decision",
+            "sub": "OCSF log, full records, with a copy sent away"
+          }
+        }
+      }
+    }
+  },
+  "situation": {
+    "start": {
+      "picture": "setup-00-start",
+      "alt": "A person in a plain sweater stands where a dotted path begins, a marker pin at their feet and a small map in hand, about to walk to the room with the little robot inside and the guard's booth beside it.",
+      "say": "Six short questions, one at a time. Nothing you choose leaves this page.",
+      "legend": "Take the tour to light one box at a time, in reading order. A tour step is a number in a plain circle; the slanted black tags are the layers.",
+      "path": [
+        { "nodes": ["person"], "name": "You", "say": "You, the person the agent works for" },
+        { "nodes": ["desk"], "name": "the front desk", "say": "The front desk: who you are, and which rules apply" },
+        { "nodes": ["agent"], "name": "the room and its agent", "say": "The room, and the agent working inside it" },
+        { "nodes": ["guard"], "name": "the guard", "say": "The guard: every connection must ask it first" },
+        { "nodes": ["rulebook"], "name": "the rulebook", "say": "The rulebook: nothing goes out unless a rule allows it" },
+        { "nodes": ["keys"], "name": "the keys", "say": "The real keys, kept outside the room" },
+        { "nodes": ["d-model", "m-local"], "name": "the model", "say": "The model the agent talks to" },
+        { "nodes": ["record"], "name": "the logbook", "say": "The logbook: every decision is written down" },
+        { "nodes": ["inspector"], "name": "the Inspector", "say": "The Inspector: checks every part, changes nothing" },
+        { "nodes": ["upkeep"], "name": "Upkeep", "say": "Upkeep: check, propose, approve, apply, go back" }
+      ]
+    },
+    "questions": [
+      {
+        "id": "where",
+        "ask": "Where will the agent's room be built?",
+        "picture": "setup-01-where",
+        "alt": "Four building plots side by side, each with a different kind of room: a shipping container, a smaller container, a small cabin with thick walls of its own, and a row of the same containers on one shared platform. A marker pin waits to be placed.",
+        "choices": [
+          {
+            "id": "docker",
+            "label": "Docker",
+            "note": "The common tool for running a program in a sealed box on one computer.",
+            "rows": [
+              "RT15"
+            ]
+          },
+          {
+            "id": "podman",
+            "label": "Podman, without administrator rights",
+            "note": "A sealed box like Docker's, run from an ordinary user account.",
+            "rows": [
+              "RT22",
+              "RT23"
+            ]
+          },
+          {
+            "id": "microvm",
+            "label": "A small virtual machine",
+            "note": "Each room is a tiny computer-inside-your-computer, with its own core system.",
+            "rows": [
+              "RT31"
+            ]
+          },
+          {
+            "id": "kubernetes",
+            "label": "A Kubernetes cluster",
+            "note": "A group of servers, usually run by a company's platform team.",
+            "rows": [
+              "RT36"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "who",
+        "ask": "Who will use it?",
+        "picture": "setup-02-who",
+        "alt": "Two scenes divided by a line: on the left one person alone beside the room; on the right four people around one table, all sharing the same room. A small dot waits between them for a choice.",
+        "choices": [
+          {
+            "id": "me",
+            "label": "Only me",
+            "note": "One person starts the agent, sets its rules and reads its record."
+          },
+          {
+            "id": "team",
+            "label": "A team",
+            "note": "Several people share one setup, and not all of them should be able to change the rules."
+          }
+        ]
+      },
+      {
+        "id": "meets",
+        "ask": "What will the agent meet while it works?",
+        "picture": "setup-03-reads",
+        "alt": "Inside the room the little robot sits at its desk between a neat pile of its owner's own folders and a torn parcel that came in through the hatch from someone unknown.",
+        "choices": [
+          {
+            "id": "own",
+            "label": "My own code and data",
+            "note": "Everything it reads was written by you or by people you trust."
+          },
+          {
+            "id": "strangers",
+            "label": "Code or content from strangers",
+            "note": "Web pages, public code, other people's files or messages: anything someone else could have written to mislead it."
+          }
+        ]
+      },
+      {
+        "id": "reach",
+        "ask": "What must the agent be able to reach from inside the room?",
+        "picture": "setup-04-reach",
+        "alt": "The room and the guard's booth at the centre of a small map. Four roads lead out to a tower with a lit window, a library, a market stall and an office behind a wall, and each road has a closed gate.",
+        "multi": true,
+        "choices": [
+          {
+            "id": "model-api",
+            "label": "A model",
+            "note": "The AI model the agent sends its questions to."
+          },
+          {
+            "id": "code-host",
+            "label": "A code host",
+            "note": "The website where your code is kept, such as GitHub."
+          },
+          {
+            "id": "registry",
+            "label": "A package registry",
+            "note": "The public shelf that ready-made software parts are downloaded from."
+          },
+          {
+            "id": "internal",
+            "label": "A service inside my organisation",
+            "note": "Something on your own network that the public cannot see."
+          },
+          {
+            "id": "nothing",
+            "label": "Nothing",
+            "note": "The agent works only with what is already in the room. Choosing this clears the others.",
+            "exclusive": true
+          }
+        ]
+      },
+      {
+        "id": "model",
+        "ask": "Where does the model run?",
+        "picture": "setup-05-model",
+        "alt": "On one side a tall tower with a lit window, far away down a long road past the guard; on the other a lit box on a desk in your own house. The robot sits in its room between the two.",
+        "choices": [
+          {
+            "id": "hosted",
+            "label": "At a company that hosts it",
+            "note": "You pay a provider and reach the model over the internet with a key."
+          },
+          {
+            "id": "local",
+            "label": "On my own machine",
+            "note": "The model runs on the same computer as the agent's room, with no outside company involved."
+          }
+        ]
+      },
+      {
+        "id": "audit",
+        "ask": "Will someone need to look back later at what the agent did?",
+        "picture": "setup-06-record",
+        "alt": "A reviewer in a jacket reads the logbook on a counter through a magnifying glass, with a shelf of older logbooks behind and the owner standing beside.",
+        "choices": [
+          {
+            "id": "no",
+            "label": "No",
+            "note": "You will watch it while it runs and do not need to keep the record."
+          },
+          {
+            "id": "yes",
+            "label": "Yes",
+            "note": "An auditor, a manager or you, weeks later, must be able to see what it did."
+          }
+        ]
+      }
+    ],
+    "default": {
+      "where": "docker",
+      "who": "me",
+      "meets": "own",
+      "reach": [
+        "model-api"
+      ],
+      "model": "hosted",
+      "audit": "no"
+    },
+    "verdictWords": [
+      "contains",
+      "limits",
+      "not-its-job"
+    ],
+    "risks": [
+      "ASI01",
+      "ASI02",
+      "ASI03",
+      "ASI04",
+      "ASI05",
+      "ASI06",
+      "ASI07",
+      "ASI08",
+      "ASI09",
+      "ASI10"
+    ],
+    "reading": {
+      "when": "A rule fires when every question it names has one of the listed answers. For the multi question, one selected choice in the list is enough. An empty when always matches.",
+      "variants": "Every fired rule's variant is applied to the base picture, in rule order. Nodes marked hidden are drawn only when a variant shows them. An edge is drawn when both of its ends are.",
+      "verdict": "A rule adjusts the verdict of one risk for this setup; risks no rule names keep the verdict the threat map gives them.",
+      "risk": "A rule can also set a note for one risk in this setup. Its level compares answers: higher means your answers give the risk more to work with than other answers would, lower means they take something from it, and same means your answers do not move it, either because no question touches it or because two answers pull opposite ways (the note says which). A level never changes the verdict word, and no setup makes any risk contained. Every risk gets at least one note for every set of answers."
+    },
+    "rules": [
+      {
+        "id": "always-base",
+        "when": {},
+        "set": {
+          "policy": [
+            "pb-version",
+            "pb-files",
+            "pb-landlock"
+          ],
+          "checklist": [
+            "ck-lint",
+            "ck-loaded",
+            "ck-approve-by-hand"
+          ]
+        },
+        "say": "Whatever you choose, the starter rules begin the same way: the agent can change files only in its own work folder and a scratch folder, and can read the system folders that programs need. Any other folder is closed to it.",
+        "rows": [
+          "PL11",
+          "PL129",
+          "PL130"
+        ]
+      },
+      {
+        "id": "always-upkeep",
+        "ours": true,
+        "when": {},
+        "set": {
+          "checklist": [
+            "ck-inspector",
+            "ck-backup-first",
+            "ck-upgrade-downtime"
+          ]
+        },
+        "say": "Whatever you choose, the room keeps the agent in, but it does not keep itself up to date: nothing was found in OpenShell that looks for a newer version or a published security notice. Our addition is two helpers outside the room. The Inspector checks every part. Upkeep lets the agent suggest a fix, has the Inspector give a second opinion, waits for you to approve, and applies the change with a way back.",
+        "rows": [
+          "VS2",
+          "VS9",
+          "UP34"
+        ],
+        "gap": [
+          "UP124",
+          "UP125"
+        ]
+      },
+      {
+        "id": "where-docker",
+        "when": {
+          "where": "docker"
+        },
+        "set": {
+          "variant": "where-docker",
+          "checklist": [
+            "ck-engine-version",
+            "ck-limits-container"
+          ]
+        },
+        "say": "Because you chose Docker, the room is a sealed box with its network switched off, and the guard is a second box beside it. They talk through a private file that only the two share. OpenShell's Docker driver checks that the room has no network and refuses to run one that has.",
+        "rows": [
+          "RT16",
+          "RT18",
+          "RT19",
+          "RT20"
+        ]
+      },
+      {
+        "id": "where-podman",
+        "when": {
+          "where": "podman"
+        },
+        "set": {
+          "variant": "where-podman",
+          "checklist": [
+            "ck-podman-needs",
+            "ck-limits-container"
+          ]
+        },
+        "say": "Because you chose Podman without administrator rights, the room and the guard are two sealed boxes that run from an ordinary user account, and neither is given extra powers. The room has no network; the guard checks that before every start.",
+        "rows": [
+          "RT22",
+          "RT24",
+          "RT26",
+          "RT27"
+        ]
+      },
+      {
+        "id": "where-microvm",
+        "when": {
+          "where": "microvm"
+        },
+        "set": {
+          "variant": "where-microvm",
+          "checklist": [
+            "ck-vm-needs",
+            "ck-vm-optin",
+            "ck-limits-vm"
+          ]
+        },
+        "say": "Because you chose a small virtual machine, each room is its own tiny computer with its own core system, the guard runs on your machine outside it, and the room has no network device at all. The docs disagree with themselves about how finished this is: one page lists it as supported and the driver's own notes call it experimental.",
+        "rows": [
+          "RT29",
+          "RT31",
+          "RT33",
+          "RT35",
+          "RT84"
+        ],
+        "gap": [
+          "RT29"
+        ]
+      },
+      {
+        "id": "where-kubernetes",
+        "when": {
+          "where": "kubernetes"
+        },
+        "set": {
+          "variant": "where-kubernetes",
+          "checklist": [
+            "ck-cni",
+            "ck-k8s-admin",
+            "ck-limits-k8s"
+          ]
+        },
+        "say": "Because you chose a cluster, the front desk, the guard and the room are three separate units in the cluster, and the fence is a network rule that the cluster is asked to enforce. That only works if the cluster's network plug-in enforces such rules. The cluster accepts the rule either way and OpenShell describes no check of its own, so proving it is your job.",
+        "rows": [
+          "RT37",
+          "RT41",
+          "RT42",
+          "RT43"
+        ]
+      },
+      {
+        "id": "signin-cert",
+        "when": {
+          "who": "me",
+          "where": [
+            "docker",
+            "podman",
+            "microvm"
+          ]
+        },
+        "set": {
+          "variant": "signin-cert",
+          "checklist": [
+            "ck-cert-files",
+            "ck-status-auth"
+          ]
+        },
+        "say": "Because only you will use it, on one machine, you sign in with a certificate that the install makes for you. Whoever signs in this way is treated as the top-level administrator, so those certificate files are the key to everything.",
+        "rows": [
+          "GW16",
+          "GW17",
+          "GW60"
+        ]
+      },
+      {
+        "id": "signin-sso-team",
+        "when": {
+          "who": "team"
+        },
+        "set": {
+          "variant": "signin-sso",
+          "checklist": [
+            "ck-sso",
+            "ck-roles",
+            "ck-workspace-members",
+            "ck-status-auth",
+            "ck-read-the-rule"
+          ]
+        },
+        "say": "Because a team will use it, each person signs in through your organisation's single sign-on and is given a role: one that runs agents, one that also changes rules and keys, and one that manages everything. The docs describe certificate sign-in as meant for one person on one machine and point shared setups to single sign-on.",
+        "rows": [
+          "GW18",
+          "GW25",
+          "GW57",
+          "GW58",
+          "GW59"
+        ]
+      },
+      {
+        "id": "signin-sso-cluster-me",
+        "when": {
+          "who": "me",
+          "where": "kubernetes"
+        },
+        "set": {
+          "variant": "signin-sso",
+          "checklist": [
+            "ck-sso",
+            "ck-status-auth"
+          ]
+        },
+        "say": "Because you chose a cluster, the docs recommend single sign-on even though only you will use it. The docs disagree with themselves here: one page says the certificate that the cluster install generates is not used to sign people in, and another describes certificate sign-in as what applies whenever no single sign-on is set up.",
+        "rows": [
+          "GW30",
+          "GW16"
+        ],
+        "gap": [
+          "GW30"
+        ]
+      },
+      {
+        "id": "team-one-machine",
+        "ours": true,
+        "when": {
+          "who": "team",
+          "where": [
+            "docker",
+            "podman"
+          ]
+        },
+        "set": {
+          "checklist": [
+            "ck-team-one-machine"
+          ]
+        },
+        "say": "Because a team would share a setup that lives on one machine, our advice is to think again about the first answer. The docs describe this choice for one machine and local work, and one machine runs one user gateway at a time.",
+        "rows": [
+          "RT15",
+          "RT22",
+          "GW5"
+        ]
+      },
+      {
+        "id": "team-cluster",
+        "when": {
+          "who": "team",
+          "where": "kubernetes"
+        },
+        "set": {
+          "checklist": [
+            "ck-k8s-tenants"
+          ]
+        },
+        "say": "Because a team will share a cluster: by default every workspace runs its rooms in the same part of the cluster, and OpenShell says its list of allowed namespaces is not a wall between tenants.",
+        "rows": [
+          "GW62",
+          "RT110"
+        ]
+      },
+      {
+        "id": "meets-own",
+        "ours": true,
+        "when": {
+          "meets": "own"
+        },
+        "set": {
+          "variant": "meets-own",
+          "verdict": {
+            "ASI05": "limits"
+          }
+        },
+        "say": "Because the agent will meet only your own code and data, the room's job is to hold mistakes and surprises. Whichever of the four places you chose, the agent runs without administrator rights, cannot gain them, and has a fixed list of things it may not ask the system to do. Our reading: with material you trust, unexpected code is less likely, and what does run is held to what the room was given. We still say \"limits\": every place you let the room reach, that code can reach too.",
+        "rows": [
+          "RT90",
+          "RT91",
+          "RT94",
+          "RT95",
+          "OW66",
+          "UP4"
+        ]
+      },
+      {
+        "id": "meets-strangers-container",
+        "ours": true,
+        "when": {
+          "meets": "strangers",
+          "where": [
+            "docker",
+            "podman",
+            "kubernetes"
+          ]
+        },
+        "set": {
+          "variant": "meets-strangers",
+          "verdict": {
+            "ASI05": "limits"
+          },
+          "checklist": [
+            "ck-consider-microvm",
+            "ck-read-the-rule",
+            "ck-fresh-room"
+          ]
+        },
+        "say": "Because the agent will meet code or content from strangers, plan for hostile code running inside the room. With the place you chose, the room is a sealed box and not a separate small computer. Our reading: that limits what hostile code can do, and the wall of the box is where the limit lies. OWASP names escape from such a box as an outcome that needs its own defences.",
+        "rows": [
+          "RT16",
+          "RT24",
+          "RT31",
+          "OW64",
+          "Z1",
+          "RT122"
+        ]
+      },
+      {
+        "id": "meets-strangers-microvm",
+        "ours": true,
+        "when": {
+          "meets": "strangers",
+          "where": "microvm"
+        },
+        "set": {
+          "variant": "meets-strangers",
+          "verdict": {
+            "ASI05": "limits"
+          },
+          "checklist": [
+            "ck-vm-no-mounts",
+            "ck-read-the-rule",
+            "ck-fresh-room"
+          ]
+        },
+        "say": "Because the agent will meet code or content from strangers and you chose a small virtual machine, hostile code in the room is inside its own tiny computer and has to break out of that before it reaches yours. OpenShell's docs call this stronger isolation than a sealed box alone. Our reading: it is the strongest wall of the four, and we still say \"limits\": hostile code can use every way out you gave the room, and sharing a folder from your machine into the room weakens the wall.",
+        "rows": [
+          "RT31",
+          "RT33",
+          "RT84",
+          "OW64",
+          "RT121",
+          "UP4"
+        ]
+      },
+      {
+        "id": "reach-nothing",
+        "when": {
+          "reach": "nothing"
+        },
+        "set": {
+          "variant": "reach-nothing",
+          "policy": [
+            "pb-net-none"
+          ]
+        },
+        "say": "Because the agent needs to reach nothing, the starter rules have no list of allowed places at all, and any connection that no rule allows is refused. That includes a model: an agent in this room cannot call one.",
+        "rows": [
+          "PL30",
+          "PL131"
+        ]
+      },
+      {
+        "id": "reach-any",
+        "when": {
+          "reach": [
+            "model-api",
+            "code-host",
+            "registry",
+            "internal"
+          ]
+        },
+        "set": {
+          "checklist": [
+            "ck-fewest-places",
+            "ck-enforce",
+            "ck-no-bare-endpoint"
+          ]
+        },
+        "say": "Because the agent can reach something outside, each allowed place is also a way for data to leave. Two of OpenShell's defaults matter here. A rule that checks requests only logs a broken rule, and still sends the request, unless you write \"enforce\". And a place with no request rules lets any request through once the connection is allowed.",
+        "rows": [
+          "UP4",
+          "UP6",
+          "UP7",
+          "PL70"
+        ]
+      },
+      {
+        "id": "reach-model-hosted",
+        "when": {
+          "reach": "model-api",
+          "model": "hosted"
+        },
+        "set": {
+          "variant": "reach-model-hosted",
+          "policy": [
+            "pb-provider-rules"
+          ],
+          "checklist": [
+            "ck-provider-model",
+            "ck-see-provider-rule"
+          ]
+        },
+        "say": "Because the agent must reach a model that a company hosts, you attach that company as a provider. The agent is given a stand-in for the key. The guard swaps in the real key just before it sends a request on, and only when the request goes to the address the key is tied to. Attaching the provider also brings its own network rule, so the starter policy has no line for it.",
+        "rows": [
+          "CR6",
+          "CR16",
+          "CR18",
+          "CR69",
+          "CR74"
+        ]
+      },
+      {
+        "id": "reach-model-local",
+        "when": {
+          "reach": "model-api",
+          "model": "local",
+          "where": [
+            "docker",
+            "podman",
+            "microvm"
+          ]
+        },
+        "set": {
+          "variant": "reach-model-local",
+          "policy": [
+            "pb-model-local"
+          ],
+          "checklist": [
+            "ck-local-name"
+          ]
+        },
+        "say": "Because the model runs on your own machine, the agent reaches it by one special name that means \"the machine the front desk runs on\". The usual names for \"this computer\" mean the room itself and can never be allowed. The docs' example is a model server that needs no key. The docs give this name once, for the gateway's machine, and do not say it again for each of the four places.",
+        "rows": [
+          "CR76",
+          "CR77",
+          "PL50",
+          "PL55"
+        ]
+      },
+      {
+        "id": "reach-model-local-cluster",
+        "when": {
+          "reach": "model-api",
+          "model": "local",
+          "where": "kubernetes"
+        },
+        "set": {
+          "variant": "reach-model-local-cluster",
+          "policy": [
+            "pb-model-local-cluster"
+          ],
+          "checklist": [
+            "ck-local-cluster-ask"
+          ]
+        },
+        "say": "Because you chose a cluster and a model on your own machine, this plan has to stop short. The docs give a special name for a model server on the machine the front desk runs on. On a cluster the front desk is a unit inside the cluster, and the docs do not say what that name reaches there. No rule is written for the model.",
+        "rows": [
+          "CR76",
+          "RT37"
+        ],
+        "gap": [
+          "CR76"
+        ]
+      },
+      {
+        "id": "model-not-listed-hosted",
+        "when": {
+          "model": "hosted"
+        },
+        "unless": {
+          "reach": "model-api"
+        },
+        "set": {},
+        "say": "Because a model is not among the things you said the agent must reach, the plan adds no provider and no rule for one, even though you said the model is hosted by a company. An agent in the room then cannot call it. If the agent itself calls the model from inside the room, go back and add \"a model\".",
+        "rows": [
+          "CR74",
+          "PL30"
+        ]
+      },
+      {
+        "id": "model-not-listed-local",
+        "when": {
+          "model": "local"
+        },
+        "unless": {
+          "reach": "model-api"
+        },
+        "set": {},
+        "say": "Because a model is not among the things you said the agent must reach, the plan adds no rule for one, even though you said the model runs on your own machine. An agent in the room then cannot call it. If the agent itself calls the model from inside the room, go back and add \"a model\".",
+        "rows": [
+          "CR76",
+          "PL30"
+        ]
+      },
+      {
+        "id": "reach-code",
+        "when": {
+          "reach": "code-host"
+        },
+        "set": {
+          "variant": "reach-code",
+          "policy": [
+            "pb-provider-rules"
+          ],
+          "checklist": [
+            "ck-provider-code",
+            "ck-see-provider-rule",
+            "ck-pin-versions"
+          ]
+        },
+        "say": "Because the agent must reach a code host, you attach the code host as a provider. As with any provider, the agent holds a stand-in, the guard adds the real key on the way out, and the key works only for the address it is tied to. The docs' GitHub example can also issue a key limited to named repositories that lasts at most an hour.",
+        "rows": [
+          "CR6",
+          "CR16",
+          "CR18",
+          "CR41",
+          "CR69"
+        ]
+      },
+      {
+        "id": "reach-registry",
+        "when": {
+          "reach": "registry"
+        },
+        "set": {
+          "variant": "reach-registry",
+          "policy": [
+            "pb-registry"
+          ],
+          "checklist": [
+            "ck-interpreter",
+            "ck-pin-versions"
+          ]
+        },
+        "say": "Because the agent must fetch packages, the starter rules let one program fetch from one registry and send nothing there. One catch from the docs: an installer written as a script runs as the program that interprets it, so the rule has to name that program, and then anything it runs can use the rule.",
+        "rows": [
+          "PL32",
+          "PL75",
+          "PL105"
+        ]
+      },
+      {
+        "id": "reach-internal",
+        "when": {
+          "reach": "internal"
+        },
+        "set": {
+          "variant": "reach-internal",
+          "policy": [
+            "pb-internal"
+          ],
+          "checklist": [
+            "ck-internal-exact",
+            "ck-internal-key"
+          ]
+        },
+        "say": "Because the agent must reach a service inside your organisation, the starter rules name that one service, the one program that may call it, and the kind of request it may make. A rule that names the service exactly can reach its private address. The service's key is attached by naming a provider on the rule itself.",
+        "rows": [
+          "PL47",
+          "PL92",
+          "CR71"
+        ]
+      },
+      {
+        "id": "keys-attached",
+        "ours": true,
+        "when": [
+          {
+            "reach": [
+              "code-host",
+              "internal"
+            ]
+          },
+          {
+            "reach": "model-api",
+            "model": "hosted"
+          }
+        ],
+        "set": {
+          "verdict": {
+            "ASI03": "limits"
+          },
+          "checklist": [
+            "ck-no-env-secrets"
+          ]
+        },
+        "say": "Because at least one place you chose needs a key, a real key will sit just outside the room. When you hand it to the key store, the agent never holds it, and it is added only to requests for the place it is tied to. Our reading: that limits what a stolen or misused identity can do, and does not remove the risk, because an agent that has been misled can still make any request the rules allow and have the real key attached.",
+        "rows": [
+          "CR6",
+          "CR16",
+          "CR24",
+          "CR97",
+          "CR98"
+        ]
+      },
+      {
+        "id": "keys-none",
+        "ours": true,
+        "when": {},
+        "unless": [
+          {
+            "reach": [
+              "code-host",
+              "internal"
+            ]
+          },
+          {
+            "reach": "model-api",
+            "model": "hosted"
+          }
+        ],
+        "set": {
+          "verdict": {
+            "ASI03": "limits"
+          },
+          "checklist": [
+            "ck-no-env-secrets"
+          ]
+        },
+        "say": "Because nothing you chose needs a key, no real key is attached to this room, and the agent runs without administrator rights. Our reading: there is no key of yours for a hijacked agent to misuse. We still say \"limits\": that holds only for as long as you do not hand the agent a secret some other way, which the room does not protect.",
+        "rows": [
+          "RT4",
+          "CR98",
+          "RT90"
+        ]
+      },
+      {
+        "id": "audit-no",
+        "when": {
+          "audit": "no"
+        },
+        "set": {
+          "variant": "audit-no",
+          "checklist": [
+            "ck-logs-short"
+          ]
+        },
+        "say": "Because nobody needs to look back later, nothing extra is switched on. OpenShell still writes a short line for every decision. The front desk keeps the last 2,000 lines for each room in memory and loses them when it restarts or the room is deleted. What you give up is any way to look back after that.",
+        "rows": [
+          "LG14",
+          "LG67",
+          "LG68"
+        ]
+      },
+      {
+        "id": "audit-yes",
+        "when": {
+          "audit": "yes"
+        },
+        "set": {
+          "variant": "audit-yes",
+          "checklist": [
+            "ck-export-room",
+            "ck-export-gateway",
+            "ck-export-collector",
+            "ck-export-gaps"
+          ]
+        },
+        "say": "Because someone will need to look back later, switch on full records and send a copy off the machine. Both are off by default, and the room's records and the front desk's records have separate switches. Even then, the docs call collection best-effort and say it is not a complete history.",
+        "rows": [
+          "LG72",
+          "LG73",
+          "LG80",
+          "LG85",
+          "LG88"
+        ]
+      },
+      {
+        "id": "audit-yes-unsaid",
+        "when": {
+          "audit": "yes"
+        },
+        "set": {},
+        "say": "Because someone will need to look back later, you should know two things the docs do not say. Whether a file the room was refused leaves any record: only start-up events are described. Whether what is typed in a live terminal session is recorded: the one statement found is that typed input is never recorded.",
+        "rows": [
+          "LG58",
+          "GW98"
+        ],
+        "gap": [
+          "LG60",
+          "GW99"
+        ]
+      },
+      {
+        "id": "audit-yes-containers",
+        "when": {
+          "audit": "yes",
+          "where": [
+            "docker",
+            "podman"
+          ]
+        },
+        "set": {},
+        "say": "Because you chose Docker or Podman and want to look back later: the guard keeps its own log files in memory-backed storage that is lost when the guard's box stops. OpenShell sets up nothing that collects those files, so the copy you send away is the one that lasts.",
+        "rows": [
+          "LG63",
+          "LG76"
+        ]
+      },
+      {
+        "id": "audit-yes-microvm",
+        "when": {
+          "audit": "yes",
+          "where": "microvm"
+        },
+        "set": {},
+        "say": "Because you chose a small virtual machine and want to look back later: the guard runs on your machine and writes its log files there, if it is allowed to. The docs call this storage that the host manages, so keeping and protecting those files is up to you.",
+        "rows": [
+          "LG65",
+          "LG62"
+        ]
+      },
+      {
+        "id": "audit-yes-cluster",
+        "when": {
+          "audit": "yes",
+          "where": "kubernetes"
+        },
+        "set": {},
+        "say": "Because you chose a cluster and want to look back later: the guard's log files live in storage that is removed with the guard's unit, and in the cluster install the front desk's own record file is off by default, at a location that does not survive a restart.",
+        "rows": [
+          "LG64",
+          "LG87"
+        ]
+      },
+      {
+        "id": "rogue-no-record",
+        "ours": true,
+        "when": {
+          "audit": "no"
+        },
+        "set": {
+          "verdict": {
+            "ASI10": "limits"
+          }
+        },
+        "say": "Because no record is kept for later, our reading of the risk of an agent going its own way is \"limits\". You can see what it does while it runs, and stop it by deleting the room or by detaching its key. Afterwards there may be nothing left to show what it did.",
+        "rows": [
+          "LG68",
+          "CR64",
+          "UP82",
+          "OW108"
+        ]
+      },
+      {
+        "id": "rogue-with-record",
+        "ours": true,
+        "when": {
+          "audit": "yes"
+        },
+        "set": {
+          "verdict": {
+            "ASI10": "limits"
+          }
+        },
+        "say": "Because a copy of the record is sent away, someone can look back at what an agent did. Our reading of the risk of an agent going its own way is still \"limits\" and not \"contains\": the docs call the record best-effort.",
+        "rows": [
+          "LG72",
+          "LG73",
+          "CR64"
+        ]
+      },
+      {
+        "id": "risk-strangers",
+        "when": {
+          "meets": "strangers"
+        },
+        "set": {
+          "risk": {
+            "ASI01": {
+              "level": "higher",
+              "ours": true,
+              "say": "The agent will read things strangers wrote, and it cannot reliably tell instructions hidden in them from the rest of what it reads. Our reading: that gives someone more places to plant instructions for it. The room does not stop the agent being fooled; it limits what a fooled agent can reach, and by default new access waits for a person. What you can do: read each request for new access yourself, the rule and not the agent's account of it.",
+              "rows": [
+                "OW24",
+                "PL30",
+                "PL156",
+                "PL167"
+              ],
+              "checklist": [
+                "ck-read-the-rule"
+              ]
+            },
+            "ASI06": {
+              "level": "higher",
+              "ours": true,
+              "say": "The agent will read things strangers wrote, so someone can try to plant false notes in what it keeps, to make it go wrong in a later task. Our reading: the room does not look at what the agent remembers, because memory is not among the four things OpenShell says it guards. What you can do: let the agent keep notes only from sources you trust, as OWASP advises, and use a fresh room for an unrelated job, because deleting a room removes what was stored in it.",
+              "rows": [
+                "OW73",
+                "UP1",
+                "OW76",
+                "UP82"
+              ],
+              "checklist": [
+                "ck-fresh-room"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-own",
+        "when": {
+          "meets": "own"
+        },
+        "set": {
+          "risk": {
+            "ASI01": {
+              "level": "lower",
+              "ours": true,
+              "say": "The agent will read only what you or people you trust wrote. Our reading: that leaves fewer places for someone to hide instructions for it. Lower is not gone: the agent cannot reliably tell instructions from the rest of what it reads, so a web page, a reply from an outside service or a file someone else wrote brings the risk back.",
+              "rows": [
+                "OW24"
+              ]
+            },
+            "ASI06": {
+              "level": "lower",
+              "ours": true,
+              "say": "The agent will read only what you or people you trust wrote. Our reading: that leaves fewer ways for someone to plant false notes in what it keeps. The room still does not look at what the agent remembers, so this holds only while what it reads stays trusted.",
+              "rows": [
+                "OW73",
+                "UP1"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-reach-places",
+        "when": {
+          "reach": [
+            "model-api",
+            "code-host",
+            "registry",
+            "internal"
+          ]
+        },
+        "set": {
+          "risk": {
+            "ASI02": {
+              "level": "higher",
+              "ours": true,
+              "say": "The agent can reach at least one place outside the room, and every allowed place is also a possible way for data to leave. Our reading: each place is somewhere a tool the agent is allowed to use can be used in a way you never meant. Unless a rule says to block, a request that breaks its finer rules is recorded and still sent, and a place with no rules about requests accepts any request. What you can do: allow only the places the job needs, give each one rules about which requests may be made, and write the word that makes those rules block.",
+              "rows": [
+                "OW33",
+                "UP4",
+                "UP6",
+                "UP7",
+                "UP24",
+                "PL70",
+                "PL71"
+              ],
+              "detail": "An endpoint's `enforcement` defaults to `audit`, which logs a broken rule and forwards the request; only `enforcement: enforce` blocks it. An endpoint with no `protocol` has no request rules.",
+              "checklist": [
+                "ck-fewest-places",
+                "ck-no-bare-endpoint",
+                "ck-enforce"
+              ]
+            },
+            "ASI07": {
+              "level": "same",
+              "say": "The places you chose do not change this, because none of the six questions asks whether your agent talks to other agents or tool servers. If it does, each message leaves through the guard and needs a rule like any other connection, and the guard does not inspect what a tool server sends back.",
+              "rows": [
+                "PL29",
+                "PL30",
+                "PL203"
+              ]
+            },
+            "ASI08": {
+              "level": "same",
+              "ours": true,
+              "say": "The places you chose leave this where the threat map puts it. By default each room has its own guard, and a room that loses its guard is frozen. Our reading: a fault can still travel out through any place you opened, like anything else sent there. A ceiling on processor and memory for each room is yours to set.",
+              "rows": [
+                "RT2",
+                "RT39",
+                "RT66",
+                "UP4",
+                "RT79"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-reach-nothing",
+        "when": {
+          "reach": "nothing"
+        },
+        "set": {
+          "risk": {
+            "ASI02": {
+              "level": "lower",
+              "ours": true,
+              "say": "The agent can reach nothing, so any connection it tries is refused, and a tool it misuses has nowhere outside the room to act. Our reading: misuse inside the room is still possible, because the agent can change anything in its own work folder.",
+              "rows": [
+                "PL30",
+                "PL131",
+                "PL129"
+              ]
+            },
+            "ASI07": {
+              "level": "lower",
+              "ours": true,
+              "say": "The agent can reach nothing, so it cannot reach another agent or tool server outside the room: any connection no rule allows is refused. Our reading: programs inside one room can still connect to each other, so give each agent its own room.",
+              "rows": [
+                "PL30",
+                "PL131",
+                "PL52"
+              ]
+            },
+            "ASI08": {
+              "level": "lower",
+              "ours": true,
+              "say": "The agent can reach nothing, so a fault in this room cannot travel out over the network: any connection no rule allows is refused. Our reading: a fault can still harm the room itself, so a ceiling on processor and memory still matters, and it can travel in anything you copy out of the room.",
+              "rows": [
+                "PL30",
+                "PL131",
+                "RT79"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-reach-internal",
+        "when": {
+          "reach": "internal"
+        },
+        "set": {
+          "risk": {
+            "ASI02": {
+              "level": "higher",
+              "ours": true,
+              "say": "One of the places is a service inside your organisation, and a rule that names a service exactly can reach its private address. Our reading: a tool misused there acts on your own systems. OWASP advises that agents should not reach production systems directly. What you can do: name that one service exactly, not with a pattern, and allow only the kinds of request it needs.",
+              "rows": [
+                "PL47",
+                "OW65",
+                "PL48",
+                "UP27"
+              ],
+              "checklist": [
+                "ck-internal-exact"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-keys",
+        "when": [
+          {
+            "reach": [
+              "code-host",
+              "internal"
+            ]
+          },
+          {
+            "reach": "model-api",
+            "model": "hosted"
+          }
+        ],
+        "set": {
+          "risk": {
+            "ASI03": {
+              "level": "higher",
+              "ours": true,
+              "say": "A place you chose needs a key, so a real key of yours is in use. When you hand the key to the room's key store, the agent holds only a stand-in, and the real key is added only to requests for the place it is tied to. Our reading: an agent that has been misled can still make any request the rules allow there and have the real key attached. What you can do: give the agent keys that can do as little as possible and expire soon, as OWASP advises, and never hand it a secret as a plain setting.",
+              "rows": [
+                "CR6",
+                "CR16",
+                "CR18",
+                "CR97",
+                "OW46",
+                "CR98"
+              ],
+              "checklist": [
+                "ck-no-env-secrets"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-team",
+        "when": {
+          "who": "team"
+        },
+        "set": {
+          "risk": {
+            "ASI03": {
+              "level": "higher",
+              "ours": true,
+              "say": "A team will share the setup, so more people can sign in, and the role that manages a workspace can change its rules and keys. Our reading: each sign-in is one more identity that can be misused. A sign-in your organisation cancels keeps working until it runs out, and if both role names are set to empty, every signed-in person is treated as a top administrator. What you can do: decide who gets which role, and set the role names.",
+              "rows": [
+                "GW58",
+                "GW27",
+                "GW28"
+              ],
+              "checklist": [
+                "ck-roles"
+              ]
+            },
+            "ASI09": {
+              "level": "higher",
+              "ours": true,
+              "say": "A team will share the setup, so more than one person may be able to say yes to new access for the agent. Our reading: approving a request changes the room's rules, which the docs give to the role that manages a workspace. OWASP describes attackers wearing reviewers down with many requests until they approve in a hurry. What you can do: decide who gets which role, and have whoever approves read the rule itself, not the agent's description of it.",
+              "rows": [
+                "GW58",
+                "OW148",
+                "PL156",
+                "PL167",
+                "GW101",
+                "GW102"
+              ],
+              "detail": "`proposal_approval_mode` is `manual` by default, and a gateway-wide value overrides the value set on a sandbox, in either direction.",
+              "checklist": [
+                "ck-roles",
+                "ck-read-the-rule"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-me",
+        "when": {
+          "who": "me"
+        },
+        "set": {
+          "risk": {
+            "ASI09": {
+              "level": "same",
+              "ours": true,
+              "say": "Only you will use it, so this stays as the threat map describes: by default a request for new access waits for you. Our reading: the room cannot make your yes a careful one, and one command can approve waiting requests in bulk.",
+              "rows": [
+                "PL156",
+                "GW101",
+                "PL173"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-me-no-keys",
+        "when": {
+          "who": "me"
+        },
+        "unless": [
+          {
+            "reach": [
+              "code-host",
+              "internal"
+            ]
+          },
+          {
+            "reach": "model-api",
+            "model": "hosted"
+          }
+        ],
+        "set": {
+          "risk": {
+            "ASI03": {
+              "level": "lower",
+              "ours": true,
+              "say": "Nothing you chose needs a key, and only you sign in. Our reading: there is then no key of yours in the room's keeping for a misled agent to use. That holds only while you hand the agent no secret some other way: a secret passed in as a plain setting is not protected at all.",
+              "rows": [
+                "CR98"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-local-model",
+        "when": {
+          "who": "me",
+          "reach": "model-api",
+          "model": "local",
+          "where": [
+            "docker",
+            "podman",
+            "microvm"
+          ]
+        },
+        "unless": {
+          "reach": [
+            "code-host",
+            "internal"
+          ]
+        },
+        "set": {
+          "risk": {
+            "ASI03": {
+              "level": "lower",
+              "ours": true,
+              "say": "The model runs on your own machine, so the agent reaches it by a special name and not through a model company, and this plan attaches no company's key for it. Our reading: if your model server does ask for a key, the docs say a local model needs its own provider description naming its real address; give the key to the key store that way, never as a plain setting.",
+              "rows": [
+                "CR76",
+                "CR74",
+                "CR78",
+                "CR98"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-local-model-cluster",
+        "when": {
+          "who": "me",
+          "reach": "model-api",
+          "model": "local",
+          "where": "kubernetes"
+        },
+        "unless": {
+          "reach": [
+            "code-host",
+            "internal"
+          ]
+        },
+        "set": {
+          "risk": {
+            "ASI03": {
+              "level": "lower",
+              "ours": true,
+              "say": "You said the model runs on your own machine, so no model company's key is attached for it. Our reading: that removes one key from the room. On a cluster the docs do not say what the special name for your machine reaches, so this plan writes no rule for the model, and if your model server asks for a key it still belongs in the key store, never in a plain setting.",
+              "rows": [
+                "CR74",
+                "CR78",
+                "CR98"
+              ],
+              "gap": [
+                "CR76"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-registry",
+        "when": {
+          "reach": "registry"
+        },
+        "set": {
+          "risk": {
+            "ASI04": {
+              "level": "higher",
+              "ours": true,
+              "say": "The agent will fetch packages from a public registry while it works. Our reading: a harmful or fake package can then reach the room during the job, not only when you set it up. The guard fingerprints a program the first time it connects and refuses it if its file later changes, but it trusts that first fingerprint, and a script runs as the program that interprets it. What you can do: fix each package to an exact version and check who publishes it, as OWASP advises, and name the real program that fetches.",
+              "rows": [
+                "PL107",
+                "UP10",
+                "PL105",
+                "PL106",
+                "OW55",
+                "OW58"
+              ],
+              "checklist": [
+                "ck-pin-versions",
+                "ck-interpreter"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-code-host",
+        "when": {
+          "reach": "code-host"
+        },
+        "set": {
+          "risk": {
+            "ASI04": {
+              "level": "higher",
+              "ours": true,
+              "say": "The agent can reach a code host. Our reading: it can then fetch code from there as well as send its work. In one researcher's test, an issue title someone planted told an agent to install a package straight from the code host, and the agent ran the install without seeing what it ran. What you can do: fix what the agent installs to an exact version, and give the code host the narrowest key it offers.",
+              "rows": [
+                "OW220",
+                "OW197",
+                "OW58",
+                "CR41"
+              ],
+              "checklist": [
+                "ck-pin-versions",
+                "ck-provider-code"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-no-fetch",
+        "when": {},
+        "unless": {
+          "reach": [
+            "registry",
+            "code-host"
+          ]
+        },
+        "set": {
+          "risk": {
+            "ASI04": {
+              "level": "same",
+              "ours": true,
+              "say": "Your answers neither add to this risk nor take from it. Our reading: with no registry or code host to fetch from, the parts the agent depends on are the ones you put in the room before it started. The room limits what a bad add-on can reach but does not check what you install, and the starting image used by default is named by a version label, not by its exact fingerprint.",
+              "rows": [
+                "PL30",
+                "UP10",
+                "UP73"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-code-own-box",
+        "when": {
+          "meets": "own",
+          "where": [
+            "docker",
+            "podman"
+          ]
+        },
+        "set": {
+          "risk": {
+            "ASI05": {
+              "level": "lower",
+              "ours": true,
+              "say": "The agent meets only your own code and data. Our reading: unexpected code is then less likely, and what does run is held to what the room was given: no administrator rights and a fixed list of requests to the system it may not make. Lower is not gone: code that runs can still use every place and key you gave the room.",
+              "rows": [
+                "RT90",
+                "RT91",
+                "RT94",
+                "UP4",
+                "CR97"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-code-own-vm",
+        "when": {
+          "meets": "own",
+          "where": "microvm"
+        },
+        "set": {
+          "risk": {
+            "ASI05": {
+              "level": "lower",
+              "ours": true,
+              "say": "The agent meets only your own code and data, and the small virtual machine you chose is its own tiny computer, which OpenShell's docs call stronger isolation than a sealed box alone. Our reading: unexpected code is less likely, and the wall around it is the strongest of the four. Lower is not gone: code that runs can still use every place and key you gave the room.",
+              "rows": [
+                "RT31",
+                "RT121",
+                "UP4",
+                "CR97"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-code-own-cluster",
+        "when": {
+          "meets": "own",
+          "where": "kubernetes"
+        },
+        "set": {
+          "risk": {
+            "ASI05": {
+              "level": "same",
+              "ours": true,
+              "say": "Two of your answers pull opposite ways. Meeting only your own material makes unexpected code less likely. On a cluster, though, what keeps code in the room off the network is a rule the cluster is asked to enforce, which works only if the cluster's network plug-in enforces such rules, and OpenShell describes no check of its own. Our reading: these roughly balance. What you can do: ask whoever runs the cluster to show that the rule is enforced.",
+              "rows": [
+                "RT41",
+                "RT42",
+                "RT43",
+                "RT111"
+              ],
+              "detail": "The fence is a namespace-wide `NetworkPolicy` that the driver creates; it needs a CNI that enforces egress `NetworkPolicy` in every sandbox namespace.",
+              "checklist": [
+                "ck-cni"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-code-strangers-box",
+        "when": {
+          "meets": "strangers",
+          "where": [
+            "docker",
+            "podman"
+          ]
+        },
+        "set": {
+          "risk": {
+            "ASI05": {
+              "level": "higher",
+              "ours": true,
+              "say": "The agent meets strangers' material, so hostile code may run in the room, and with the place you chose the wall around it is a sealed box. OWASP names escape from such a box as an outcome that needs its own defences. Our reading: a sealed box uses your machine's own core system, so a flaw there could pass every layer above it. What you can do: change the first answer to the small virtual machine, which the docs call stronger isolation, or accept the box as the limit.",
+              "rows": [
+                "OW64",
+                "RT16",
+                "RT24",
+                "RT121",
+                "RT122"
+              ],
+              "checklist": [
+                "ck-consider-microvm"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-code-strangers-cluster",
+        "when": {
+          "meets": "strangers",
+          "where": "kubernetes"
+        },
+        "set": {
+          "risk": {
+            "ASI05": {
+              "level": "higher",
+              "ours": true,
+              "say": "The agent meets strangers' material, so hostile code may run in the room, and the wall around it is a sealed box. OWASP names escape from such a box as an outcome that needs its own defences. On a cluster, what keeps that code off the network is a rule that works only if the cluster's network plug-in enforces it. Our reading: both make this risk press harder. What you can do: ask whoever runs the cluster to show the rule is enforced, and keep the part of the cluster where rooms run for administrators only.",
+              "rows": [
+                "OW64",
+                "RT37",
+                "RT41",
+                "RT42",
+                "RT43",
+                "RT116",
+                "RT122"
+              ],
+              "detail": "The fence is a namespace-wide `NetworkPolicy`; without a CNI that enforces it, sandbox pods can bypass OpenShell network policy.",
+              "checklist": [
+                "ck-cni",
+                "ck-k8s-admin",
+                "ck-consider-microvm"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-code-strangers-vm",
+        "when": {
+          "meets": "strangers",
+          "where": "microvm"
+        },
+        "set": {
+          "risk": {
+            "ASI05": {
+              "level": "same",
+              "ours": true,
+              "say": "Two of your answers pull opposite ways. Meeting strangers' material makes hostile code in the room more likely. The small virtual machine you chose is its own tiny computer, which OpenShell's docs call stronger isolation than a sealed box alone. Our reading: these roughly balance. Hostile code can still use every way out you gave the room, and a folder shared from your machine weakens the wall, so leave sharing switched off.",
+              "rows": [
+                "OW64",
+                "RT31",
+                "RT121",
+                "UP4",
+                "RT84"
+              ],
+              "checklist": [
+                "ck-vm-no-mounts"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-record",
+        "when": {
+          "audit": "yes"
+        },
+        "set": {
+          "risk": {
+            "ASI10": {
+              "level": "lower",
+              "ours": true,
+              "say": "Someone will need to look back, so the plan has you switch on full records and send a copy off the machine; both are off as shipped. Once they are on, something is left afterwards to show what an agent did. Our reading: lower, not gone. The docs call collection best-effort and not a complete history.",
+              "rows": [
+                "LG80",
+                "LG88",
+                "LG72",
+                "LG73"
+              ],
+              "detail": "The room's full records need `ocsf_json_enabled` (default false); sending to a collector needs `enabled = true` in `[openshell.gateway.otlp.ocsf]` (default off).",
+              "checklist": [
+                "ck-export-room",
+                "ck-export-collector"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": "risk-no-record",
+        "when": {
+          "audit": "no"
+        },
+        "set": {
+          "risk": {
+            "ASI10": {
+              "level": "same",
+              "say": "Nothing extra is switched on, so this stays as the threat map describes. You can stop the agent by deleting its room, or cut off a key by detaching it. The front desk keeps the last 2,000 lines of its record for each room in memory, and loses them when it restarts or the room is deleted.",
+              "rows": [
+                "UP82",
+                "CR64",
+                "LG67",
+                "LG68"
+              ],
+              "checklist": [
+                "ck-logs-short"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "checklist": {
+      "ck-engine-version": {
+        "text": "Check that Docker on this machine is version 28 or newer.",
+        "why": "The Docker choice needs Docker Desktop or Docker Engine 28.0 or later. OpenShell only logs a warning when the engine is older, and carries on.",
+        "rows": [
+          "RT52",
+          "UP108"
+        ],
+        "detail": "Docker Desktop, or Docker Engine 28.0 or later."
+      },
+      "ck-podman-needs": {
+        "text": "Check that the machine has Podman version 5 and its newer resource-control system.",
+        "why": "The Podman choice needs Podman 5.x, cgroups v2 and a running Podman user socket. OpenShell stops with an error when the machine is not on cgroups v2.",
+        "rows": [
+          "RT23",
+          "UP109"
+        ],
+        "detail": "Podman 5.x, cgroups v2, an active Podman user socket."
+      },
+      "ck-limits-container": {
+        "text": "Give the room a ceiling on processor and memory when you create it.",
+        "why": "On Docker and Podman a ceiling of 2,048 processes is on by default, and processor and memory ceilings apply when you set them. The docs do not say whether any processor or memory ceiling applies when you set none.",
+        "rows": [
+          "RT78",
+          "RT79"
+        ],
+        "gap": [
+          "RT81"
+        ],
+        "detail": "`--cpu` and `--memory` when the sandbox is created; `sandbox_pids_limit` changes the process ceiling."
+      },
+      "ck-vm-needs": {
+        "text": "Check that the machine can run virtual machines.",
+        "why": "The virtual-machine choice needs an Apple Silicon Mac, or Linux with KVM.",
+        "rows": [
+          "RT32"
+        ],
+        "detail": "Hypervisor.framework on macOS (Apple Silicon), or KVM on Linux (aarch64 or x86_64)."
+      },
+      "ck-vm-optin": {
+        "text": "Name the virtual-machine driver yourself in the gateway's settings.",
+        "why": "OpenShell never picks this driver on its own: left to itself it looks for Kubernetes, then Podman, then Docker.",
+        "rows": [
+          "RT13",
+          "RT30"
+        ],
+        "detail": "`compute_driver` in the gateway TOML file, or the `OPENSHELL_COMPUTE_DRIVER` environment variable."
+      },
+      "ck-limits-vm": {
+        "text": "Set the size of each room's virtual machine in the gateway's settings.",
+        "why": "The virtual-machine driver ignores the per-room processor and memory options; the size comes from two settings the operator makes. The docs do not say whether a ceiling on the number of processes applies on this driver.",
+        "rows": [
+          "RT80"
+        ],
+        "gap": [
+          "RT81"
+        ],
+        "detail": "`vcpus` and `mem_mib`; `--cpu` and `--memory` are ignored."
+      },
+      "ck-vm-no-mounts": {
+        "text": "Leave folder sharing between your machine and the room switched off.",
+        "why": "It is off by default. The docs warn that the virtual-machine software does not confine a compromised guest kernel to a shared folder.",
+        "rows": [
+          "RT82",
+          "RT84"
+        ],
+        "detail": "`allow_driver_config` stays at its default, false."
+      },
+      "ck-cni": {
+        "text": "Ask whoever runs the cluster to show that its network plug-in enforces network rules where the rooms run.",
+        "why": "On a cluster the fence is a network rule. Kubernetes accepts such rules without confirming that anything enforces them, OpenShell describes no check of its own, and without enforcement a room can go round the guard.",
+        "rows": [
+          "RT42",
+          "RT43",
+          "RT115"
+        ],
+        "detail": "A CNI that enforces ingress and egress `NetworkPolicy` in every sandbox namespace."
+      },
+      "ck-k8s-admin": {
+        "text": "Keep the part of the cluster where rooms run for administrators only.",
+        "why": "Cluster network rules add up. Anyone who can create rules, Pods or role labels there can open the fence, so the docs say that part of the cluster must stay administrative.",
+        "rows": [
+          "RT116",
+          "RT109"
+        ],
+        "detail": "Restrict who can create `NetworkPolicy` objects and Pods, read bootstrap Secrets, or set the OpenShell role labels in sandbox namespaces."
+      },
+      "ck-limits-k8s": {
+        "text": "Give the room a ceiling on processor and memory when you create it.",
+        "why": "On a cluster the two options become both the amount reserved and the ceiling. The docs do not say whether a ceiling on the number of processes applies, or what applies when you set nothing.",
+        "rows": [
+          "RT79"
+        ],
+        "gap": [
+          "RT81"
+        ],
+        "detail": "`--cpu` and `--memory` when the sandbox is created."
+      },
+      "ck-cert-files": {
+        "text": "Treat the sign-in certificate on this machine as the master key to the whole setup.",
+        "why": "The certificate and its private key are files in your account, created so that only you can read them. Everyone who signs in to a local gateway is treated as its top-level administrator.",
+        "rows": [
+          "GW43",
+          "GW44",
+          "GW60"
+        ],
+        "detail": "The CLI reads `ca.crt`, `tls.crt` and `tls.key` from its `gateways/<name>/mtls/` folder; `tls.key` is created with mode 0600."
+      },
+      "ck-status-auth": {
+        "text": "After signing in, read the line that says how you were recognised, not the line that says you are connected.",
+        "why": "In the status report, \"Connected\" means only that the gateway answered. The \"Authentication\" line is the one that confirms your sign-in.",
+        "rows": [
+          "GW42"
+        ],
+        "detail": "`openshell status`"
+      },
+      "ck-sso": {
+        "text": "Connect OpenShell to your organisation's single sign-on.",
+        "why": "With single sign-on the gateway checks a signed pass on every request and needs no certificate from each person. Passes are checked offline, so one that is withdrawn at the sign-on provider keeps working until it expires.",
+        "rows": [
+          "GW25",
+          "GW27"
+        ],
+        "detail": "OIDC: on only when an issuer is configured; the CLI uses the Authorization Code flow with PKCE in a browser."
+      },
+      "ck-roles": {
+        "text": "Decide who gets which of the three roles, and set the role names.",
+        "why": "One role runs agents and can read, but not change, the keys and rules. One also manages keys, rules and members in a workspace. One manages everything. If both role names are left empty, every signed-in person gets the top role.",
+        "rows": [
+          "GW57",
+          "GW58",
+          "GW59",
+          "GW28"
+        ],
+        "detail": "Workspace User, Workspace Admin, Platform Admin (`admin_role`)."
+      },
+      "ck-workspace-members": {
+        "text": "Add each person to a workspace before they try to use it.",
+        "why": "OpenShell creates a default workspace but does not put single-sign-on users in it. Until someone adds them, a person without the top role can use nothing.",
+        "rows": [
+          "GW61"
+        ]
+      },
+      "ck-team-one-machine": {
+        "ours": true,
+        "text": "For a team, plan one setup per person, or move to a cluster.",
+        "why": "Our advice, from three facts: the docs describe Docker for local development and single-machine gateways, Podman for local and workstation use, and only one user gateway can run on a machine at a time.",
+        "rows": [
+          "RT15",
+          "RT22",
+          "GW5"
+        ]
+      },
+      "ck-k8s-tenants": {
+        "text": "If groups must be kept apart from each other, do not rely on workspaces alone.",
+        "why": "By default all workspaces run their rooms in the same part of the cluster, and OpenShell says its list of allowed namespaces is not a wall between tenants.",
+        "rows": [
+          "GW62",
+          "RT110"
+        ],
+        "detail": "Workspace mode `shared` is the default on Kubernetes."
+      },
+      "ck-approve-by-hand": {
+        "text": "Keep approval of any new way out in a person's hands.",
+        "why": "By default every request for new access waits for a person. An automatic setting exists; with it, programs in the room can gain new public addresses with no one looking.",
+        "rows": [
+          "GW101",
+          "GW67"
+        ],
+        "detail": "`proposal_approval_mode` stays `manual` (the default); it is changed with `openshell settings set`."
+      },
+      "ck-read-the-rule": {
+        "text": "Before approving new access, read the rule itself, not the agent's description of it.",
+        "why": "OpenShell drafts a request from every connection it blocks. An approval is added to the room's rules and stays until the room is destroyed and recreated. The docs say to review the rule the command shows, not what the agent says about it.",
+        "rows": [
+          "PL157",
+          "PL167",
+          "PL182"
+        ],
+        "detail": "`openshell rule get <sandbox> --status pending`, then `openshell rule approve` or `openshell rule reject`."
+      },
+      "ck-consider-microvm": {
+        "ours": true,
+        "text": "For strangers' code, change the first answer to the small virtual machine, or accept the container wall as the limit.",
+        "why": "Our advice. With Docker, Podman or Kubernetes the room is a container; the virtual-machine driver gives each room its own virtual machine instead. Our earlier study of the Docker driver reasoned that the room and the machine share one kernel there, so a flaw in that kernel would pass every layer above it.",
+        "rows": [
+          "RT16",
+          "RT24",
+          "RT31",
+          "Z1",
+          "RT122"
+        ]
+      },
+      "ck-fresh-room": {
+        "text": "Use a fresh room for each unrelated or sensitive job, and delete the old one.",
+        "why": "Deleting a room stops its programs and removes what was stored in it, notes the agent kept inside the room included. OWASP asks that sessions and subjects be kept apart from each other.",
+        "rows": [
+          "UP82",
+          "OW75"
+        ]
+      },
+      "ck-no-env-secrets": {
+        "text": "Never hand the agent a secret as a plain setting.",
+        "why": "A value passed into the room as an environment setting is not protected at all: the agent reads it directly.",
+        "rows": [
+          "CR98"
+        ],
+        "detail": "Anything passed with `--env`."
+      },
+      "ck-provider-model": {
+        "text": "Add the model company as a provider, then attach it to the room.",
+        "why": "A new gateway has no provider types built in; one must be imported before a provider of that type can be made. The docs ship example types for several model companies, meant to be copied and adapted.",
+        "rows": [
+          "CR3",
+          "CR4",
+          "CR5",
+          "CR74"
+        ],
+        "detail": "Example profile ids include `anthropic`, `openai`, `nvidia` and `openrouter`. `openshell provider create` does not check that the key works."
+      },
+      "ck-provider-code": {
+        "text": "Add the code host as a provider, with the narrowest key it offers.",
+        "why": "The docs' GitHub App example has the gateway hand out a key limited to named repositories and permissions, usable for at most an hour.",
+        "rows": [
+          "CR4",
+          "CR41"
+        ],
+        "detail": "Example profile ids `github` and `github-app`; refresh strategy `github_app_installation`."
+      },
+      "ck-see-provider-rule": {
+        "text": "Look at the full set of rules the room enforces, including the ones providers added.",
+        "why": "What the room enforces is your policy plus the network rules of every attached provider. The two are added together: a request is allowed when either one allows it.",
+        "rows": [
+          "PL138",
+          "PL139"
+        ],
+        "detail": "`openshell policy get <sandbox> --full` shows the effective policy; `--base` shows only yours."
+      },
+      "ck-interpreter": {
+        "text": "Find the real location of the program that fetches packages, and expect to name what runs it.",
+        "why": "A script runs as its interpreter, so the rule must list the interpreter, and then any program that interpreter runs can use the rule. The docs say to list the real path, not a shortcut that points to it.",
+        "rows": [
+          "PL105",
+          "PL106"
+        ],
+        "detail": "For `pip`, the Python interpreter. List the path the kernel reports, not a symlink."
+      },
+      "ck-pin-versions": {
+        "text": "Fix every package and add-on the agent installs to an exact version, and check who publishes it.",
+        "why": "OWASP asks for an allowed list, pinning and a check of where a part comes from before it is installed. The room fingerprints a program the first time it connects and trusts that first fingerprint.",
+        "rows": [
+          "OW55",
+          "OW58",
+          "UP10"
+        ]
+      },
+      "ck-internal-exact": {
+        "text": "Write the service's exact name in the rule, not a pattern.",
+        "why": "A rule with an exact name can reach the private address that name resolves to. A pattern cannot, unless you also list the addresses, and a pattern lets the room ask about every matching name.",
+        "rows": [
+          "PL47",
+          "PL48",
+          "PL42"
+        ],
+        "detail": "An exact `host`; avoid `*`. `allowed_ips` is needed for a wildcard host that resolves to a private address."
+      },
+      "ck-internal-key": {
+        "text": "Create a provider for the service's key and name it on the rule.",
+        "why": "A provider type with no addresses of its own gives the room no key at all until a rule in the room's policy names that provider.",
+        "rows": [
+          "CR71",
+          "PL92"
+        ],
+        "detail": "`credential_binding.provider` on the endpoint."
+      },
+      "ck-enforce": {
+        "text": "On every rule that checks requests, write the word that makes it block.",
+        "why": "The default only logs a request that breaks the rule and still sends it. Only the \"enforce\" setting blocks it.",
+        "rows": [
+          "PL70",
+          "PL71"
+        ],
+        "detail": "`enforcement: enforce` on each endpoint; the default is `audit`."
+      },
+      "ck-no-bare-endpoint": {
+        "text": "Give every allowed place rules about which requests may be made.",
+        "why": "A place with no request rules lets the agent send any request or data there once the connection is allowed.",
+        "rows": [
+          "UP6",
+          "PL65"
+        ],
+        "detail": "`protocol` together with `access` or `rules` on each endpoint."
+      },
+      "ck-fewest-places": {
+        "text": "Allow only the places the agent truly needs.",
+        "why": "Every place a policy allows is a possible way for data to leave. The docs' own advice is to add only the endpoints the agent needs.",
+        "rows": [
+          "UP4",
+          "UP24"
+        ]
+      },
+      "ck-lint": {
+        "text": "Check the policy file before using it.",
+        "why": "A local check exists that needs no gateway and fails on an invalid file. Passing it does not show that the room will start.",
+        "rows": [
+          "PL145",
+          "PL146"
+        ],
+        "detail": "`openshell policy lint <file>`"
+      },
+      "ck-loaded": {
+        "text": "After any change to the rules, confirm that the room loaded it.",
+        "why": "Each change is a numbered revision, and a list shows whether the room loaded it or failed to. Without asking it to wait, \"success\" means only that the gateway accepted the change.",
+        "rows": [
+          "PL150",
+          "PL151"
+        ],
+        "detail": "`openshell policy list <sandbox>`; `--wait` on `openshell policy set`."
+      },
+      "ck-local-name": {
+        "text": "Point the agent at the model by its special host name, never at \"localhost\".",
+        "why": "A model server on the gateway's machine is reached at one special name; the docs' example uses port 11434. The usual names for \"this computer\" must not be used, and a rule can never allow them.",
+        "rows": [
+          "CR76",
+          "CR77",
+          "PL50"
+        ],
+        "detail": "`host.openshell.internal`, port 11434 over plain HTTP in the documented Ollama example; not `127.0.0.1` or `localhost`."
+      },
+      "ck-local-cluster-ask": {
+        "ours": true,
+        "text": "Before counting on a model \"on your own machine\" from a cluster, ask the OpenShell project which host name applies.",
+        "why": "Our advice. The docs give the special name for a model server on the gateway host. On a cluster the gateway is a Pod, and the docs do not say what the name reaches there.",
+        "rows": [
+          "CR76",
+          "RT37"
+        ],
+        "gap": [
+          "CR76"
+        ]
+      },
+      "ck-logs-short": {
+        "text": "Read the record before you delete a room or restart OpenShell.",
+        "why": "Without export, the gateway holds the last 2,000 lines for each room in memory only. They are lost when the gateway restarts or the room is deleted.",
+        "rows": [
+          "LG67",
+          "LG68"
+        ],
+        "detail": "`openshell logs` with `--tail`, `--source`, `--level` or `--since`."
+      },
+      "ck-export-room": {
+        "text": "Switch on full records for the room.",
+        "why": "Full records are off by default. Switched on, they pass through a queue of 1,024 lines, and new lines are dropped when it is full.",
+        "rows": [
+          "LG80",
+          "LG81"
+        ],
+        "detail": "The sandbox setting `ocsf_json_enabled`, default false, set globally or per sandbox."
+      },
+      "ck-export-gateway": {
+        "text": "Switch on the front desk's own record file as well.",
+        "why": "The front desk's records have a separate switch, and turning one on does not turn the other on. Its file holds only its own events, not the lines the rooms send it.",
+        "rows": [
+          "LG82",
+          "LG85",
+          "LG86"
+        ],
+        "detail": "The `[openshell.gateway.ocsf_log]` table in `gateway.toml`."
+      },
+      "ck-export-collector": {
+        "text": "Send a copy of the records to a collector that is not on this machine.",
+        "why": "Sending is off by default. Each guard sends its own records straight to the collector, so the collector must be reachable from where the guards run. Records that fail, overflow or are too large are dropped and counted.",
+        "rows": [
+          "LG88",
+          "LG89",
+          "LG90"
+        ],
+        "detail": "`enabled = true` in `[openshell.gateway.otlp.ocsf]`."
+      },
+      "ck-export-gaps": {
+        "text": "Tell the auditor in advance that this record can have gaps.",
+        "why": "In the docs' own words, collection is best-effort, and neither the local files nor the gateway stream is a complete audit history. After a loss the next batch carries a gap marker; records lost during shutdown leave none.",
+        "rows": [
+          "LG72",
+          "LG73",
+          "LG91"
+        ]
+      },
+      "ck-inspector": {
+        "ours": true,
+        "text": "Run the Inspector regularly, from outside the room.",
+        "why": "Our addition. OpenShell publishes its security notices on its own repository; none of the three published so far has a CVE number or appears in the two general databases, so a scanner that reads only those reports none of them. Nothing was found in OpenShell itself that checks for a newer version or a published notice.",
+        "rows": [
+          "VS2",
+          "VS8",
+          "VS9"
+        ],
+        "gap": [
+          "UP124",
+          "UP125"
+        ]
+      },
+      "ck-backup-first": {
+        "ours": true,
+        "text": "Before any upgrade of OpenShell, take a backup and know the way back.",
+        "why": "The docs' own upgrade steps are: stop the gateway, back up its database, upgrade every part from the same release. Our addition: Upkeep takes that backup before it applies anything, and shows the way back working once.",
+        "rows": [
+          "UP152",
+          "UP153",
+          "UP154"
+        ],
+        "detail": "For SQLite, the `.backup` command of `sqlite3`; copying `openshell.db` on its own is not a backup."
+      },
+      "ck-upgrade-downtime": {
+        "text": "Treat an upgrade of OpenShell as planned downtime for the agent.",
+        "why": "Outside the cluster install, an upgrade restarts the gateway and stops or interrupts running rooms. With the cluster install, running rooms keep their old parts until they stop.",
+        "rows": [
+          "UP122",
+          "UP143"
+        ]
+      }
+    },
+    "policyBlocks": {
+      "pb-version": {
+        "yaml": "version: 1",
+        "tokens": [
+          {
+            "t": "version: 1",
+            "means": "Which edition of the rule format this file uses. It is required and must be 1."
+          }
+        ],
+        "why": "Every policy file starts with this line.",
+        "rows": [
+          "PL3"
+        ]
+      },
+      "pb-files": {
+        "yaml": "filesystem_policy:\n  include_workdir: true\n  read_only:\n    - /bin\n    - /usr\n    - /lib\n    - /proc\n    - /dev/urandom\n    - /etc\n    - /var/log\n  read_write:\n    - /tmp\n    - /dev/null",
+        "tokens": [
+          {
+            "t": "filesystem_policy:",
+            "means": "The list of folders the agent can read and change. The operating system itself enforces it from the moment the room starts."
+          },
+          {
+            "t": "include_workdir: true",
+            "means": "The agent may read and change its own work folder. When this section is written out, leaving the line out means no."
+          },
+          {
+            "t": "read_only:",
+            "means": "Folders the agent can look at and not change."
+          },
+          {
+            "t": "- /bin\n    - /usr\n    - /lib\n    - /proc\n    - /dev/urandom\n    - /etc\n    - /var/log",
+            "means": "The system folders that programs need in order to run: their own files, settings and a source of random numbers."
+          },
+          {
+            "t": "read_write:",
+            "means": "Folders the agent can read and change."
+          },
+          {
+            "t": "- /tmp\n    - /dev/null",
+            "means": "A scratch folder, and the place where unwanted output is thrown away."
+          }
+        ],
+        "why": "These are the folders that OpenShell's own restrictive default allows, written out so you can see them. A folder that is not listed cannot be reached, apart from a few OpenShell adds itself: when the policy has a network rule it adds a short list of basics, such as /app, if they exist and are not already listed. These file rules are fixed once the room starts.",
+        "rows": [
+          "PL7",
+          "PL8",
+          "PL11",
+          "PL17",
+          "PL129",
+          "PL130",
+          "PL5"
+        ]
+      },
+      "pb-landlock": {
+        "ours": true,
+        "yaml": "landlock:\n  compatibility: hard_requirement",
+        "tokens": [
+          {
+            "t": "landlock:",
+            "means": "Settings for the part of the operating system that enforces the folder list."
+          },
+          {
+            "t": "compatibility: hard_requirement",
+            "means": "If the folder rules cannot be applied, the room refuses to start. The other value, best_effort, is the default: the room would start anyway, without those rules, and only log a serious warning."
+          }
+        ],
+        "why": "Our advice, from what the docs say about the two values: a room that will not start is easier to notice than one that runs without its folder rules.",
+        "rows": [
+          "PL20",
+          "PL21",
+          "PL22"
+        ]
+      },
+      "pb-net-none": {
+        "absent": [
+          "network_policies"
+        ],
+        "yaml": "# No network_policies section.\n# With no network rule, every connection out of the room is refused.",
+        "tokens": [
+          {
+            "t": "No network_policies section",
+            "means": "The part of the file that lists allowed places is left out on purpose. Every section is optional."
+          },
+          {
+            "t": "every connection out of the room is refused",
+            "means": "Any connection that no rule allows is denied, and there are no rules. Attaching a provider later would add a rule of its own."
+          }
+        ],
+        "why": "This is what choosing \"nothing\" gives: no way out at all.",
+        "rows": [
+          "PL4",
+          "PL30",
+          "PL131",
+          "PL132"
+        ]
+      },
+      "pb-provider-rules": {
+        "yaml": "# No rule is written here for a place that comes with a provider.\n# Attaching the provider adds its rule, under a name that starts with _provider_.",
+        "tokens": [
+          {
+            "t": "No rule is written here for a place that comes with a provider",
+            "means": "A hosted model or a code host is reached by attaching its provider, not by a line in this file."
+          },
+          {
+            "t": "Attaching the provider adds its rule",
+            "means": "The provider's own list of places and programs joins what the room enforces. It is added to your rules: a request is allowed when either one allows it."
+          },
+          {
+            "t": "_provider_",
+            "means": "A name reserved for rules that providers bring. You cannot use it for a rule of your own."
+          }
+        ],
+        "why": "What the room enforces is this file plus the rules of every attached provider, so the file alone does not show everything that is allowed.",
+        "rows": [
+          "CR69",
+          "PL34",
+          "PL138",
+          "PL139"
+        ]
+      },
+      "pb-network": {
+        "opens": "network_policies",
+        "yaml": "network_policies:",
+        "tokens": [
+          {
+            "t": "network_policies:",
+            "means": "The list of places the agent may reach. Anything not listed is refused. Every rule for a place sits inside this one list."
+          }
+        ],
+        "why": "A policy names each section once: OpenShell refuses a file in which a key appears twice. So the rules for every place you chose sit under this one heading, in the parts that follow.",
+        "rows": [
+          "PL29",
+          "PL30",
+          "PL2",
+          "PL4"
+        ]
+      },
+      "pb-model-local": {
+        "under": "network_policies",
+        "yaml": "  local_model:\n    endpoints:\n      - host: host.openshell.internal\n        port: 11434\n        protocol: rest\n        enforcement: enforce\n        access: read-write\n    binaries:\n      - path: /usr/bin/python3",
+        "tokens": [
+          {
+            "t": "local_model:",
+            "means": "One rule in the list: the model on your own machine. You choose its name.",
+            "yours": true
+          },
+          {
+            "t": "endpoints:",
+            "means": "The places this rule allows."
+          },
+          {
+            "t": "host: host.openshell.internal",
+            "means": "The special name for the machine the gateway runs on. The usual names for \"this computer\" can never be allowed."
+          },
+          {
+            "t": "port: 11434",
+            "means": "The door number the model server listens on. 11434 is the one in the docs' example; use your server's."
+          },
+          {
+            "t": "protocol: rest",
+            "means": "Look inside each request and check it. Without this line any request goes through once the connection is allowed."
+          },
+          {
+            "t": "enforcement: enforce",
+            "means": "Block a request that breaks the rule. Without this line the default only logs it and sends it anyway."
+          },
+          {
+            "t": "access: read-write",
+            "means": "Allow asking and sending, but not deleting."
+          },
+          {
+            "t": "binaries:",
+            "means": "The programs that may use this rule. An empty list would allow none."
+          },
+          {
+            "t": "path: /usr/bin/python3",
+            "means": "An example. Put the real location of the program that calls the model. A script counts as the program that runs it, and then anything that program runs can use the rule.",
+            "yours": true
+          }
+        ],
+        "why": "The docs reach a model server on the gateway's machine at this name and port. They describe doing it with a provider type of its own that names the real host, port and programs; the lines mean the same in a rule written by hand.",
+        "rows": [
+          "PL55",
+          "CR76",
+          "CR77",
+          "CR78",
+          "PL50",
+          "PL57",
+          "PL65",
+          "PL70",
+          "PL76",
+          "PL33",
+          "PL103",
+          "PL105"
+        ]
+      },
+      "pb-model-local-cluster": {
+        "yaml": "# No rule is written here for a model on your own machine.\n# On a cluster the docs do not say which host name reaches it.",
+        "tokens": [
+          {
+            "t": "No rule is written here for a model on your own machine",
+            "means": "A rule needs a host name, and this plan will not guess one."
+          },
+          {
+            "t": "the docs do not say which host name reaches it",
+            "means": "The docs name the gateway's own host. On a cluster the gateway is a Pod, so that is not your machine."
+          }
+        ],
+        "why": "The docs give a host name for a model server on the gateway host and do not say what it reaches when the gateway is a Pod in a cluster.",
+        "rows": [
+          "CR76",
+          "RT37"
+        ],
+        "gap": [
+          "CR76"
+        ]
+      },
+      "pb-registry": {
+        "under": "network_policies",
+        "yaml": "  package_registry:\n    endpoints:\n      - host: packages.example.org\n        port: 443\n        protocol: rest\n        enforcement: enforce\n        access: read-only\n    binaries:\n      - path: /usr/bin/python3",
+        "tokens": [
+          {
+            "t": "package_registry:",
+            "means": "One rule in the list: the package registry. You choose its name.",
+            "yours": true
+          },
+          {
+            "t": "endpoints:",
+            "means": "The places this rule allows."
+          },
+          {
+            "t": "host: packages.example.org",
+            "means": "An example. Put the exact name of your registry.",
+            "yours": true
+          },
+          {
+            "t": "port: 443",
+            "means": "The door number for a secure web address. Use your registry's.",
+            "yours": true
+          },
+          {
+            "t": "protocol: rest",
+            "means": "Look inside each request and check it. Without this line any request goes through once the connection is allowed."
+          },
+          {
+            "t": "enforcement: enforce",
+            "means": "Block a request that breaks the rule. Without this line the default only logs it and sends it anyway."
+          },
+          {
+            "t": "access: read-only",
+            "means": "Allow requests that fetch (GET, HEAD, OPTIONS) and none that send. It limits the kind of request; it is not a promise that fetching has no effect at the other end."
+          },
+          {
+            "t": "binaries:",
+            "means": "The programs that may use this rule. An empty list would allow none."
+          },
+          {
+            "t": "path: /usr/bin/python3",
+            "means": "An example. An installer written as a script runs as its interpreter, so the interpreter is what you list, and anything it runs can use the rule. OpenShell remembers a fingerprint of the program the first time it connects and refuses it if the file later changes.",
+            "yours": true
+          }
+        ],
+        "why": "One program may fetch from one registry, and nothing may be sent there.",
+        "rows": [
+          "PL32",
+          "PL33",
+          "PL57",
+          "PL65",
+          "PL70",
+          "PL75",
+          "PL81",
+          "PL105",
+          "PL106",
+          "PL107"
+        ]
+      },
+      "pb-internal": {
+        "under": "network_policies",
+        "yaml": "  internal_service:\n    endpoints:\n      - host: service.internal.example\n        port: 443\n        protocol: rest\n        enforcement: enforce\n        rules:\n          - allow:\n              method: GET\n              path: /api/**\n        credential_binding:\n          provider: internal-service\n    binaries:\n      - path: /usr/bin/curl",
+        "tokens": [
+          {
+            "t": "internal_service:",
+            "means": "One rule in the list: the service inside your organisation. You choose its name.",
+            "yours": true
+          },
+          {
+            "t": "endpoints:",
+            "means": "The places this rule allows."
+          },
+          {
+            "t": "host: service.internal.example",
+            "means": "An example. Put the service's exact name. An exact name can reach the private address it resolves to; a pattern cannot.",
+            "yours": true
+          },
+          {
+            "t": "port: 443",
+            "means": "The door number the service listens on. Use your service's.",
+            "yours": true
+          },
+          {
+            "t": "protocol: rest",
+            "means": "Look inside each request and check it. Without this line any request goes through once the connection is allowed."
+          },
+          {
+            "t": "enforcement: enforce",
+            "means": "Block a request that breaks the rule. Without this line the default only logs it and sends it anyway."
+          },
+          {
+            "t": "rules:",
+            "means": "The list of requests that are allowed. It is used in place of a ready-made access level; the two cannot be combined."
+          },
+          {
+            "t": "- allow:",
+            "means": "One allowed kind of request."
+          },
+          {
+            "t": "method: GET",
+            "means": "Requests that fetch. A GET rule also allows HEAD."
+          },
+          {
+            "t": "path: /api/**",
+            "means": "An example. Only addresses under this path. Put the part of the service the agent needs.",
+            "yours": true
+          },
+          {
+            "t": "credential_binding:",
+            "means": "Which key the guard may add to requests that go to this place."
+          },
+          {
+            "t": "provider: internal-service",
+            "means": "An example. The name of the provider you created for this service's key.",
+            "yours": true
+          },
+          {
+            "t": "binaries:",
+            "means": "The programs that may use this rule. An empty list would allow none."
+          },
+          {
+            "t": "path: /usr/bin/curl",
+            "means": "An example. Put the real location of the one program that calls the service.",
+            "yours": true
+          }
+        ],
+        "why": "One program may make one kind of request to one named service, and the service's key is added by the guard, only for this place.",
+        "rows": [
+          "PL47",
+          "PL48",
+          "PL33",
+          "PL57",
+          "PL65",
+          "PL70",
+          "PL82",
+          "PL85",
+          "PL87",
+          "PL88",
+          "PL92",
+          "CR71",
+          "CR123"
+        ]
+      }
+    }
+  }
+}

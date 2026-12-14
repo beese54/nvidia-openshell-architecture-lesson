@@ -1,0 +1,65 @@
+{
+  "about": "The whole-machine snapshot for host parts, and the way back from it. On this setup everything on the Linux side lives in one WSL distribution: OpenShell, its database, the container engine and every setting. Windows can export it to one file and import it again, so restoring that file puts all of them back together. This is OUR design, not something OpenShell documents: for host parts OpenShell's docs give no way back (UP16 table row 'Host parts': not covered; UP56, UP94, UP139 for OpenShell itself). The WSL commands below come from Microsoft's WSL documentation, not from the evidence rows, and must be shown working once, start to finish, on a copy before a real run (design note, 'Whole-machine snapshot'; owner's answer 3).",
+  "rehearsalRecord": "upkeep/records/rehearsal-snapshot.json",
+  "rehearsalNote": "apply.mjs refuses a real host change until this file exists and says the export, the import into a new name, the Inspector run on the imported copy and the removal of the copy all worked.",
+  "freeSpace": "The export is about as large as the space the distribution uses inside its disk file. apply.mjs asks the drive you choose for its free space and refuses when it is less than 1.5 times the distribution's size.",
+  "take": [
+    {
+      "id": "see-state",
+      "argv": ["wsl.exe", "--list", "--verbose"],
+      "explain": { "wsl.exe": "the Windows program that manages WSL, the Linux side of this machine", "--list": "show the Linux distributions installed", "--verbose": "also show whether each is running, and its WSL version" },
+      "why": "Read the distribution's exact name and whether it is running. This starts nothing."
+    },
+    {
+      "id": "stop-distro",
+      "argv": ["wsl.exe", "--terminate", "{distro}"],
+      "explain": { "wsl.exe": "the Windows program that manages WSL", "--terminate": "stop one distribution now; every program inside it stops, OpenShell's gateway, the container engine and every room included", "{distro}": "the distribution's name, as shown by the step before (for example Ubuntu)" },
+      "why": "A copy taken while programs are writing (the gateway's database, the engine's files) may not be consistent. Stopping first makes the copy a clean picture. Everything in WSL is stopped from here until the change is done."
+    },
+    {
+      "id": "export",
+      "argv": ["wsl.exe", "--export", "{distro}", "{snapshotFile}"],
+      "explain": { "wsl.exe": "the Windows program that manages WSL", "--export": "write the whole distribution (every file, every program, every setting) into one archive file", "{distro}": "the distribution to copy", "{snapshotFile}": "where the archive goes: a .tar file on a drive you chose, with enough free space" },
+      "why": "This one file is the way back for every host part: restoring it puts OpenShell, its database and the engine back exactly as they were."
+    }
+  ],
+  "checkAfterTake": "apply.mjs then checks that the file exists, is not empty, and records its size and SHA-256 in the apply record, so the file used later is provably the one taken now.",
+  "restore": [
+    {
+      "id": "stop-distro",
+      "argv": ["wsl.exe", "--terminate", "{distro}"],
+      "explain": { "wsl.exe": "the Windows program that manages WSL", "--terminate": "stop the distribution now; everything inside it stops", "{distro}": "the distribution that was changed" },
+      "why": "Nothing should run in the changed distribution while the old copy is brought back."
+    },
+    {
+      "id": "import-copy",
+      "argv": ["wsl.exe", "--import", "{distro}-restored", "{installDir}", "{snapshotFile}"],
+      "explain": { "wsl.exe": "the Windows program that manages WSL", "--import": "create a new distribution from an archive file", "{distro}-restored": "the new distribution's name: the old name with -restored added, so the changed one is not touched yet", "{installDir}": "an empty folder where Windows keeps the new distribution's disk file", "{snapshotFile}": "the archive taken before the change" },
+      "why": "Bring the snapshot back as a second distribution. The changed one is left in place, so if the import fails you have lost nothing."
+    },
+    {
+      "id": "read-version",
+      "argv": ["wsl.exe", "-d", "{distro}-restored", "--exec", "openshell", "--version"],
+      "explain": { "wsl.exe": "the Windows program that manages WSL", "-d": "run in this distribution (this STARTS it)", "{distro}-restored": "the copy just imported", "--exec": "run the program that follows directly, without a shell", "openshell": "the OpenShell command-line program", "--version": "print its version and nothing else" },
+      "why": "Confirm the copy holds the old version. Starting it also starts its gateway, which is expected (see watch/README.md)."
+    },
+    {
+      "id": "inspect-copy",
+      "argv": ["node", "watch\\inspect.mjs", "--distro", "{distro}-restored"],
+      "explain": { "node": "the Node.js program that runs the Inspector", "watch\\inspect.mjs": "the Inspector, in this repository", "--distro": "look at this distribution instead of the default one", "{distro}-restored": "the restored copy" },
+      "why": "The Inspector must find the restored copy no worse than its last report from before the change."
+    },
+    {
+      "id": "make-default",
+      "argv": ["wsl.exe", "--set-default", "{distro}-restored"],
+      "explain": { "wsl.exe": "the Windows program that manages WSL", "--set-default": "make this the distribution that opens when none is named", "{distro}-restored": "the restored copy" },
+      "why": "From now on the restored copy is the one in use. Check that it opens as your usual user and not as root: an imported distribution uses the default user written in its /etc/wsl.conf (from Microsoft's WSL documentation; confirm in the rehearsal)."
+    },
+    {
+      "id": "remove-changed",
+      "argv": ["wsl.exe", "--unregister", "{distro}"],
+      "explain": { "wsl.exe": "the Windows program that manages WSL", "--unregister": "DELETE a distribution and everything inside it, for good. There is no undo", "{distro}": "the changed distribution, the one you are going back FROM" },
+      "why": "Only when the restored copy has worked for you for a while. Until then, leave the changed one in place: it costs disk space and nothing else. Never run this on the -restored name."
+    }
+  ]
+}

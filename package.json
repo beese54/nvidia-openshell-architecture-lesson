@@ -1,0 +1,16 @@
+{
+  "name": "nvidia-openshell-architecture-lesson",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dev tools for the lesson engine in guide/ (local server, screenshots, lesson check, self-test). The pages themselves need no build.",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "shot": "node tools/shot.mjs",
+    "validate": "node tools/validate-lesson.mjs guide/lessons/*.json",
+    "test": "node tools/selftest.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.63.0"
+  }
+}

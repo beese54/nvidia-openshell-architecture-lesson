@@ -1,0 +1,51 @@
+This repository is under two licences: one for the code, one for everything else.
+
+1. CODE: the MIT License (full text below)
+
+   Applies to everything under these folders:
+     tools/  guide/src/  watch/  upkeep/  scripts/
+
+2. EVERYTHING ELSE: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+
+   Applies to the page content, the lesson data and the pictures, and to every other file that is
+   not under one of the folders in part 1. That includes index.html, guide/index.html,
+   guide/lessons/, guide/data/, guide/media/, guide/kit/, docs/, register/, tasks/, evidence/ and
+   contrib/.
+
+   Licence: https://creativecommons.org/licenses/by-sa/4.0/
+   Copyright 2026 beese54.
+
+   Why CC BY-SA: the page builds on the OWASP Top 10 for Agentic Applications 2026, which OWASP
+   publishes under CC BY-SA 4.0. If you share or adapt this material, give credit (the title
+   "OpenShell from the inside", beese54, and a link to this repository), say what you changed, and
+   share your version under the same licence.
+
+   Material from others keeps its own terms. Lines quoted from OpenShell's documentation and
+   source, from the OWASP document and from the other sources the rows cite are quoted to show the
+   evidence for a claim; each row names where it comes from. "NVIDIA", "OpenShell" and "OWASP" are
+   names of their owners. This project is independent and is not affiliated with or endorsed by
+   NVIDIA or OWASP.
+
+--------------------------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 beese54
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

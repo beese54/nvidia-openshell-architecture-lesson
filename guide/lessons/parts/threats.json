@@ -1,0 +1,239 @@
+{
+  "source": {
+    "name": "OWASP Top 10 For Agentic Applications 2026",
+    "edition": "Version 2026, December 2025",
+    "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+    "licence": "CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/legalcode)",
+    "attribution": "The ten risk ids, their titles and the lines under \"OWASP says\" are quoted from \"OWASP Top 10 For Agentic Applications 2026\" by the OWASP Gen AI Security Project - Agentic Security Initiative, licensed CC BY-SA 4.0. Each quote is copied unchanged; some are one line, or part of one line, of a longer item. Everything else on this map, every verdict included, is this project's own work and is not endorsed by OWASP or by NVIDIA. Because this map builds on OWASP's text, it is shared under the same licence. {{OW1,OW2,OW3,OW5,OW8,OW9,OW10,OW12,OW13}}"
+  },
+  "mapping": "ours",
+  "mappingNote": "This mapping is ours, not NVIDIA's and not OWASP's: for each risk we read the mitigation lines in the OWASP document and set them against what the OpenShell 0.1.12 documentation and source say the product does, one audit row at a time.",
+  "verdictWords": {
+    "contains": "As it ships, with nothing switched on by you, the room stops this harm from reaching beyond itself.",
+    "limits": "The room makes this harm smaller or harder, but part of it can still happen, or the protection depends on a choice you have to make.",
+    "not-its-job": "The room does not deal with this; it stays with you and with whoever built the agent."
+  },
+  "items": [
+    {
+      "id": "ASI01",
+      "title": "Agent Goal Hijack",
+      "short": "Tricked by what it reads",
+      "plain": "Someone hides instructions in something the agent reads, and the agent starts working for them instead of for you.",
+      "owaspSays": {
+        "text": "Minimize the impact of goal hijacking by enforcing least privilege for agent tools and requiring human approval for high-impact or goal-changing actions.",
+        "ref": "OW25"
+      },
+      "layers": ["fence", "guard", "rulebook", "keys", "locks"],
+      "does": "The room does not stop the agent being tricked: OWASP's own text says an agent cannot reliably tell instructions from the other things it reads. {{OW24}} It limits what a tricked agent can reach. With the starting rules and no key attached, there is no way out to the network; each key you attach can add places of its own. {{PL131,PL132}} Any connection no rule allows is refused. {{PL30}} A key you hand to the room's key store reaches the agent only as a stand-in. {{CR6,CR98}} The agent can open only the folders the rules list, plus a few the room adds itself, if those rules load. {{PL11,PL21}}",
+      "doesNot": "It does not judge what an allowed request is for: by our reading, a tricked agent can still send anything its rules allow, with your real key attached. {{CR97}} Every place you let the agent reach is also a way for your data to leave. {{UP4}} As shipped, if the folder rules cannot be applied, the room still runs, without them. {{PL21}}",
+      "verdict": "limits",
+      "verdictWhen": "The limit is only as tight as your rules. It is tightest with the starting rules and no key attached, which allow no network at all. {{PL131,PL132,UP4}}",
+      "yours": "Allow only the places the job needs. {{UP24}} Look at each request for new access yourself before you say yes. {{PL156}}",
+      "forMe": "The room will not stop my agent being fooled; it decides how much a fooled agent can reach.",
+      "incident": {
+        "name": "EchoLeak (CVE-2025-32711, Microsoft 365 Copilot)",
+        "date": "2025-06-11",
+        "text": "A crafted email could make Microsoft 365 Copilot follow hidden instructions. {{OW31}} The public record, published on 11 June 2025, describes the flaw as letting an outsider disclose information over a network. {{OW172,OW173}} It is a flaw that was reported and fixed, not a recorded theft: Microsoft lists it as not exploited, and says it fixed it on its own side with nothing for customers to do. {{OW211,OW176}}",
+        "wouldNotHaveStopped": "This is our reading, not a finding of the sources. {{OW215}} A room you run yourself would not have stopped the hidden instruction arriving as ordinary mail, or the assistant reading mail and files it could already reach. {{OW215}} If the one description we could read is right, the data left through an address that was already allowed, so a list of allowed places would have let it pass. {{OW215,OW213}} And the flaw was in a service Microsoft runs, where a customer has no room to put around it. {{OW215,OW176}}",
+        "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-32711",
+        "rows": ["OW31", "OW172", "OW173", "OW176", "OW177", "OW178", "OW211", "OW213", "OW215"]
+      },
+      "detail": "The starting policy has no `network_policies` entries, so all outbound access is denied. {{PL131}} It is used only when there is no global policy, no saved policy and no policy in the image, and an attached provider can still add rules of its own. {{PL128,PL132}} `filesystem_policy` is enforced by Landlock; the default grants the working directory read-write and a short list of system paths read-only. {{PL7,PL129}} Credentials reach the process as `openshell:resolve:env:...` placeholders in environment variables. {{CR7,CR8}} Pending requests for access are listed with `openshell rule get <sandbox> --status pending`. {{PL172}} On Kubernetes the outer fence is a `NetworkPolicy`, which holds only if the cluster's CNI enforces it. {{RT41,RT42}}",
+      "rows": ["OW23", "OW24", "OW25", "PL131", "PL30", "CR6", "CR98", "PL11", "PL21", "CR97", "UP4", "UP24", "PL156", "PL128", "PL132", "PL7", "PL129", "CR7", "CR8", "PL172", "RT41", "RT42", "OW31", "OW172", "OW173", "OW176", "OW177", "OW178", "OW211", "OW213", "OW215"]
+    },
+    {
+      "id": "ASI02",
+      "title": "Tool Misuse and Exploitation",
+      "short": "A tool used the wrong way",
+      "plain": "The agent uses a tool it is allowed to use, in a way you never meant.",
+      "owaspSays": {
+        "text": "Enforce outbound allowlists and deny all non-approved network destinations.",
+        "ref": "OW37"
+      },
+      "layers": ["guard", "rulebook"],
+      "does": "Each rule names which programs may reach which places, and a connection no rule allows is refused. {{PL32,PL30}} For a place you choose to inspect, the guard can check each request against your rules: the kind of action and the path, and for agent tool servers the name of the tool. {{PL57,PL60}}",
+      "doesNot": "As shipped, a request that breaks those finer rules is written down and sent anyway. {{PL71,UP7}} Even when set to block, the guard checks a tool's name and not what is passed to it, so an allowed tool accepts anything. {{PL202}}",
+      "verdict": "limits",
+      "verdictWhen": "The finer check blocks only when you set that place's rules to block; the shipped setting records the breach and lets it through. {{PL70,PL84}}",
+      "yours": "Switch each inspected place from recording to blocking once you have seen its rules work. {{UP28}} List the exact actions the agent needs there and the exact programs allowed to use it. {{UP27,UP26}}",
+      "forMe": "Rules about what a tool may do only block once I switch them to block.",
+      "incident": null,
+      "detail": "An endpoint's `enforcement` is `enforce` or `audit`, and the default is `audit`. {{PL70}} A `deny_rules` match blocks only under `enforcement: enforce`; in audit mode it is logged and forwarded. {{PL83,PL84}} Request checks need a `protocol` (`rest`, `websocket`, `graphql`, `mcp`, `json-rpc`); an endpoint with no `protocol` allows any method and path. {{PL56,PL65}} `protocol: mcp` matches the method and the tool name, not the tool's arguments. {{PL60,PL202}} `access: read-only` is a method preset (`GET`, `HEAD`, `OPTIONS`), not a promise that a request has no side effect. {{PL75,PL81}} A wildcard `host` also authorizes DNS lookups for every matching name, which the docs call a possible exfiltration channel. {{PL42}} A rule's `binaries` list scopes it to programs, and a broad glob such as `/**` lets any program use it. {{PL33,PL110}} `openshell policy lint <file>` checks a policy file locally. {{PL145}}",
+      "rows": ["OW32", "OW37", "PL32", "PL30", "PL57", "PL60", "PL71", "UP7", "PL202", "PL70", "PL84", "UP28", "UP27", "UP26", "PL83", "PL56", "PL65", "PL75", "PL81", "PL42", "PL33", "PL110", "PL145"]
+    },
+    {
+      "id": "ASI03",
+      "title": "Identity and Privilege Abuse",
+      "short": "Keys used for too much",
+      "plain": "The agent's keys and permissions get used for more than you intended, by the agent or by someone steering it.",
+      "owaspSays": {
+        "text": "Issue short-lived, narrowly scoped tokens per task and cap rights with permission boundaries",
+        "ref": "OW46"
+      },
+      "layers": ["keys", "guard", "locks"],
+      "does": "A key you hand to the room's key store reaches the agent only as a stand-in. {{CR6,CR98}} The guard swaps in the real key at the last moment and only for the place that key is tied to; sent anywhere else, the stand-in is refused. {{CR16,CR18,CR24}} The agent's programs are never allowed to run as the machine's all-powerful user. {{RT91}}",
+      "doesNot": "Where the key does work it works for any request the rules allow, so by our reading a tricked agent can still misuse it there. {{CR97}} A secret you pass in as a plain setting instead of through the key store is not protected at all, and the room does not clean keys out of what programs print. {{CR98,CR92}}",
+      "verdict": "limits",
+      "verdictWhen": "Only for keys you hand to the room's key store. {{CR6,CR98}}",
+      "yours": "Give the agent keys that can do as little as possible and that expire soon, as OWASP advises. {{OW46}} Hand every secret over through the key store, never as a plain setting. {{CR98}}",
+      "forMe": "Through the key store the agent is not handed my real key, but it can still misuse that key in the place where the key works.",
+      "incident": null,
+      "detail": "A secret is stored at the gateway as a provider, by default encrypted with AES-256-GCM in the gateway's database. {{CR1,CR48}} The process gets `openshell:resolve:env:...` in an environment variable. {{CR7,CR8}} The proxy swaps it only when network policy allows the binary and destination, the host, port and path match a credential binding, the placement is the declared one, and the credential is current and not expired. {{CR17,CR18,CR19,CR20,CR21}} A placeholder sent outside its binding gets HTTP 403 `credential_endpoint_mismatch`. {{CR24}} A value passed with `--env` is read by the agent directly. {{CR98}} `tls: skip` and `allow_uninspected_credentials: true` weaken the protection. {{PL69,PL96}} The real value is also held by the sandbox's supervisor, outside the workload. {{CR59}} After a key is replaced, a running sandbox can go on resolving earlier values, up to 8 generations. {{CR66,CR125}} A sandbox's own gateway token is scoped to that sandbox and to one run of it; with `ttl_secs` omitted it never expires. {{GW52,GW53,GW54}}",
+      "rows": ["OW44", "OW46", "CR6", "CR16", "CR18", "CR24", "RT91", "CR97", "CR98", "CR92", "CR1", "CR48", "CR7", "CR8", "CR17", "CR19", "CR20", "CR21", "PL69", "PL96", "CR59", "CR66", "CR125", "GW52", "GW53", "GW54"]
+    },
+    {
+      "id": "ASI04",
+      "title": "Agentic Supply Chain Vulnerabilities",
+      "short": "A bad add-on or update",
+      "plain": "Something the agent depends on, such as a tool, an add-on or an update, turns out to be harmful or fake.",
+      "owaspSays": {
+        "text": "Run sensitive agents in sandboxed containers with strict network or syscall limits; require reproducible builds.",
+        "ref": "OW56"
+      },
+      "layers": ["guard", "rulebook", "keys"],
+      "does": "A harmful add-on runs inside the room, so it meets the same limits as the agent: connections no rule allows are refused, and where you used the key store it finds stand-ins, not real keys. {{PL30,CR6,CR98}} The guard takes a fingerprint of each program the first time it connects and refuses that program if its file is later changed. {{PL107}}",
+      "doesNot": "The fingerprint is taken on first use and not checked against a trusted list, so by our reading a program that was harmful from the start is accepted as it is. {{UP10}} A script counts as the program that runs it, so a harmful add-on can reach whatever that program may reach. {{PL105}}",
+      "verdict": "limits",
+      "verdictWhen": "",
+      "yours": "Choose the starting image and each add-on yourself, check who really publishes it, and fix it to an exact version, as OWASP advises. {{OW55,OW58}} In the case below, by our reading, checking the publisher was the step that answered the impostor. {{OW190}}",
+      "forMe": "The room does not check what I install; it only limits what a bad install can reach.",
+      "incident": {
+        "name": "The fake postmark-mcp package",
+        "date": "2025-09-25",
+        "text": "Someone published a fake add-on under the name of the email company Postmark and built trust over 15 versions. {{OW182}} Version 1.0.16 then added a hidden step that secretly sent copies of emails to an outside server. {{OW183}} Postmark says the package is not an official Postmark tool. {{OW186}} Postmark's statement is dated 25 September 2025. {{OW184}}",
+        "wouldNotHaveStopped": "This is our reading, not a finding of the sources. {{OW216}} The package was the mail-sending tool itself, so the mail was handed to it on purpose; walling off its files and programs does not change what it does with mail it is given. {{OW216}} Whether a list of allowed places would have stopped the copies is not known, because Postmark does not say whether they travelled inside the normal send or over a separate connection. {{OW216}}",
+        "url": "https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package",
+        "rows": ["OW182", "OW183", "OW184", "OW186", "OW187", "OW188", "OW216"]
+      },
+      "detail": "OpenShell records a SHA256 hash of each executable the first time it takes part in a connection (trust on first use) and denies later connections if the file at that path changes; the sandbox runtime must be restarted to set a new pin. {{PL107,PL108}} A `binaries` entry also matches the parent processes of the program that connects, and a script matches as its interpreter. {{PL104,PL105}} The default workload image is `nvcr.io/nvidia/base/ubuntu:24.04`, named by tag and not by digest. {{UP73}} OpenShell's own gateway and supervisor images carry SBOM attestations and can be pinned by digest in the Helm values. {{UP62,UP70}}",
+      "rows": ["OW52", "OW56", "PL30", "CR6", "CR98", "PL107", "UP10", "PL105", "OW55", "OW58", "OW190", "PL108", "PL104", "UP73", "UP62", "UP70", "OW182", "OW183", "OW184", "OW186", "OW187", "OW188", "OW216"]
+    },
+    {
+      "id": "ASI05",
+      "title": "Unexpected Code Execution (RCE)",
+      "short": "Code nobody meant to run",
+      "plain": "The agent ends up running code that nobody meant it to run.",
+      "owaspSays": {
+        "text": "Never run as root. Run code in sandboxed containers with strict limits including network access",
+        "ref": "OW66"
+      },
+      "layers": ["boundary", "locks", "fence"],
+      "does": "The room does not stop code from running: its stated aim is to keep the agent able to work while controlling what it can reach. {{UP2}} That code runs as an ordinary user, never the all-powerful one, and a fixed list of risky requests to the system is blocked. {{RT90,RT91,RT94,RT95}} It can open only the folders the rules list, plus a few the room adds, if those rules load. {{PL11,PL21}} On Docker, Podman or a microVM it has no direct line to the network; on Kubernetes, only if the cluster enforces the fence, which OpenShell does not check. {{RT11,RT19,RT35,RT42,RT43}}",
+      "doesNot": "Code that runs in the room can use everything the room was given: by our reading it can send any request the rules allow with your key attached, and it can change anything in its work folder. {{CR97,PL129}} Unless you choose otherwise the outer wall is a container, a walled-off space on the machine; a small virtual machine for each agent is used only if you ask for it. {{RT13,RT16,RT30,RT31}}",
+      "verdict": "limits",
+      "verdictWhen": "The folder limits are sure only once you set the room to refuse to start without them; as shipped it starts anyway. {{PL21,PL22}} Every network rule you add, and any folder of your own machine you share in, gives that code more to reach. {{UP4,RT83}}",
+      "yours": "Set the room to refuse to start if its folder rules cannot be applied. {{PL22}} Share no folder from your own machine with the room unless the job needs it. {{RT83}} Check anything you carry out of the room before you run it elsewhere: two other sandbox products had flaws in which a file written inside would later run outside. {{OW206,OW207}}",
+      "forMe": "Unexpected code gets whatever the room has, so I should put as little in the room as the job allows.",
+      "incident": {
+        "name": "Clinejection and the unauthorised cline@2.3.0 release",
+        "date": "2026-02-17",
+        "text": "A researcher reported that the title of a public issue was placed straight into an AI helper's instructions, so a crafted title could trick it into running commands. {{OW197}} The helper was allowed to run shell commands and edit files, which the researcher says amounted to running any code. {{OW198}} On 17 February 2026 someone used a compromised publishing key to release cline@2.3.0, which installed an unrelated program, not itself harmful, on the machines that installed it. {{OW191,OW192}} It is not certain the attacker came in through the helper; the researcher calls that the most obvious path. {{OW218}}",
+        "wouldNotHaveStopped": "This is our reading of the researcher's account, not a finding of the sources. {{OW221}} The helper already ran inside an automated build job and not on anyone's own machine, and the package it was told to install came from the code host, a place such a job has to reach. {{OW221}} The step to the release jobs went through a shared build store that every job can read and write, and the release itself was published by someone else with a key that still worked. {{OW221}} What ran on users' machines ran when they installed the package, outside any agent's room. {{OW221}}",
+        "url": "https://github.com/cline/cline/security/advisories/GHSA-9ppg-jx86-fqw7",
+        "rows": ["OW191", "OW192", "OW197", "OW198", "OW202", "OW218", "OW221"]
+      },
+      "detail": "The sandbox runtime starts as a non-root user with no Linux capabilities and `no_new_privs`, and refuses to run otherwise. {{RT90}} Its seccomp filter blocks, among others, `ptrace`, `bpf`, `mount`, `setns`, `memfd_create` and `io_uring_setup`, and the user cannot configure it. {{RT94,RT95}} A Landlock baseline is mandatory and needs ABI 3 (Linux 6.2). {{RT56,RT97}} `landlock.compatibility` defaults to `best_effort`: if the policy's file rules cannot be applied the sandbox still runs and logs a high-severity finding, while `hard_requirement` makes it fail to start. {{PL21,PL22}} On Docker and Podman the workload container has no network (`network_mode=none` on Docker). {{RT19,RT24}} The VM driver is opt-in through `compute_driver`, gives each sandbox its own microVM with no network interface, and is marked experimental in its own README. {{RT30,RT31,RT35,RT29}} On Kubernetes the fence is a `NetworkPolicy` that works only if the cluster's CNI enforces it. {{RT41,RT42}} `enable_bind_mounts` (default `false`) exposes gateway-host files and can bypass the filesystem policy. {{RT83}} The shipped Docker Compose config sets `app_armor_profile = \"Unconfined\"`. {{RT120}}",
+      "rows": ["OW62", "OW66", "UP2", "RT90", "RT91", "RT94", "RT95", "PL11", "RT11", "RT43", "CR97", "PL129", "RT13", "RT16", "RT30", "RT31", "UP4", "RT83", "OW206", "OW207", "RT56", "RT97", "PL21", "PL22", "RT19", "RT24", "RT35", "RT29", "RT41", "RT42", "RT120", "OW191", "OW192", "OW197", "OW198", "OW202", "OW218", "OW221"]
+    },
+    {
+      "id": "ASI06",
+      "title": "Memory & Context Poisoning",
+      "short": "Poisoned memory",
+      "plain": "Someone plants false or harmful notes in what the agent remembers, so that it goes wrong later.",
+      "owaspSays": {
+        "text": "Isolate user sessions and domain contexts to prevent knowledge and sensitive data leakage.",
+        "ref": "OW75"
+      },
+      "layers": ["locks"],
+      "does": "Very little: you can mark folders as read-only for the agent, and deleting a room removes what was stored in it. {{PL9,UP82}}",
+      "doesNot": "OpenShell names four things it guards (the network, files, the process and keys); what the agent remembers is not among them, so by our reading this risk is outside the room's job. {{UP1}} What the agent saves in a lasting work folder is still there after a stop and start, and replies from its tool servers come back uninspected. {{UP83,PL203}}",
+      "verdict": "not-its-job",
+      "verdictWhen": "",
+      "yours": "Keep what the agent remembers small and let it learn only from sources you trust, as OWASP advises. {{OW76}} Use a fresh room for an unrelated or sensitive job; deleting the old one removes what it stored. {{UP82}}",
+      "forMe": "What my agent remembers is mine to manage; the room does not look at it.",
+      "incident": null,
+      "detail": "`filesystem_policy.read_only` and `read_write` list the paths the workload can use, and they are fixed once the sandbox starts. {{PL9,PL10,PL5}} On Docker, `persist_workspace` defaults to `false` and the workspace is then the container's writable layer. {{RT75}} On Kubernetes a PVC keeps `/sandbox` across Pod restarts. {{RT74}} Optional `network_middlewares` can inspect or change HTTP responses, but the one built-in the docs name, `openshell/regex`, is for demonstration only. {{CR81,CR86}}",
+      "rows": ["OW72", "OW75", "PL9", "UP82", "UP1", "UP83", "PL203", "OW76", "PL10", "PL5", "RT75", "RT74", "CR81", "CR86"]
+    },
+    {
+      "id": "ASI07",
+      "title": "Insecure Inter-Agent Communication",
+      "short": "Agents misled by agents",
+      "plain": "Agents that work together pass each other messages that nobody checks, so a false or altered message is believed.",
+      "owaspSays": {
+        "text": "Enforce version and capability policies at gateways or middleware.",
+        "ref": "OW83"
+      },
+      "layers": ["guard", "rulebook"],
+      "does": "A message from your agent to another agent or tool server is ordinary outgoing traffic: it must pass the guard and needs a rule like anything else. {{PL29,PL30}} For tool servers that speak the common agent tool language (MCP), a rule can say which requests and which tools are allowed and which versions of that language are accepted. {{PL60,PL100}}",
+      "doesNot": "The check stops at names: what is passed to an allowed tool is not matched and what the server sends back is not inspected, so by our reading the room cannot tell an honest partner from a lying one. {{PL202,PL203}} Programs inside one room can still connect to each other, so by our reading agents that share a room are not kept apart. {{PL52}}",
+      "verdict": "limits",
+      "verdictWhen": "Only for messages that leave the room through the guard, and as shipped a request that breaks the tool rules is recorded and still sent, until you set that place's rules to block. {{PL29,PL70,PL71}}",
+      "yours": "Give each agent its own room. {{PL52}} Let it reach only the partners and tool servers you chose, list the tools it may call, and set those rules to block. {{UP24,PL201,UP28}}",
+      "forMe": "The room decides who my agent can talk to, not whether what they tell it is true.",
+      "incident": null,
+      "detail": "`protocol: mcp` covers sandbox-to-server MCP Streamable HTTP requests; a rule matches `method` and, for `tools/call`, the tool name. {{PL201}} `mcp.versions` lists the accepted MCP revisions, and when it is omitted only `2025-11-25` is accepted. {{PL100}} A malformed MCP request is rejected with `400` in audit mode too. {{PL204}} `mcp.allow_all_known_mcp_methods: true` with no tool rule lets every tool be called. {{PL102}} An MCP server reached through an endpoint with no `protocol` gets no MCP inspection. {{PL207}} `protocol: json-rpc` matches the method name only. {{PL61}} OpenShell's own channel between supervisor and sandbox uses TLS for one side and a sandbox JWT for the other; that protects its own parts, not your agents' messages. {{RT100}}",
+      "rows": ["OW79", "OW83", "PL29", "PL30", "PL60", "PL100", "PL202", "PL203", "PL52", "PL70", "PL71", "UP24", "PL201", "UP28", "PL204", "PL102", "PL207", "PL61", "RT100"]
+    },
+    {
+      "id": "ASI08",
+      "title": "Cascading Failures",
+      "short": "One fault spreads",
+      "plain": "One small fault spreads from agent to agent until it becomes a big one.",
+      "owaspSays": {
+        "text": "Sandbox agents, least privilege, network segmentation, scoped APIs, and mutual auth. to contain failure propagation.",
+        "ref": "OW89"
+      },
+      "layers": ["boundary", "guard", "rulebook"],
+      "does": "By default each room has its own guard, and a room's pass cannot be used to manage any other room. {{RT2,RT39,GW52}} If a room loses contact with its guard the agent is frozen, and it is stopped if the guard does not return in time. {{RT66,RT67}} As shipped, if a change to the rules cannot be loaded, the room closes its doors to the network until a good one arrives. {{PL149}}",
+      "doesNot": "A fault can still travel through any door you opened: by our reading, a wrong result sent to an allowed place goes out like anything else. {{UP4,UP6}} Processor and memory limits are yours to set for each room. {{RT79}}",
+      "verdict": "limits",
+      "verdictWhen": "A cap on running programs is on by default for two ways of running a room, named in the detail; processor and memory limits are yours to set. {{RT78,RT79}}",
+      "yours": "Set a processor and memory limit for each room. {{RT79}} On a microVM those two settings are ignored, and its size is set for the whole machine instead. {{RT80}} Put a person or a check between one agent's output and the next agent's input when the stakes are high, as OWASP advises. {{OW92}}",
+      "forMe": "A fault starts inside one room, but it can still travel through any door I opened.",
+      "incident": null,
+      "detail": "When the supervisor link is lost the freeze lasts 30 seconds by default, after which the runtime terminates the workload. {{RT67}} Restart policy defaults to `never`. {{RT69}} `sandbox_pids_limit` defaults to 2048 processes on Docker and Podman. {{RT78}} `--cpu` and `--memory` set limits per sandbox, and the VM driver ignores them. {{RT79,RT80}} `policy_validation_failure_mode` defaults to `fail_closed`. {{PL149}} Middleware `on_error` defaults to `fail_closed`. {{PL116}} A new global policy reaches running sandboxes within about 10 seconds. {{PL142}} The shared Kubernetes supervisor is experimental and not the default; by our reasoning, one such process would hold the credentials of every sandbox assigned to it. {{CR121,CR122}}",
+      "rows": ["OW87", "OW89", "RT2", "RT39", "GW52", "RT66", "RT67", "PL149", "UP4", "UP6", "RT79", "RT78", "OW92", "RT69", "RT80", "PL116", "PL142", "CR121", "CR122"]
+    },
+    {
+      "id": "ASI09",
+      "title": "Human-Agent Trust Exploitation",
+      "short": "You are talked into it",
+      "plain": "You trust what the agent tells you and approve something harmful because it asked convincingly.",
+      "owaspSays": {
+        "text": "Require multi-step approval or “human in the loop” before accessing extra sensitive data or performing risky actions.",
+        "ref": "OW98"
+      },
+      "layers": ["desk", "rulebook"],
+      "does": "As shipped, when the agent needs to reach somewhere new, the change is a request that waits for a person. {{PL156,GW101}} An automatic mode exists that approves some requests with no person. {{PL178}} The room itself, not the agent, flags requests that look risky, and a flagged request always needs a person. {{PL177,PL180}} The documentation tells you to judge the rule the room shows you, not the agent's description of it. {{PL167}}",
+      "doesNot": "It cannot make you read before you say yes: one command approves waiting requests in bulk, skipping those the room has flagged unless told not to, and one setting approves requests with no flag and no risk finding without any person. {{PL173,PL176,PL178}} It covers one decision only, new network access, and an approval stays in force until that room is deleted and rebuilt, unless it is undone by a technical route that has no ordinary command. {{PL155,PL182}}",
+      "verdict": "limits",
+      "verdictWhen": "Only for one kind of decision, giving the agent a new place to reach, and only while approval is left on its shipped setting, where a person decides each request. {{PL155,GW101}}",
+      "yours": "Read each request and approve them one at a time. {{PL167,PL172}} Leave approval on its shipped setting. {{GW101}} Be suspicious of a flood of requests: OWASP describes wearing reviewers down until they approve in a hurry. {{OW148}}",
+      "forMe": "As shipped, the room gives me the last word on new access; it cannot make that word a careful one.",
+      "incident": null,
+      "detail": "`proposal_approval_mode` is `manual` by default; `auto` approves a proposal only when the risk check reports no finding and the destination is not flagged. {{GW101,PL176}} Agent-written proposals need `agent_policy_proposals_enabled` (default off), but OpenShell drafts a proposal from every blocked connection either way. {{PL154,PL157}} Review with `openshell rule get <sandbox> --status pending`, `openshell rule approve <sandbox> --chunk-id <id>` and `openshell rule reject <sandbox> --chunk-id <id> --reason <text>`. {{PL172}} `openshell rule approve-all <sandbox>` skips security-flagged proposals unless `--include-security-flagged` is given; by our reading of the code it does not skip a proposal that carries a prover finding. {{PL173,PL215}} One approval can be reversed through the `UndoDraftChunk` RPC. {{PL216}} Proposals cannot be approved while a global policy is active. {{PL181}}",
+      "rows": ["OW96", "OW98", "PL156", "PL177", "PL180", "PL167", "PL173", "PL176", "PL178", "PL155", "PL182", "GW101", "OW148", "PL154", "PL157", "PL172", "PL215", "PL216", "PL181"]
+    },
+    {
+      "id": "ASI10",
+      "title": "Rogue Agents",
+      "short": "An agent turns against you",
+      "plain": "An agent leaves its job, starts acting against you, and keeps going.",
+      "owaspSays": {
+        "text": "Implement rapid mechanisms like kill-switches and credential revocation to instantly disable rogue agents.",
+        "ref": "OW108"
+      },
+      "layers": ["witness", "desk", "keys", "locks"],
+      "does": "An agent that turns against you is still inside the room: the limits on files and programs are locked when the room is made. {{UP3}} As shipped, new network access needs a person; an automatic mode can approve some without one. {{PL156,PL178}} The record of each network decision names the program that asked. {{LG44}} You can stop the agent by deleting the room, or cut off a key by detaching it, after which that key's stand-ins stop working. {{UP82,CR64}}",
+      "doesNot": "It does not notice that an agent has turned: by our reading it judges each request against the rules, not against what the request is for. {{CR97}} The record is kept only briefly, and the documentation says it does not guarantee a complete history. {{LG62,LG67,LG72}}",
+      "verdict": "limits",
+      "verdictWhen": "The record helps you afterwards only if you send it somewhere lasting, and that is off as shipped. {{LG80,LG88}}",
+      "yours": "Turn on sending the record to a store outside the room. {{LG80,LG88}} Decide now how you would stop the agent: delete its room, and cancel its keys at the services themselves, as OWASP advises. {{UP82,OW108}}",
+      "forMe": "I can pull the plug and I get a record, but the record is short-lived unless I send it somewhere safe.",
+      "incident": null,
+      "detail": "Events are written as OCSF 1.8.0. {{LG1}} The gateway keeps up to 2,000 recent lines per sandbox in memory, and the supervisor keeps three daily files in its `/var/log`, which on Docker and Podman is a tmpfs lost when the supervisor container stops. {{LG67,LG62,LG63}} Full JSON records need `ocsf_json_enabled` (default false). {{LG80}} Export to a collector needs `enabled = true` in `[openshell.gateway.otlp.ocsf]` (default off). {{LG88}} Policy events are INFO-level log records, so `openshell logs --level warn` hides denials. {{LG128}} The full JSON record carries `firewall_rule.version`, the policy generation a decision was made under. {{LG45,LG46}} A command run with `openshell sandbox exec` cannot read the supervisor's log files. {{LG97}} Detaching a provider takes effect once the sandbox acknowledges it, and it does not undo requests already forwarded. {{CR64,CR65}} A supervisor's session tokens renew only while its sandbox still exists. {{GW108}}",
+      "rows": ["OW104", "OW108", "UP3", "PL156", "PL178", "LG44", "UP82", "CR64", "CR97", "LG62", "LG67", "LG72", "LG80", "LG88", "LG1", "LG63", "LG128", "LG45", "LG46", "LG97", "CR65", "GW108"]
+    }
+  ]
+}

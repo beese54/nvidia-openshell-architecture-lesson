@@ -1,0 +1,216 @@
+{
+  "name": "openshell-safe-room-guide",
+  "status": "approved by the author 2026-12-14 with two additions (the Inspector and Upkeep); their design is reviewed at Stop 2",
+  "summary": "Three things in one repository. A guide: an immersive page that teaches how OpenShell keeps an autonomous agent in a safe room, redraws the architecture for the reader's own situation, and shows the OWASP agentic risks and the weak points at each stage. The Inspector: an independent, read-only checker that reports which components and settings of a real installation are weak. Upkeep: a loop in which the agent checks its own components and proposes patches, a person approves, and a script outside the sandbox applies them with a way back. Every claim cites an audit row.",
+  "reader": "Someone deciding whether and how to let an autonomous agent work for them. Not technical: may never have used a terminal and need not know what a container is. A second depth serves the person who will set it up.",
+  "leavesWith": [
+    "The layers of the safe room, in order, and what each one stops",
+    "An architecture diagram, a starter policy and a checklist for their own setup",
+    "For each OWASP agentic risk: contained, limited, or still their job",
+    "Where their own system is weak, stage by stage, including the people in it, and what cannot be checked"
+  ],
+  "principles": [
+    "Pictures first: every idea gets a diagram before a paragraph.",
+    "One idea per screen. Layout changes before type shrinks.",
+    "Any unfamiliar word has a plain-words note on hover, focus and tap.",
+    "No claim without a source row. Our own reasoning is labelled as ours.",
+    "The tailoring is fixed rules in a data file, so every recommendation can show its reason.",
+    "Say what a layer does not stop as clearly as what it stops.",
+    "Everything is drawn in code. Generated images are optional upgrades into named slots.",
+    "The agent may check and propose. It never applies a change to its own room.",
+    "A check reports sound, weak, unknown or cannot be checked. A check that did not run is never a pass.",
+    "The Inspector does not trust the agent's account of itself; a disagreement is a finding.",
+    "Say what a thing does before its name. The technical name comes second, as a small label.",
+    "Two depths: the page reads complete in plain words; 'show the detail' opens commands, policy lines and source rows. No command at the first depth.",
+    "Every screen answers 'what does this mean for me?' in one line.",
+    "The page shows the whole system as one picture: the safe room, the Inspector and Upkeep."
+  ],
+  "architecture": {
+    "kind": "static site, no build step, no backend, no AI call",
+    "location": "guide/ in this repository (decision 1, to be confirmed)",
+    "entry": "guide/index.html",
+    "engine": "guide/src/ (ES modules), copied from the visual lesson engine at a recorded commit, plus the new modules below",
+    "content": "guide/lessons/openshell-safe-room.json",
+    "claims": "tasks/doc_audit.md (0.1.2) and tasks/audit_v12/*.md (0.1.12) are the source; tools/build-claims.mjs writes guide/data/claims.json; the validator fails if they differ; tools/check-audit.mjs checks every quoted line against the clone",
+    "kit": "guide/kit/ (starter policies and checklist as plain files, the same text the page shows)",
+    "deepDive": "index.html at the repository root, unchanged; the guide links to its panels with ?open=<key>",
+    "hosting": "GitHub Pages from main; every path relative",
+    "register": "register/weak-points.json: one file read by the guide, the Inspector and Upkeep",
+    "inspector": "watch/ (runs on the host, outside any sandbox, read-only)",
+    "upkeep": "upkeep/ (manifest, in-sandbox self-check, and the approve, apply and roll-back scripts that run outside)"
+  },
+  "versions": {
+    "openshell": "0.1.12 from the docs and source at that tag (decision 3); 0.1.2 observations reused only after a re-check",
+    "owasp": "OWASP Top 10 for Agentic Applications 2026, CC BY-SA 4.0 (decision 2)"
+  },
+  "lessonFile": {
+    "inherits": "the visual lesson engine's schema 1: id, meta, shape, partWord, traveller, analogy, parts, mnemonic, glossary, sections",
+    "additions": {
+      "cite": "any text field may end with a citation list, written {{N5,W3}}; it renders as a badge that opens the rows",
+      "parts[].stops": "one line: what this layer stops",
+      "parts[].rows": "audit row ids for the layer",
+      "topology": {
+        "nodes": "[{ id, name, sub?, zone?, kind: zone|box|chip, layer?, at:[col,row,w,h] }]",
+        "edges": "[{ id, from, to, label?, kind: one|two|blocked }]",
+        "variants": "{ <variantId>: { hide?:[ids], show?:[ids], rename?:{id:{name,sub}}, move?:{id:at}, edge?:{id:{label,kind}} } }"
+      },
+      "situation": {
+        "questions": "[{ id, ask, multi?, choices:[{ id, label, note? }] }] 4 to 7 questions, 2 to 5 choices each",
+        "rules": "[{ id, when:{ <questionId>: <choiceId> | [choiceIds] }, set:{ variant?, checklist?:[ids], policy?:[ids], verdict?:{ASI id: verdict} }, say, rows:[ids] }]",
+        "checklist": "{ <id>: { text, why, rows } }",
+        "policyBlocks": "{ <id>: { yaml, tokens:[{ t, means }], why, rows } }",
+        "default": "the answers shown before the reader chooses anything"
+      },
+      "threats": {
+        "source": "{ name, edition, url, licence, attribution }",
+        "items": "[{ id, title, plain, owaspSays:{ text, ref }, layers:[part ids], does, verdict: contains|limits|not-its-job, yours, incident?:{ name, date, text, url }, rows }] exactly as many as the source list has"
+      },
+      "weakPoints": "read from register/weak-points.json: [{ id, stage, component, kind: part|setting|person, weak, usedBy, stoppedBy:[part ids]|null, check:{ how, canRun: yes|partly|no }, fix, limit?, asi:[ids], rows }]",
+      "depth": "any section may carry `detail`: content shown only when the reader asks for it; nothing a non-technical reader needs may sit there (checked by the reader test)"
+    },
+    "sectionTypes": {
+      "inherited": [
+        "hero",
+        "bigPicture",
+        "mnemonic",
+        "explorer",
+        "journey",
+        "decoder",
+        "twoPlaces",
+        "compare",
+        "recall",
+        "recap"
+      ],
+      "threatMap": "{ title, body?, threats, data?, forMe? } the risks on a ring around the room's layers, beside a panel for the risk picked by hover, focus, tap or arrow keys; each verdict carries a second mark: 'works as shipped', 'needs you to switch something on' (its condition names a setting changed from the way OpenShell ships), or 'no setting changes this' (a risk that is not the room's job, verdict 'not-its-job'); with data, the reader's level for each risk from the answers in the address",
+      "situation": "{ title, body? } the questions as chips beside the live diagram",
+      "plan": "{ title, body? } for the current answers: the rules that fired, the checklist, the verdicts; a Copy button and a link that carries the answers",
+      "decoder.from": "optional 'situation.policy' or 'situation.commands': the items come from the current answers instead of a fixed list",
+      "weakMap": "{ title, body? } stages across, components down; pick a cell to see the weak point, how it is used, what stops it, how to check it",
+      "report": "{ title, body? } open an Inspector report file; it is read in the browser, checked against a schema, shown as text only, and sent nowhere; the diagram and the weak-point map then show the reader's own system",
+      "loop": "{ title, body?, steps[] } how the system keeps itself safe: check, propose, second opinion, approve, apply, go back; a step-through with who does each step and where it runs (inside the room, outside, a person)",
+      "further": "{ title, body?, heads[2], states{ key: label }, rows[{ what, openshell[{ text, gap? }], added[{ text }], state, detail? }], forMe? } what OpenShell does not do, every sentence with its source mark (or, for something looked for and not found, gap rows), beside what this project adds, marked ours; state is a key of states and says how far the addition has been tried (e.g. built and run on one machine; built and tested, not yet run on a real machine)"
+    }
+  },
+  "newModules": {
+    "guide/src/topology.js": "createTopology(host, lesson, { variant, size: hero|full|marker|mini, lit?:[ids] }) returns { setVariant, light, destroy }. SVG with real text. Stops moving off screen and under reduced motion.",
+    "guide/src/state.js": "the answers: get, set, subscribe; read from and written to the URL hash; nothing stored on the device",
+    "guide/src/cite.js": "badge and rows popover, same behaviour as glossary notes",
+    "guide/src/sections/threatmap.js": "see sectionTypes",
+    "guide/src/sections/situation.js": "see sectionTypes",
+    "guide/src/sections/plan.js": "see sectionTypes",
+    "tools/build-claims.mjs": "audit markdown to claims.json; must not reformat anything else",
+    "tools/validate-lesson.mjs": "the engine's validator plus: new section types, every {{rows}} exists and is not unverified, every combination of answers gives a complete result with no contradiction, threat count equals the source list, budgets for every new text field",
+    "guide/src/sections/weakmap.js": "see sectionTypes",
+    "guide/src/sections/report.js": "see sectionTypes",
+    "tools/check-audit.mjs": "for every row in tasks/audit_v12: the quoted words are at the cited file and line in the clone",
+    "guide/src/sections/loop.js": "see sectionTypes",
+    "guide/src/sections/further.js": "see sectionTypes",
+    "tools/check-secrets.mjs": "refuses a commit or push that adds a credential, a secret-bearing file, an e-mail address, a home-folder path or a private marker; exceptions in tools/secret-allow.txt with a reason"
+  },
+  "evidenceBadges": {
+    "OBSERVED 0.1.2": "seen on a real machine running 0.1.2",
+    "SOURCE 0.1.2": "read in the OpenShell source at tag v0.1.2",
+    "DOCS 0.1.12": "read in the docs or source at tag v0.1.12, with file and line",
+    "OWASP": "quoted from the named OWASP document, with attribution and licence",
+    "OUR MAPPING": "this project's reasoning; not a statement by NVIDIA, OWASP or the CNCF"
+  },
+  "nonGoals": [
+    "No free-text description and no AI call in the page. A report file is read in the browser only.",
+    "No statement that any setup is secure.",
+    "No accounts, tracking or server.",
+    "No dark theme in the first version.",
+    "No rewrite of the 0.1.2 deep-dive page.",
+    "No upgrade of the author's installed OpenShell unless asked.",
+    "No automatic patching. Every change waits for a person.",
+    "No promise that every weak point is found."
+  ],
+  "quality": {
+    "viewports": [
+      "1440x900",
+      "1366x650",
+      "1280x580",
+      "390x844"
+    ],
+    "accessibility": [
+      "keyboard reachable",
+      "contrast at least 4.5:1",
+      "prefers-reduced-motion respected",
+      "diagrams are SVG with real text"
+    ],
+    "verification": [
+      "python scripts/check_content.py (the deep-dive page, unchanged)",
+      "node tools/validate-lesson.mjs guide/lessons/*.json",
+      "node tools/selftest.mjs driving real clicks, keys, hover and taps",
+      "screenshots read by eye at the stated sizes",
+      "a fresh reader with no context reaches the right result for three made-up situations",
+      "a fresh reviewer attacks every 'contains' verdict",
+      "node tools/check-audit.mjs (every quoted line is where the row says)",
+      "planted weaknesses are found by the Inspector, each one",
+      "from inside a sandbox, writing to the Inspector, the register, the manifest or a report fails",
+      "from inside a sandbox, applying a proposal fails",
+      "node tools/check-secrets.mjs and its --selftest",
+      "a made-up non-technical reader can say in their own words what protects them and what does not, from the first depth alone"
+    ]
+  },
+  "inspector": {
+    "runs": "on the host or another machine, never inside a sandbox; on its own schedule",
+    "access": "read-only: version commands, the engine's version endpoint, gateway settings, policy files, image package lists",
+    "inputs": [
+      "register/weak-points.json",
+      "upkeep/manifest.json",
+      "advisory sources named in tasks/audit_v12/VS.md"
+    ],
+    "output": "watch/reports/<date>.json and a plain-text summary; each finding has the register id, the status, what was seen, and the fix",
+    "statuses": [
+      "sound",
+      "weak",
+      "unknown",
+      "cannot-be-checked"
+    ],
+    "independence": [
+      "no file it reads or writes is writable from inside a sandbox",
+      "its report records a hash of its own code and of the register it used",
+      "it compares the agent's self-check with its own findings and reports any difference",
+      "it lists what it cannot see"
+    ],
+    "privacy": "advisory lookups send only public component names and versions; an offline mode uses a downloaded database",
+    "testedOn": "Docker on WSL 2 (the author's machine); checks for Podman, microVM and Kubernetes are written from the docs and marked not run"
+  },
+  "upkeep": {
+    "manifest": "upkeep/manifest.json: every component with version and digest; git-ignored, so it stays on the machine it describes; copied from upkeep/manifest.example.json (invented values); the local copy's git history is the change record",
+    "insideTheSandbox": "a self-check that reads the manifest and the image's package list, looks up advisories through one narrow read-only network rule, and writes a proposal; it has no way to apply one",
+    "proposal": "{ component, from, to, advisories:[ids], risk, steps, rollback }",
+    "secondOpinion": "the Inspector confirms the target version exists, is newer, comes from the pinned registry and is not a known-bad release",
+    "outsideTheSandbox": [
+      "approve: a person reads the difference",
+      "apply: pull by digest, build a new sandbox, run the Inspector against it, switch",
+      "roll back: return to the previous manifest line"
+    ],
+    "hostParts": "kernel, container engine and the gateway are reported with the commands to run; never changed by the agent",
+    "dependsOn": "the update, verify and roll-back mechanisms that 0.1.12 really has, recorded in tasks/audit_v12/UP.md"
+  },
+  "purpose": "To promote safe and secure environments for autonomous agents, and to give each reader insight that fits their own constraints and circumstances.",
+  "secrets": {
+    "gate": "tools/hooks/pre-commit and pre-push run tools/check-secrets.mjs; init.sh sets core.hooksPath",
+    "toolsRule": [
+      "the Inspector and Upkeep never write a secret to the repository or to a report",
+      "a report says that a credential exists, never its value",
+      "run-time secrets come from the environment or OpenShell's own store"
+    ],
+    "authorTodo": "turn on GitHub secret scanning and push protection for the repository"
+  },
+  "contributions": {
+    "folder": "contrib/ (rules summary, candidates with evidence on both sides, drafts)",
+    "order": [
+      "small docs fixes",
+      "feature request: update and advisory check",
+      "docs proposal: one page on upgrade, backup and going back",
+      "larger ideas only if maintainers ask"
+    ],
+    "rules": [
+      "nothing is filed without the author's go-ahead for that item",
+      "follow the project's own contribution rules, sign-off and disclosure wording",
+      "anything that could be a security weakness goes through the private reporting route and stays off the guide until answered"
+    ]
+  }
+}

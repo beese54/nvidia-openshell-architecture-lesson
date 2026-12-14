@@ -1,0 +1,591 @@
+{
+  "schema": 1,
+  "id": "osi-model",
+  "meta": {
+    "kicker": "Networking · Lesson 01",
+    "title": "The OSI model",
+    "promise": "Seven layers carry every message you send. Learn them once, in order, and keep them.",
+    "minutes": 12,
+    "sources": [
+      {
+        "label": "ISO/IEC 7498-1, the OSI basic reference model",
+        "url": "https://www.iso.org/standard/20269.html"
+      },
+      {
+        "label": "RFC 1122, requirements for internet hosts (the TCP/IP layers)",
+        "url": "https://www.rfc-editor.org/rfc/rfc1122"
+      }
+    ]
+  },
+  "shape": "stack",
+  "partWord": "layer",
+  "traveller": "the message",
+  "analogy": {
+    "title": "Posting a parcel",
+    "intro": "Think of posting a parcel: you pack it, address it, hand it over, and a chain of people moves it. Each one does a single job and trusts the next."
+  },
+  "parts": [
+    {
+      "id": "physical",
+      "n": 1,
+      "name": "Physical",
+      "short": "Sends raw bits as signals.",
+      "plain": "Electricity in copper, light in fibre, radio in the air. Only ones and zeros, with no meaning yet.",
+      "analogy": "The road, the wheels and the engine.",
+      "examples": [
+        "Ethernet cable",
+        "Fibre",
+        "Wi-Fi radio"
+      ],
+      "facts": [
+        {
+          "label": "Data is called",
+          "value": "bits"
+        },
+        {
+          "label": "Found by",
+          "value": "nothing yet"
+        },
+        {
+          "label": "Typical device",
+          "value": "cable, radio"
+        }
+      ]
+    },
+    {
+      "id": "data-link",
+      "n": 2,
+      "name": "Data Link",
+      "short": "Hands frames to the next device on the same link.",
+      "plain": "Moves data one [[hop]], between two devices that share a cable or a Wi-Fi network. It finds them by [[MAC address]].",
+      "analogy": "The van takes it down one road to the next depot.",
+      "examples": [
+        "Ethernet",
+        "Wi-Fi",
+        "Switches"
+      ],
+      "facts": [
+        {
+          "label": "Data is called",
+          "value": "frames"
+        },
+        {
+          "label": "Found by",
+          "value": "MAC address"
+        },
+        {
+          "label": "Typical device",
+          "value": "switch"
+        }
+      ]
+    },
+    {
+      "id": "network",
+      "n": 3,
+      "name": "Network",
+      "short": "Finds a route across networks.",
+      "plain": "Adds the [[IP address]] of the far end. Then each [[router]] on the way picks the next hop.",
+      "analogy": "The sorting office reads the address and picks a route.",
+      "examples": [
+        "IP",
+        "ICMP",
+        "Routers"
+      ],
+      "facts": [
+        {
+          "label": "Data is called",
+          "value": "packets"
+        },
+        {
+          "label": "Found by",
+          "value": "IP address"
+        },
+        {
+          "label": "Typical device",
+          "value": "router"
+        }
+      ]
+    },
+    {
+      "id": "transport",
+      "n": 4,
+      "name": "Transport",
+      "short": "Delivers end to end, to the right program.",
+      "plain": "Cuts the data into numbered pieces, checks that all of them arrive, and asks again for any that are lost. A [[port]] number says which program on the machine gets them.",
+      "analogy": "The courier numbers the boxes and gets a signature.",
+      "examples": [
+        "TCP",
+        "UDP"
+      ],
+      "facts": [
+        {
+          "label": "Data is called",
+          "value": "segments"
+        },
+        {
+          "label": "Found by",
+          "value": "port number"
+        },
+        {
+          "label": "Typical device",
+          "value": "your own machine"
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "n": 5,
+      "name": "Session",
+      "short": "Opens, keeps and closes the conversation.",
+      "plain": "Keeps track of who is talking to whom, so a long exchange stays one conversation and can pick up where it stopped.",
+      "analogy": "You call ahead so they expect the delivery.",
+      "examples": [
+        "RPC",
+        "NetBIOS",
+        "SOCKS"
+      ],
+      "facts": [
+        {
+          "label": "Data is called",
+          "value": "data"
+        },
+        {
+          "label": "Found by",
+          "value": "the open conversation"
+        },
+        {
+          "label": "Typical device",
+          "value": "your own machine"
+        }
+      ]
+    },
+    {
+      "id": "presentation",
+      "n": 6,
+      "name": "Presentation",
+      "short": "Translates, compresses and encrypts.",
+      "plain": "Puts the data into a form both sides can read, shrinks it, and locks it so nobody on the way can read it.",
+      "analogy": "You wrap the gift and lock the box.",
+      "examples": [
+        "TLS",
+        "JPEG",
+        "UTF-8"
+      ],
+      "facts": [
+        {
+          "label": "Data is called",
+          "value": "data"
+        },
+        {
+          "label": "Found by",
+          "value": "an agreed format"
+        },
+        {
+          "label": "Typical device",
+          "value": "your own machine"
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "n": 7,
+      "name": "Application",
+      "short": "Where your program meets the network.",
+      "plain": "The part you actually use. Your browser or mail program asks the network for something here, in a [[protocol]] both ends know.",
+      "analogy": "You decide to send a gift, and what it is.",
+      "examples": [
+        "HTTP",
+        "DNS",
+        "SMTP"
+      ],
+      "facts": [
+        {
+          "label": "Data is called",
+          "value": "data"
+        },
+        {
+          "label": "Found by",
+          "value": "a name, like a web address"
+        },
+        {
+          "label": "Typical device",
+          "value": "your own machine"
+        }
+      ]
+    }
+  ],
+  "mnemonic": {
+    "phrase": "Please Do Not Throw Sausage Pizza Away",
+    "how": "The first letter of each word is the first letter of a layer.",
+    "direction": "Read it from layer 1 at the bottom up to layer 7 at the top.",
+    "words": [
+      {
+        "word": "Please",
+        "part": "physical",
+        "picture": "plug-on-palm",
+        "scene": "A plug held out politely on an open palm.",
+        "why": "Please is polite, and the plug is the physical thing you hold.",
+        "prompt": "an open hand, palm up, politely offering a single electrical plug with a short curl of cable, as if saying please"
+      },
+      {
+        "word": "Do",
+        "part": "data-link",
+        "picture": "ticked-link",
+        "scene": "A chain link with a tick stamped on it.",
+        "why": "Do means done, ticked. The link is one hop between two neighbours.",
+        "prompt": "one large steel chain link joining two smaller links, with a bold tick mark stamped into the middle link"
+      },
+      {
+        "word": "Not",
+        "part": "network",
+        "picture": "junction-sign",
+        "scene": "A no-entry sign at a road junction, with one open road signposted.",
+        "why": "Not that way. A router says no to every road but the right one.",
+        "prompt": "a road junction with three roads, a round no-entry sign blocking two of them and a signpost arrow pointing down the one open road"
+      },
+      {
+        "word": "Throw",
+        "part": "transport",
+        "picture": "thrown-box",
+        "scene": "A numbered box thrown in an arc and caught by a waiting hand.",
+        "why": "Throw and catch. Transport numbers each piece and checks it was caught.",
+        "prompt": "a small cardboard box with a big number 1 on its side flying through the air along a dotted arc, about to be caught by an open waiting hand, two more numbered boxes behind it"
+      },
+      {
+        "word": "Sausage",
+        "part": "session",
+        "picture": "sausage-line",
+        "scene": "A string of sausages stretched between two tin cans like a phone line.",
+        "why": "A line kept open between two ends is a session.",
+        "prompt": "two tin cans joined by a string of linked sausages pulled tight like a tin-can telephone line"
+      },
+      {
+        "word": "Pizza",
+        "part": "presentation",
+        "picture": "locked-pizza",
+        "scene": "A pizza cut into perfectly even slices, one slice locked with a padlock.",
+        "why": "Cut into a neat format, and locked. Presentation formats and encrypts.",
+        "prompt": "a round pizza seen from above, cut into eight perfectly even slices, one slice pulled slightly out and fastened with a small brass padlock"
+      },
+      {
+        "word": "Away",
+        "part": "application",
+        "picture": "plane-window",
+        "scene": "A paper plane flying away out of an app window.",
+        "why": "The program sends your message away. That is the application.",
+        "prompt": "a paper plane flying up and away out of an open computer program window, leaving a dotted trail"
+      }
+    ]
+  },
+  "glossary": {
+    "bit": "A single one or zero. The smallest piece of data.",
+    "frame": "The name for a chunk of data at layer 2. It carries the MAC address of the next device on the same link.",
+    "packet": "The name for a chunk of data at layer 3. It carries the IP address of where it came from and where it is going.",
+    "segment": "The name for a chunk of data at layer 4. It carries a port number and a sequence number.",
+    "hop": "One step from a device to the very next device on the way.",
+    "MAC address": "A number built into every network card, like 3c:52:82:1a:9f:04. It only matters on the local link.",
+    "IP address": "A number that says where a machine is on the internet or on your network, like 192.168.1.20. It stays the same for the whole trip.",
+    "router": "A device that joins networks together and passes packets towards their IP address. Your home Wi-Fi box is one.",
+    "switch": "A device that joins machines on one network and passes frames to the right one by MAC address.",
+    "port": "A number from 0 to 65535 that says which program on a machine should get the data. Web servers listen on 80 and 443.",
+    "protocol": "An agreed set of rules for a conversation between machines: who speaks first, and in what format.",
+    "encapsulation": "Wrapping. Each layer puts the data it was given inside its own envelope, with its own label on the front.",
+    "header": "The label a layer puts on the front of the data: addresses, numbers and other notes for the same layer at the far end.",
+    "HTTP": "The protocol web browsers and web servers speak. A request says GET this page; the reply carries it.",
+    "TLS": "The protocol that encrypts a connection. It is the S in HTTPS and the padlock in your browser.",
+    "TCP": "A layer 4 protocol that numbers every piece, confirms arrival and re-sends what was lost. Reliable, a little slower.",
+    "UDP": "A layer 4 protocol that just sends, with no checking. Fast, used for calls, video and games.",
+    "IP": "Internet Protocol. The layer 3 rules for addressing packets and passing them from network to network.",
+    "DNS": "The internet's phone book. It turns a name like example.com into an IP address.",
+    "ICMP": "A layer 3 helper protocol for control messages. The ping command uses it.",
+    "socket": "One end of a network conversation on a machine: an IP address plus a port."
+  },
+  "sections": [
+    {
+      "type": "hero"
+    },
+    {
+      "type": "bigPicture",
+      "title": "One message, seven small jobs",
+      "body": "A network looks like magic until you split it into jobs. The OSI model splits it into seven. Each layer does one job, talks only to the layer above and the layer below, and trusts them to do theirs. Going down, each layer wraps the data in its own envelope: [[encapsulation]]. At the far end the layers run in reverse, and each one opens its own envelope.",
+      "flow": {
+        "forward": "Sending: down the stack, wrapping",
+        "back": "Receiving: up the stack, unwrapping"
+      },
+      "note": "An honest note: the real internet runs on the simpler TCP/IP model, which folds layers 5 to 7 into one. OSI is the map people use to talk about networks and to find faults, which is why it is worth knowing by heart."
+    },
+    {
+      "type": "mnemonic",
+      "title": "Seven words to hold seven layers",
+      "body": "Each picture links a word to what its layer does. Look at each one for a few seconds. The odder the picture, the longer it stays."
+    },
+    {
+      "type": "explorer",
+      "title": "Open each layer",
+      "body": "Point at a layer, tap it, or use the arrow keys."
+    },
+    {
+      "type": "journey",
+      "title": "Follow one message",
+      "body": "You type a web address and press Enter. Watch what each layer adds on your machine, then how the far end takes it apart.",
+      "steps": [
+        {
+          "part": "application",
+          "title": "Your browser writes a request",
+          "text": "The browser writes a short message in [[HTTP]]: please send me this page.",
+          "envelope": [
+            "Request"
+          ]
+        },
+        {
+          "part": "presentation",
+          "title": "It is scrambled",
+          "text": "[[TLS]] encrypts the request, so anyone listening on the way sees only noise.",
+          "envelope": [
+            "Encrypted request"
+          ]
+        },
+        {
+          "part": "session",
+          "title": "The conversation is kept open",
+          "text": "Both ends remember this exchange, so the reply comes back into the same conversation.",
+          "envelope": [
+            "Encrypted request"
+          ]
+        },
+        {
+          "part": "transport",
+          "title": "It is cut up and numbered",
+          "text": "[[TCP]] cuts the data into pieces, numbers them, and adds the [[port]]: 443, the door for secure web traffic. Each piece is now a [[segment]].",
+          "envelope": [
+            "TCP",
+            "Encrypted request"
+          ]
+        },
+        {
+          "part": "network",
+          "title": "It gets the far address",
+          "text": "[[IP]] puts your address and the server's [[IP address]] on each piece. It is now a [[packet]].",
+          "envelope": [
+            "IP",
+            "TCP",
+            "Encrypted request"
+          ]
+        },
+        {
+          "part": "data-link",
+          "title": "It gets the next-hop address",
+          "text": "Your Wi-Fi or Ethernet card adds the [[MAC address]] of your home router, the first [[hop]]. It is now a [[frame]].",
+          "envelope": [
+            "Ethernet",
+            "IP",
+            "TCP",
+            "Encrypted request"
+          ]
+        },
+        {
+          "part": "physical",
+          "title": "It leaves as a signal",
+          "text": "The frame goes out as radio waves, or as pulses of electricity or light. On the wire it is only [[bits|bit]].",
+          "envelope": [
+            "1 0 1 1 0 0 1 0 1 1 0 1"
+          ]
+        },
+        {
+          "part": "network",
+          "title": "Routers pass it along",
+          "text": "Each [[router]] on the way opens the frame only as far as layer 3, reads the IP address, picks the next hop, and wraps the packet in a new frame.",
+          "envelope": [
+            "New Ethernet",
+            "IP",
+            "TCP",
+            "Encrypted request"
+          ]
+        },
+        {
+          "part": "application",
+          "title": "The server unwraps it",
+          "text": "At the far end the layers run in reverse, 1 up to 7. Each opens its own envelope, until the web server reads the request and writes its reply.",
+          "envelope": [
+            "Request"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "decoder",
+      "title": "Find the broken layer, from the bottom up",
+      "body": "When something will not connect, test upwards from layer 1. Each Linux command here proves that one layer works. Point at any part of a command to see what it means.",
+      "items": [
+        {
+          "part": "physical",
+          "tokens": [
+            {
+              "t": "ip",
+              "means": "The tool: show or change this machine's network settings."
+            },
+            {
+              "t": "link",
+              "means": "Work on the network interfaces: the cable socket and the Wi-Fi card."
+            },
+            {
+              "t": "show",
+              "means": "List them."
+            }
+          ],
+          "why": "Is the cable or the Wi-Fi up at all? Look for \"state UP\"."
+        },
+        {
+          "part": "data-link",
+          "tokens": [
+            {
+              "t": "ip",
+              "means": "The same tool."
+            },
+            {
+              "t": "neigh",
+              "means": "The neighbour table: which MAC address belongs to which IP address on your own link."
+            },
+            {
+              "t": "show",
+              "means": "List it."
+            }
+          ],
+          "why": "Can you see your router on the local link? A line ending REACHABLE means layer 2 works."
+        },
+        {
+          "part": "network",
+          "tokens": [
+            {
+              "t": "ping",
+              "means": "The tool: send a small \"are you there?\" message and time the reply."
+            },
+            {
+              "t": "-c 3",
+              "means": "Count: send 3 and stop. Without it, ping on Linux runs until you press Ctrl+C."
+            },
+            {
+              "t": "8.8.8.8",
+              "means": "The IP address to reach. This one is a public server run by Google."
+            }
+          ],
+          "why": "Can packets cross the internet and come back? An IP address is used on purpose, so that names are not being tested yet."
+        },
+        {
+          "part": "transport",
+          "tokens": [
+            {
+              "t": "ss",
+              "means": "The tool: list sockets, the open network conversations on this machine."
+            },
+            {
+              "t": "-t",
+              "means": "TCP only."
+            },
+            {
+              "t": "-l",
+              "means": "Only the ones listening for new connections."
+            },
+            {
+              "t": "-n",
+              "means": "Show port numbers as numbers. Do not look up names."
+            }
+          ],
+          "why": "Is a program really listening on the port you expect?"
+        },
+        {
+          "part": "application",
+          "tokens": [
+            {
+              "t": "curl",
+              "means": "The tool: make a web request from the command line."
+            },
+            {
+              "t": "-I",
+              "means": "Ask for the headers only, not the whole page. That is a capital i."
+            },
+            {
+              "t": "https://example.com",
+              "means": "The address. https means HTTP carried inside TLS encryption."
+            }
+          ],
+          "why": "Does the whole stack work, with names and encryption included? A first line with 200 in it means yes."
+        }
+      ]
+    },
+    {
+      "type": "recall",
+      "title": "Check yourself",
+      "body": "Answer first. The page shows its answer only after you choose.",
+      "questions": [
+        {
+          "q": "A switch decides where to send a frame by reading which address?",
+          "choices": [
+            "IP address",
+            "MAC address",
+            "Port number",
+            "Web address"
+          ],
+          "answer": 1,
+          "why": "A switch works at layer 2, Data Link, where devices on one link are found by MAC address. Routers read IP addresses, one layer up."
+        },
+        {
+          "q": "ping 8.8.8.8 gets replies, but no website will load by name. Which layers have you just proven to work?",
+          "choices": [
+            "Layer 1 only",
+            "Layers 1 to 3",
+            "Layers 1 to 7",
+            "None of them"
+          ],
+          "answer": 1,
+          "why": "A reply to ping means the signal, the local link and the routing all work: layers 1, 2 and 3. The fault is higher up. With names failing, look at DNS first."
+        },
+        {
+          "q": "Which layer adds the port number?",
+          "choices": [
+            "Network",
+            "Transport",
+            "Session",
+            "Data Link"
+          ],
+          "answer": 1,
+          "why": "Transport. The IP address gets the data to the right machine. The port gets it to the right program on that machine."
+        },
+        {
+          "q": "In the mnemonic, which word holds the place of the Session layer?",
+          "choices": [
+            "Sausage",
+            "Pizza",
+            "Throw",
+            "Not"
+          ],
+          "answer": 0,
+          "why": "Sausage: a string of sausages between two tin cans, like a phone line kept open. Session keeps the conversation open."
+        },
+        {
+          "q": "Going down the stack, what is the data called at layers 4, 3, 2 and 1?",
+          "choices": [
+            "Segments, packets, frames, bits",
+            "Packets, segments, bits, frames",
+            "Frames, packets, segments, bits",
+            "Bits, frames, packets, segments"
+          ],
+          "answer": 0,
+          "why": "Each layer wraps what it was given: segments at Transport, packets at Network, frames at Data Link, bits at Physical. The last choice is the same list read from the bottom up."
+        }
+      ]
+    },
+    {
+      "type": "recap",
+      "title": "What to keep",
+      "points": [
+        "Seven layers, one job each. Each talks only to its two neighbours.",
+        "Going down wraps the data. Going up unwraps it.",
+        "Segments, packets, frames, bits: the names at layers 4, 3, 2 and 1.",
+        "Switches read MAC addresses at layer 2. Routers read IP addresses at layer 3.",
+        "To find a fault, test from layer 1 upward."
+      ],
+      "teachBack": "Close the page. Say the seven layers from 1 to 7 and give each one its job in a few words. Then explain to a colleague what happens between pressing Enter and seeing a web page."
+    }
+  ]
+}

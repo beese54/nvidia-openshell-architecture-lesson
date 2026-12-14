@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuse a commit that would add a credential or a personal detail.
+exec node "$(git rev-parse --show-toplevel)/tools/check-secrets.mjs" --staged

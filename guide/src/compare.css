@@ -1,0 +1,59 @@
+/* Compare: the same jobs on two systems. See src/sections/compare.js. */
+
+.cp { max-width: 1120px; }
+.cp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-bottom: 14px; }
+.cp-test { padding: 11px 16px 10px; }
+.cp-hint { font: 400 13px/1.4 var(--font-mono); color: var(--muted); }
+.cp-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cp-table thead td { width: 230px; }
+.cp-table thead th { padding: 0 18px 10px; text-align: left; border-bottom: 2.5px solid var(--ink); }
+.cp-table thead b { font: 800 25px/1.1 var(--font-display); letter-spacing: -0.02em; margin-right: 12px; }
+.cp-table thead i { font: 600 22px/1.1 var(--font-hand); color: var(--accent); }
+.cp-row { transition: opacity 0.3s ease; }
+.cp-row > * { padding: 13px 18px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; text-align: left; }
+.cp-row th { padding-left: 0; font: 600 16.5px/1.3 var(--font-body); }
+.cp-row td { position: relative; font-size: 16px; line-height: 1.4; }
+.cp-row td + td { border-left: 1px solid var(--line); }
+.cp-val code { font-size: 15.5px; font-weight: 500; background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 2px 6px; border-radius: 3px; overflow-wrap: anywhere; }
+.cp-row.is-same td { background: color-mix(in srgb, var(--accent-tint) 30%, transparent); }
+.cp-same { margin-left: 14px; font: 500 11.5px/1 var(--font-mono); letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.cp-note { margin-top: 18px; max-width: 46em; }
+
+/* reading focus: one row at full strength */
+.cp.has-read .cp-row:not(.is-read) { opacity: 0.4; }
+.cp-row.is-read th { color: var(--accent); }
+
+/* test mode: the second side is hidden until asked for */
+.cp-ask { position: absolute; inset: 7px 10px; display: flex; align-items: center; padding: 0 12px; background: var(--surface); border: 1.4px dashed var(--hot); border-radius: 2px; font: 500 13px/1.3 var(--font-mono); color: var(--hot-text); text-align: left; cursor: pointer; }
+.cp-ask[hidden] { display: none; }
+.cp-ask:hover { background: color-mix(in srgb, var(--hot) 8%, var(--surface)); }
+.is-testing .cp-row:not(.is-revealed) .cp-b .cp-val { visibility: hidden; }
+.cp-row.is-revealed .cp-b .cp-val { animation: tp-write 0.5s var(--ease) backwards; }
+
+@media (max-height: 780px) and (min-width: 981px) {
+  .cp-row > * { padding-top: 9px; padding-bottom: 8px; }
+  .cp-bar { margin-bottom: 8px; }
+  .cp-table thead b { font-size: 22px; }
+  .cp-table thead i { font-size: 20px; }
+  .cp-note { margin-top: 12px; }
+}
+@media (max-width: 980px) {
+  .cp-table thead td { width: 170px; }
+}
+@media (max-width: 700px) {
+  .cp-table, .cp-table tbody, .cp-row, .cp-row > * { display: block; }
+  .cp-table thead { display: none; }
+  .cp-row { padding: 12px 0 10px; border-bottom: 1px solid var(--line); }
+  .cp-row > * { padding: 0; border: 0; }
+  .cp-row td + td { border-left: 0; }
+  .cp-row th { margin-bottom: 8px; }
+  .cp-row td { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 0 10px; align-items: baseline; padding: 5px 0; min-height: 34px; }
+  .cp-row td::before { content: attr(data-side); font: 500 11.5px/1.5 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .cp-row.is-same td { display: block; padding: 6px 10px; }
+  .cp-row.is-same td::before { display: none; }
+  .cp-same { display: block; margin: 6px 0 0; }
+  .cp-ask { inset: 0 0 0 78px; }
+}
+@media print {
+  .cp.has-read .cp-row:not(.is-read) { opacity: 1; }
+}

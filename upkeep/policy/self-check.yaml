@@ -1,0 +1,55 @@
+# OpenShell policy for the room the Upkeep self-check runs in (upkeep/self-check.mjs).
+# One read-only network rule, to the advisory source only; everything else closed.
+# Written only with keys that the PL rows in tasks/audit_v12/PL.md show exist in OpenShell 0.1.12;
+# each line cites its row. Check it before use with: openshell policy lint upkeep/policy/self-check.yaml (PL145).
+# Not yet run against a real 0.1.12 gateway: see upkeep/README.md, "For the real run".
+#
+# The room is created with no provider attached, so no credential can be placed on any request
+# (PL98: a network rule alone does not send provider credentials anywhere).
+
+version: 1                              # required, must be 1 (PL3); unknown or repeated keys are rejected (PL2)
+
+filesystem_policy:                      # paths the workload may read and write; Landlock, fixed at start (PL5, PL7)
+  include_workdir: false                # the working directory is NOT added to read_write (PL8)
+  read_only:                            # readable only (PL9); any path not listed is inaccessible (PL11)
+    - /usr                              # node and system libraries
+    - /lib
+    - /etc                              # TLS trust store and name lookup
+    - /opt/upkeep                       # the self-check code and the read-only COPY of the manifest
+    - /var/lib/dpkg/status              # the room's own package list
+  read_write:                           # readable and writable (PL10); never / (PL13)
+    - /sandbox/upkeep-out               # the only place the self-check writes
+# Because the policy has a network rule, OpenShell also adds its baseline paths at start, each only if
+# not listed here: read-only /usr, /lib, /etc, /app, /var/log, /proc, /dev/urandom; read-write /tmp,
+# /dev/null (PL17). A path listed here keeps the access written here (PL18).
+
+landlock:                               # Landlock settings, applied at start (PL20)
+  compatibility: hard_requirement       # fail to start rather than run without the file rules (PL20, PL22; best_effort is weak, PL21)
+
+process:                                # the workload identity (PL24)
+  run_as_user: sandbox                  # the non-root workload identity (PL24, PL25)
+  run_as_group: sandbox                 # (PL24)
+
+network_policies:                       # every connection no rule allows is denied (PL29, PL30)
+  advisory_feeds:                       # the one rule; its key does not start with _provider_ (PL34)
+    name: advisory-feeds                # display name in logs (PL31)
+    endpoints:                          # destinations this rule allows (PL32)
+      - host: api.github.com            # one exact hostname, no wildcard (PL38; wildcards are weak, PL42)
+        port: 443                       # one TCP port (PL43)
+        protocol: rest                  # inspect every request: method, path, query (PL56, PL57; no protocol is weak, PL65)
+        enforcement: enforce            # block what the rules do not allow (PL70; audit, the default, only logs, PL71)
+        rules:                          # explicit allow rules; not combined with access (PL82, PL85)
+          - allow:                      # GET also allows HEAD in a YAML policy (PL88)
+              method: GET               # read only (PL87)
+              path: /repos/ai-openshell/openshell/releases                 # exact paths, no ** (PL87, PL89)
+              query: { per_page: "100" }                                    # query matcher, value is a glob (PL87)
+          - allow: { method: GET, path: /repos/ai-openshell/openshell/security-advisories, query: { per_page: "100" } }    # (PL87)
+          - allow: { method: GET, path: /repos/moby/moby/releases, query: { per_page: "100" } }                           # (PL87)
+          - allow: { method: GET, path: /repos/moby/moby/security-advisories, query: { per_page: "100" } }                # (PL87)
+          - allow: { method: GET, path: /repos/containerd/containerd/releases, query: { per_page: "100" } }               # (PL87)
+          - allow: { method: GET, path: /repos/containerd/containerd/security-advisories, query: { per_page: "100" } }    # (PL87)
+          - allow: { method: GET, path: /repos/opencontainers/runc/releases, query: { per_page: "100" } }                 # (PL87)
+          - allow: { method: GET, path: /repos/opencontainers/runc/security-advisories, query: { per_page: "100" } }      # (PL87)
+        # tls is left out: TLS is terminated and inspected automatically (PL68; tls: skip is weak, PL69)
+    binaries:                           # the executables this rule applies to (PL33)
+      - path: /usr/bin/node             # the real path of node, not a symlink (PL103, PL106); a broad glob is weak (PL110)

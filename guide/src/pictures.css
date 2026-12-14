@@ -1,0 +1,73 @@
+/* Mnemonic pictures: the one place that decides how every drawing in src/picturelib.js looks.
+   The fragments carry only pk-* classes, no colours and no style attributes.
+
+   The page provides: --paper --surface --ink --muted --line --accent --accent-tint --hot
+   Optional:          --warm     the third colour, a soft mustard (falls back to #e9c46a)
+                      --pk-etch  the line colour of the etched variant (falls back to --accent)
+
+   Paint classes (one per shape)
+     pk-disc     the tinted ground behind the subject, no outline
+     pk-fill     paper white          pk-tint   pale teal        pk-mid    mid teal
+     pk-solid    deep teal            pk-grey   neutral grey     pk-warm   mustard
+     pk-pale     pale mustard         pk-hotfill red-orange      pk-ink    solid ink, no outline
+     pk-line     ink line, no fill    pk-hot    red-orange line  pk-lite   paper-white line (on dark fills)
+     pk-hatch    shading strokes
+   Modifiers (added to a paint class)
+     pk-thin     the detail weight    pk-bold   a heavy line (cables, shackles, the tick)
+     pk-bare     drop the outline     pk-dash   dashed (trails, hidden routes)
+     pk-port     on pk-disc when the disc also clips the drawing: it keeps a ring when etched
+*/
+
+.pic { display: block; position: relative; line-height: 0; }
+.pic .pic-svg { display: block; width: 100%; height: auto; }
+.pic .pic-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* the letter tile src/pictures.js draws for a word whose picture is not in the library yet */
+.pic .pic-tint { fill: color-mix(in srgb, var(--accent-tint) 72%, var(--paper)); }
+.pic .pic-letter text { font: 800 54px/1 var(--display, ui-sans-serif, system-ui, sans-serif); fill: var(--accent); }
+
+.pic [class*='pk-'] { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* flat fills */
+.pic .pk-disc { fill: color-mix(in srgb, var(--accent-tint) 72%, var(--paper)); }
+.pic .pk-fill { fill: var(--surface); }
+.pic .pk-tint { fill: var(--accent-tint); }
+.pic .pk-mid { fill: color-mix(in srgb, var(--accent) 44%, var(--surface)); }
+.pic .pk-solid { fill: var(--accent); }
+.pic .pk-grey { fill: color-mix(in srgb, var(--muted) 58%, var(--surface)); }
+.pic .pk-warm { fill: var(--warm, #e9c46a); }
+.pic .pk-pale { fill: color-mix(in srgb, var(--warm, #e9c46a) 36%, var(--surface)); }
+.pic .pk-hotfill { fill: var(--hot); }
+.pic .pk-ink { fill: var(--ink); }
+
+/* one outline weight for every filled shape and every ink line */
+.pic :is(.pk-fill, .pk-tint, .pk-mid, .pk-solid, .pk-grey, .pk-warm, .pk-pale, .pk-hotfill, .pk-line) {
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+.pic .pk-hot { stroke: var(--hot); stroke-width: 1.8; }
+.pic .pk-lite { stroke: var(--surface); stroke-width: 1.8; }
+.pic .pk-hatch { stroke: var(--ink); stroke-width: 0.7; stroke-linecap: butt; opacity: 0.62; }
+
+/* modifiers: these come last so that they win */
+.pic .pk-thin { stroke-width: 1; }
+.pic .pk-bold { stroke-width: 3.2; }
+.pic .pk-bare { stroke: none; }
+.pic .pk-dash { stroke-dasharray: 3 3.6; }
+
+/* Etched variant: one colour, lines only. Put pic-etch on the .pic itself or on any ancestor,
+   or put the fragment anywhere under .plate-etch (the hero plates do, with no .pic around it). */
+:is(.pic-etch, .plate-etch) [class*='pk-'] {
+  fill: none;
+  stroke: var(--pk-etch, var(--accent));
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 1;
+}
+:is(.pic-etch, .plate-etch) .pk-thin { stroke-width: 0.9; }
+:is(.pic-etch, .plate-etch) .pk-bold { stroke-width: 2.6; }
+:is(.pic-etch, .plate-etch) .pk-dash { stroke-dasharray: 3 3.6; }
+:is(.pic-etch, .plate-etch) .pk-ink { fill: var(--pk-etch, var(--accent)); stroke: none; }
+:is(.pic-etch, .plate-etch) :is(.pk-disc, .pk-bare, .pk-hatch) { display: none; }
+:is(.pic-etch, .plate-etch) .pk-disc.pk-port { display: inline; stroke-width: 0.9; }

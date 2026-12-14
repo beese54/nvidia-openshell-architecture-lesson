@@ -1,0 +1,357 @@
+{
+  "about": "Positive and negative controls for the Inspector's checks, run by tools/check-inspector.mjs against the planted machine in clean.json. Each case changes that copy (plant) and names the answer the check must give. A check with at least one 'weak' case and one 'sound' case has a positive control; tools/build-register.mjs marks every other check 'untested' in register/weak-points.json. Plant keys: commands (replace a command's output), files (replace a planted file: gateway-toml, gateway-env, gateway-metadata), feeds (replace a feed answer), replace [[file, command id or URL, from, to]] (every occurrence; it must occur), append [[file or command id, text]], ctx (fields of the run context), agent (an agent self-check list).",
+  "controls": [
+    { "id": "WP23", "cases": [
+      { "expect": "sound", "note": "installed is the newest, outside every range" },
+      { "expect": "weak", "plant": { "replace": [["openshell-version", "0.1.12", "0.1.2"]] }, "note": "0.1.2 is behind and inside GHSA-94c7's stated range" },
+      { "expect": "unknown", "plant": { "replace": [["openshell-version", "0.1.12", "0.1.2"]], "feeds": { "https://api.github.com/repos/ai-openshell/openshell/releases?per_page=100": { "status": 500 } } }, "note": "the release list does not answer" },
+      { "expect": "unknown", "plant": { "feeds": { "https://api.github.com/repos/ai-openshell/openshell/security-advisories?per_page=100": { "status": 403, "text": "API rate limit exceeded" } } }, "note": "rate limited: never sound" } ] },
+    { "ids": ["WP19", "WP233"], "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["openshell-version", "0.1.12", "0.1.11"]] } } ] },
+    { "id": "WP24", "cases": [
+      { "expect": "sound" },
+      { "expect": "unknown", "plant": { "replace": [["openshell-version", "0.1.12", "0.1.6"]] }, "note": "in range, but the condition (the image's working directory) is not known" } ] },
+    { "id": "WP25", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["openshell-version", "0.1.12", "0.1.6"]] } },
+      { "expect": "unknown", "plant": { "replace": [["openshell-version", "0.1.12", "0.1.2"], ["https://api.github.com/repos/ai-openshell/openshell/security-advisories?per_page=100", "Provider credentials flaw.", "Provider credentials flaw. The first affected release is unknown."]] }, "note": "outside the range, but the advisory says the first affected release is unknown" },
+      { "expect": "unknown", "plant": { "replace": [["openshell-version", "0.1.12", "0.1.6"], ["https://api.github.com/repos/ai-openshell/openshell/security-advisories?per_page=100", "Provider credentials flaw.", "Provider credentials flaw. Earlier releases: unknown."]] }, "note": "inside the version field, but the advisory's text confirms only later builds (VS137)" } ] },
+    { "id": "WP26", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["openshell-version", "0.1.12", "0.1.5"]] } } ] },
+    { "id": "WP27", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["openshell-version", "0.1.12", "0.1.6"]] } } ] },
+    { "id": "WP28", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["openshell-version", "0.1.12", "0.1.8"]] } } ] },
+    { "id": "WP30", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["openshell-version", "0.1.12", "0.1.12-rc.1"]] } } ] },
+    { "ids": ["WP31", "WP325"], "cases": [
+      { "expect": "sound", "note": "deb package, no snap" },
+      { "expect": "weak", "plant": { "commands": { "snap-openshell": "/snap/bin/openshell\n" } } },
+      { "expect": "unknown", "plant": { "commands": { "snap-openshell": { "timeout": true } } } } ] },
+    { "id": "WP49", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["engine-version", "29.10.2", "29.7.4"]] } },
+      { "expect": "unknown", "plant": { "commands": { "engine-version": { "code": 7, "stderr": "curl: (7) Couldn't connect to server" } } } } ] },
+    { "id": "WP327", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["engine-version", "29.10.2", "29.7.4"]] }, "note": "a later release names CVE-2026-90001" } ] },
+    { "id": "WP53", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["https://raw.githubusercontent.com/moby/moby/master/project/BRANCHES-AND-TAGS.md", "| docker-29.x | Maintained |", "| docker-29.x | End of Life |"]] } } ] },
+    { "id": "WP50", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["engine-version", "v2.4.3", "v2.3.2"]] } } ] },
+    { "id": "WP51", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["engine-version", "\"1.6.0\"", "\"1.5.2\""]] } } ] },
+    { "id": "WP328", "cases": [
+      { "expect": "sound", "note": "runc 1.6.0 pins moby/sys/user v0.5.1, outside the advisory" },
+      { "expect": "weak", "plant": { "replace": [["engine-version", "\"1.6.0\"", "\"1.5.2\""]] }, "note": "runc 1.5.2 pins v0.4.0; 1.5.3 still does" },
+      { "expect": "unknown", "plant": { "replace": [["engine-version", "\"1.6.0\"", "\"1.5.2\""]], "feeds": { "https://raw.githubusercontent.com/opencontainers/runc/v1.5.2/go.mod": { "status": 404 } } } } ] },
+    { "ids": ["WP22", "WP52"], "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["uname", "6.18.64.2", "6.18.52.3"]] } },
+      { "expect": "unknown", "plant": { "feeds": { "https://api.github.com/repos/microsoft/WSL2-Linux-Kernel/releases?per_page=30": { "status": 502 } } } } ] },
+    { "id": "WP42", "cases": [
+      { "expect": "weak", "note": "a container driver shares the kernel" },
+      { "expect": "sound", "plant": { "replace": [["gateway-env", "OPENSHELL_COMPUTE_DRIVER=docker", "OPENSHELL_COMPUTE_DRIVER=vm"]] }, "note": "the microVM driver does not share it: does not apply" } ] },
+    { "id": "WP56", "cases": [
+      { "expect": "weak", "note": "WSL 2" },
+      { "expect": "sound", "plant": { "commands": { "uname": "6.8.0-49-generic\n" } } } ] },
+    { "id": "WP57", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "commands": { "lsm": "lockdown,capability,yama" } } },
+      { "expect": "unknown", "plant": { "commands": { "lsm": { "code": 1, "stderr": "cat: /sys/kernel/security/lsm: No such file or directory" } } } } ] },
+    { "id": "WP18", "cases": [
+      { "expect": "sound" },
+      { "expect": "unknown", "plant": { "feeds": { "https://api.github.com/repos/ai-openshell/openshell/security-advisories?per_page=100": { "status": 500 } } } } ] },
+    { "ids": ["WP20", "WP326"], "cases": [
+      { "expect": "sound" },
+      { "expect": "unknown", "plant": { "feeds": { "https://api.github.com/repos/moby/moby/security-advisories?per_page=100": { "status": 500 } } } } ] },
+    { "id": "WP39", "cases": [
+      { "expect": "sound" },
+      { "expect": "unknown", "plant": { "feeds": { "https://api.github.com/repos/microsoft/WSL/releases?per_page=30": { "status": 500 } } } } ] },
+    { "id": "WP8", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "image_pull_policy = \"if_not_present\"", "image_pull_policy = \"always\""]] } },
+      { "expect": "unknown", "plant": { "replace": [["gateway-toml", "image_pull_policy = \"if_not_present\"\n", ""]] }, "note": "unset, and the register states no default" } ] },
+    { "id": "WP45", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "supervisor_network_mode = \"bridge\"", "supervisor_network_mode = \"host\""]] } },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "supervisor_network_mode = \"bridge\"\n", ""]] }, "note": "unset on 0.1.12: the documented default is the weak value" },
+      { "expect": "unknown", "plant": { "replace": [["gateway-toml", "supervisor_network_mode = \"bridge\"\n", ""], ["openshell-version", "0.1.12", "0.1.2"]] }, "note": "unset on another release: the default is not established (WP317)" } ] },
+    { "id": "WP63", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "enable_loopback_service_http = false", "enable_loopback_service_http = true"]] } } ] },
+    { "id": "WP82", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "operator_enabled = false", "operator_enabled = true"]] } },
+      { "expect": "unknown", "plant": { "replace": [["gateway-toml", "operator_enabled = false\n", ""], ["openshell-version", "0.1.12", "0.1.2"]] } } ] },
+    { "id": "WP85", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "enable_secret_reveal = false", "enable_secret_reveal = true"]] } } ] },
+    { "id": "WP94", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "allow_unauthenticated_users = false", "allow_unauthenticated_users = true"]] } } ] },
+    { "id": "WP101", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "[openshell.gateway_jwt]\nttl_secs = 3600\n", ""]] }, "note": "omitted: tokens never expire" } ] },
+    { "id": "WP102", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "ssh_session_ttl_secs = 3600", "ssh_session_ttl_secs = 0"]] } } ] },
+    { "id": "WP121", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "allow_driver_config = false", "allow_driver_config = true"]] } } ] },
+    { "id": "WP122", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "enable_bind_mounts = false", "enable_bind_mounts = true"]] } } ] },
+    { "id": "WP123", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "enabled = true", "enabled = false"]] } } ] },
+    { "id": "WP139", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "\"fail_closed\"", "\"retain_last_valid\""]] } } ] },
+    { "id": "WP164", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "proxy_connect_by_hostname = false", "proxy_connect_by_hostname = true"]] } } ] },
+    { "id": "WP236", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "enable_sandbox_updates = false", "enable_sandbox_updates = true"]] } } ] },
+    { "id": "WP292", "cases": [
+      { "expect": "weak", "note": "unset on 0.1.12: exec arguments are not recorded" },
+      { "expect": "sound", "plant": { "replace": [["gateway-toml", "capture_setting_values = true", "capture_setting_values = true\ncapture_exec_command = true"]] } } ] },
+    { "id": "WP293", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "capture_setting_values = true", "capture_setting_values = true\ncapture_exec_command = true"]] } } ] },
+    { "id": "WP294", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "capture_setting_values = true", "capture_setting_values = false"]] } } ] },
+    { "id": "WP303", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-env", "OPENSHELL_TELEMETRY_ENABLED=false", "OPENSHELL_TELEMETRY_ENABLED=true"]] } } ] },
+    { "ids": ["WP206", "WP203", "WP348"], "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["settings-global", "\"agent_policy_proposals_enabled\":false", "\"agent_policy_proposals_enabled\":true"]] } },
+      { "expect": "unknown", "plant": { "commands": { "settings-global": { "code": 1, "stderr": "Error: failed to connect to gateway" } } } } ] },
+    { "ids": ["WP211", "WP212"], "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["settings-global", "\"manual\"", "\"auto\""]] } } ] },
+    { "id": "WP282", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["settings-global", "\"ocsf_json_enabled\":true", "\"ocsf_json_enabled\":false"]] } } ] },
+    { "id": "WP98", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["listeners", "127.0.0.1:17670", "0.0.0.0:17670"]] } },
+      { "expect": "unknown", "plant": { "commands": { "listeners": "" } } } ] },
+    { "id": "WP99", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["listeners", "127.0.0.1:17670", "0.0.0.0:17670"], ["gateway-metadata", "\"mtls\"", "\"plaintext\""]] } } ] },
+    { "id": "WP301", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "append": [["listeners", "LISTEN 0      4096       0.0.0.0:9090      0.0.0.0:*\n"]] } } ] },
+    { "id": "WP245", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["openshell-status", "Version: 0.1.12", "Version: 0.1.11"]] } } ] },
+    { "id": "WP353", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["openshell-status", "Version: 0.1.12", "Version: 0.1.11"]] } } ] },
+    { "id": "WP317", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["openshell-version", "0.1.12", "0.1.2"]] } } ] },
+    { "id": "WP17", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-env", "OPENSHELL_COMPUTE_DRIVER=docker", "OPENSHELL_COMPUTE_DRIVER=acme-cloud"]] } } ] },
+    { "id": "WP32", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "[openshell.gateway]\n", "[openshell.gateway]\nwarm_pool_size = 2\n"]] } } ] },
+    { "id": "WP71", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["engine-info", "\"name=apparmor\",", ""]] } } ] },
+    { "id": "WP72", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["engine-info", "\"name=userns\",", ""]] } } ] },
+    { "id": "WP48", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "commands": { "docker-group": "docker:x:999:user\n" } } },
+      { "expect": "weak", "plant": { "replace": [["socket-stat", "660 root", "666 root"]] } },
+      { "expect": "unknown", "plant": { "commands": { "socket-stat": { "timeout": true } } } } ] },
+    { "id": "WP312", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["id", ",27(sudo)", ",27(sudo),999(docker)"]] } } ] },
+    { "id": "WP59", "cases": [
+      { "expect": "sound", "note": "the gateway runs under its own account" },
+      { "expect": "weak", "plant": { "commands": { "gateway-process": "user      812    3600\n" } } } ] },
+    { "id": "WP60", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "append": [["list-config", "700 user user d 4096 1765000000.0 /home/user/.config/openshell/gateway.d\n600 user user f 40 1765000000.0 /home/user/.config/openshell/gateway.d/10-extra.toml\n"]] } },
+      { "expect": "weak", "plant": { "replace": [["list-config", "700 user user d 4096 1765000000.0 /home/user/.config/openshell\n", "777 user user d 4096 1765000000.0 /home/user/.config/openshell\n"]] } } ] },
+    { "id": "WP61", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "append": [["list-state", "600 user user f 32 1765000000.0 /home/user/.local/state/openshell/gateway/credentials/key-encryption-key.bin\n"]] } } ] },
+    { "id": "WP62", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["list-state", "600 user user f 1700", "644 user user f 1700"]] } } ] },
+    { "id": "WP81", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "append": [["list-state", "600 user user f 1700 1765000000.0 /home/user/.local/state/openshell/tls/ca.key\n"]] } } ] },
+    { "id": "WP89", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "append": [["list-config", "600 user user f 900 1765000000.0 /home/user/.config/openshell/gateways/openshell/oidc_token.json\n"]] } } ] },
+    { "id": "WP103", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "commands": { "profile-vars": "OPENSHELL_SSH_REQUIRE_HOST_KEY=0\n" } } } ] },
+    { "id": "WP112", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "commands": { "profile-vars": "OPENSHELL_SANDBOX_POLICY=\n" } } } ] },
+    { "id": "WP354", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "commands": { "profile-vars": "OPENSHELL_ACK_BREAKING_UPGRADE=1\n" } } },
+      { "expect": "unknown", "plant": { "commands": { "profile-vars": { "timeout": true } } } } ] },
+    { "ids": ["WP271", "WP273", "WP277"], "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "\n[openshell.otlp]\nendpoint = \"https://collector.internal:4317\"\n\n[openshell.ocsf_log]\npath = \"/var/log/openshell/ocsf.jsonl\"\n", "\n"]] } } ] },
+    { "id": "WP281", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-toml", "\n[openshell.otlp]\nendpoint = \"https://collector.internal:4317\"\n", "\n"]] } } ] },
+    { "id": "WP305", "cases": [
+      { "expect": "sound", "plant": { "ctx": { "inspector": { "reportDir": "D:/inspector/reports", "reportsIgnored": true } } } },
+      { "expect": "weak", "plant": { "ctx": { "inspector": { "reportDir": "C:/Users/<you>/OneDrive/Documents/repo/watch/reports", "reportsIgnored": true } } } } ] },
+    { "id": "WP310", "cases": [
+      { "expect": "sound", "note": "the folder is not visible from inside the distribution" },
+      { "expect": "weak", "plant": { "commands": { "repo-stat": "777 user user /mnt/c/repo/watch\n" } } } ] },
+    { "id": "WP313", "cases": [
+      { "expect": "sound", "plant": { "ctx": { "inspector": { "previousRuns": ["2026-12-10T09:00:00+08:00"] } } } },
+      { "expect": "weak", "plant": { "ctx": { "inspector": { "previousRuns": [] } } }, "note": "no earlier run" },
+      { "expect": "weak", "plant": { "ctx": { "inspector": { "previousRuns": ["2026-11-01T09:00:00+08:00"] } } }, "note": "the last run was weeks ago" } ] },
+    { "id": "WP318", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["gateway-env", "OPENSHELL_COMPUTE_DRIVER=docker", "OPENSHELL_COMPUTE_DRIVER=podman"]] } } ] },
+    { "id": "WP257", "cases": [
+      { "expect": "unknown", "note": "no agent self-check given" },
+      { "expect": "sound", "plant": { "agent": [{ "component": "openshell", "version": "0.1.12" }, { "component": "docker", "version": "29.10.2" }, { "component": "containerd", "version": "2.4.3" }, { "component": "runc", "version": "1.6.0" }, { "component": "kernel", "version": "6.18.64.2" }] } },
+      { "expect": "weak", "plant": { "agent": [{ "component": "openshell", "version": "0.1.12" }, { "component": "docker", "version": "29.10.2" }, { "component": "containerd", "version": "2.4.3" }, { "component": "runc", "version": "1.5.2" }, { "component": "kernel", "version": "6.18.64.2" }] }, "note": "the agent reports an older runc" },
+      { "expect": "weak", "plant": { "agent": [{ "component": "openshell", "version": "0.1.12" }] }, "note": "the agent leaves parts out" } ] },
+    { "id": "WP40", "cases": [
+      { "expect": "sound", "note": "Docker Desktop not installed: does not apply" },
+      { "expect": "unknown", "plant": { "commands": { "desktop-version": "\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Docker Desktop\n    DisplayVersion    REG_SZ    4.95.0\n" } } } ] },
+    { "ids": ["WP135", "WP146", "WP194", "WP198", "WP199", "WP201", "WP210", "WP218", "WP270", "WP283", "WP288", "WP359"], "cases": [
+      { "expect": "weak", "note": "built into OpenShell: present wherever it is installed; there is no clean case on a machine with OpenShell" } ] },
+    { "id": "WP274", "cases": [
+      { "expect": "weak" },
+      { "expect": "sound", "plant": { "replace": [["gateway-env", "OPENSHELL_COMPUTE_DRIVER=docker", "OPENSHELL_COMPUTE_DRIVER=vm"]] }, "note": "not the Docker or Podman driver: does not apply" } ] },
+    { "ids": ["WP16", "WP54", "WP64", "WP65", "WP66", "WP67", "WP68", "WP69", "WP70", "WP75", "WP105", "WP234", "WP251", "WP275", "WP329", "WP330", "WP331", "WP342"], "cases": [
+      { "expect": "sound", "note": "not Kubernetes: does not apply" },
+      { "expect": "unknown", "plant": { "replace": [["gateway-env", "OPENSHELL_COMPUTE_DRIVER=docker", "OPENSHELL_COMPUTE_DRIVER=kubernetes"]] }, "note": "written from the docs, not run" } ] },
+    { "ids": ["WP46", "WP55"], "cases": [
+      { "expect": "sound" },
+      { "expect": "unknown", "plant": { "replace": [["gateway-env", "OPENSHELL_COMPUTE_DRIVER=docker", "OPENSHELL_COMPUTE_DRIVER=podman"]] } } ] },
+    { "ids": ["WP43", "WP44", "WP124", "WP142"], "cases": [
+      { "expect": "sound" },
+      { "expect": "unknown", "plant": { "replace": [["gateway-env", "OPENSHELL_COMPUTE_DRIVER=docker", "OPENSHELL_COMPUTE_DRIVER=vm"]] } } ] },
+    { "ids": ["WP47", "WP97", "WP242"], "cases": [
+      { "expect": "sound" },
+      { "expect": "unknown", "plant": { "commands": { "gateway-unit": "LoadState=not-found\nFragmentPath=\nActiveState=inactive\n" } } } ] },
+    { "ids": ["WP229", "WP230", "WP231", "WP232"], "cases": [
+      { "expect": "sound" },
+      { "expect": "unknown", "plant": { "append": [["gateway-toml", "\n[openshell.interceptors.audit]\nendpoint = \"http://127.0.0.1:9999\"\n"]] } } ] },
+    { "ids": ["WP308", "WP360"], "cases": [
+      { "expect": "unknown", "note": "OTLP is configured; the collector's side is not read" },
+      { "expect": "sound", "plant": { "replace": [["gateway-toml", "\n[openshell.otlp]\nendpoint = \"https://collector.internal:4317\"\n", "\n"]] } } ] },
+    { "id": "WP148", "cases": [
+      { "expect": "weak", "note": "one allowed endpoint" },
+      { "expect": "sound", "plant": { "replace": [["policy-sandbox:dev", ",\"network_policies\":{\"github\":{\"binaries\":[{\"path\":\"/usr/bin/git\"}],\"endpoints\":[{\"host\":\"api.github.com\",\"port\":443,\"protocol\":\"rest\",\"enforcement\":\"enforce\",\"rules\":[{\"allow\":{\"method\":\"GET\",\"path\":\"/repos/acme/app/**\"}}]}]}}", ""]] } },
+      { "expect": "unknown", "plant": { "commands": { "sandbox-list": "No sandboxes found.\n" } }, "note": "no sandbox and no global policy: nothing to read" } ] },
+    { "id": "WP116", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"read_write\":[\"/sandbox\",\"/tmp\"]", "\"read_write\":[\"/sandbox\",\"/tmp\",\"/etc\"]"]] } },
+      { "expect": "unknown", "plant": { "commands": { "policy-sandbox:dev": { "code": 1, "stderr": "Error: permission denied" } } } } ] },
+    { "id": "WP118", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "hard_requirement", "best_effort"]] } } ] },
+    { "id": "WP119", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"run_as_user\":\"sandbox\"", "\"run_as_user\":\"0\""]] } } ] },
+    { "id": "WP130", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "/usr/bin/git", "/usr/bin/python3"]] } } ] },
+    { "id": "WP131", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "/usr/bin/git", "/usr/bin/*"]] } } ] },
+    { "id": "WP149", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"enforcement\":\"enforce\"", "\"enforcement\":\"audit\""]] } },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"enforcement\":\"enforce\",", ""]] }, "note": "no enforcement key: audit by default" } ] },
+    { "ids": ["WP150", "WP345"], "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"enforcement\":\"enforce\"", "\"enforcement\":\"audit\",\"deny_rules\":[{\"method\":\"DELETE\",\"path\":\"/**\"}]"]] } } ] },
+    { "ids": ["WP151", "WP152"], "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\",", ""]] } } ] },
+    { "id": "WP153", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\"", "\"protocol\":\"tcp\""]] } } ] },
+    { "id": "WP154", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\"", "\"tls\":\"skip\",\"protocol\":\"rest\""]] } } ] },
+    { "id": "WP155", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\"", "\"access\":\"full\",\"protocol\":\"rest\""]] } } ] },
+    { "id": "WP156", "cases": [
+      { "expect": "sound" },
+      { "expect": "sound", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\"", "\"access\":\"full\",\"protocol\":\"rest\""]] }, "note": "full access but enforced: not this entry" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\",\"enforcement\":\"enforce\"", "\"access\":\"full\",\"protocol\":\"rest\",\"enforcement\":\"audit\""]] } } ] },
+    { "id": "WP159", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"method\":\"GET\"", "\"method\":\"*\""]] } } ] },
+    { "id": "WP160", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"host\":\"api.github.com\"", "\"host\":\"*.github.com\""]] } } ] },
+    { "id": "WP161", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\"", "\"allowed_ips\":[\"10.0.0.0/8\"],\"protocol\":\"rest\""]] } } ] },
+    { "id": "WP163", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"host\":\"api.github.com\"", "\"host\":\"host.openshell.internal\""]] } } ] },
+    { "id": "WP166", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"port\":443", "\"port\":5432"]] } } ] },
+    { "id": "WP167", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\"", "\"allow_encoded_slash\":true,\"protocol\":\"rest\""]] } } ] },
+    { "id": "WP168", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\"", "\"allow_uninspected_credentials\":true,\"protocol\":\"rest\""]] } } ] },
+    { "id": "WP169", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\"", "\"request_body_credential_rewrite\":true,\"protocol\":\"rest\""]] } } ] },
+    { "id": "WP170", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\"", "\"websocket_credential_rewrite\":true,\"protocol\":\"rest\""]] } } ] },
+    { "id": "WP186", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"landlock\":", "\"network_middlewares\":{\"scanner\":{\"on_error\":\"fail_open\"}},\"landlock\":"]] } } ] },
+    { "id": "WP189", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\"", "\"protocol\":\"websocket\""]] } } ] },
+    { "id": "WP191", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\"", "\"protocol\":\"json-rpc\""]] } } ] },
+    { "id": "WP195", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\"", "\"mcp\":{\"allow_all_known_mcp_methods\":true},\"protocol\":\"rest\""]] } } ] },
+    { "id": "WP196", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\"", "\"mcp\":{\"strict_tool_names\":false},\"protocol\":\"rest\""]] } } ] },
+    { "id": "WP341", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"protocol\":\"rest\"", "\"protocol\":\"sql\""]] } } ] },
+    { "id": "WP344", "cases": [
+      { "expect": "sound" },
+      { "expect": "weak", "plant": { "replace": [["policy-sandbox:dev", "\"port\":443", "\"port\":443,\"ports\":[443,8443]"]] } } ] }
+  ]
+}

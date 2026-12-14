@@ -1,0 +1,70 @@
+{
+  "part": "agent-policy",
+  "title": "The agent room's policy",
+  "whoRuns": "script",
+  "offered": true,
+  "source": "upkeep/policy/ in this repository (reviewed files only; the proposal names one by its SHA-256)",
+  "channel": "openshell-policy: a new room is built beside the running one with the new policy",
+  "howUpdated": "OpenShell makes a new revision with policy set (UP102), but filesystem, Landlock and process sections are fixed once a room starts (PL5, PL16), and going back to an earlier revision can be refused (UP104, UP105, PL227). So a new room is built beside the running one with the new policy, inspected, and only then switched in.",
+  "stops": {
+    "what": "Nothing, until the switch.",
+    "howLong": null,
+    "howLongWhy": "Nothing stops while the new room is built.",
+    "rows": ["PL5", "PL16"]
+  },
+  "wayBack": {
+    "openshell": "Print an earlier revision with --rev N --base and submit it as a new one; it restores only the policy, and can be refused when the file or process sections differ (UP104, UP105, PL152, PL227).",
+    "ours": "Every reviewed policy is kept in git under upkeep/policy/. The old room is kept, stopped; go-back.mjs starts it again. If OpenShell refuses an earlier revision, the old room is the way back.",
+    "rows": ["UP104", "UP105", "PL152", "PL227"]
+  },
+  "steps": [
+    {
+      "id": "lint-policy",
+      "argv": ["openshell", "policy", "lint", "{policyFile}"],
+      "explain": { "openshell": "the OpenShell command-line program", "policy": "work with policies", "lint": "check a policy file locally; fails on an invalid policy (PL145)", "{policyFile}": "the approved policy file, copied into the Linux side" },
+      "why": "An invalid policy never reaches a room.",
+      "rows": ["PL145"]
+    },
+    {
+      "id": "create-room",
+      "argv": ["openshell", "sandbox", "create", "--name", "{room}", "--from", "{image}", "--policy", "{policyFile}"],
+      "explain": { "openshell": "the OpenShell command-line program", "sandbox": "work with rooms", "create": "make a new room", "--name": "give it a name (spelling not in the rows; check with --help before the first real run)", "{room}": "the new room's name", "--from": "build it from this image (UP74)", "{image}": "the same image as the running room, by digest", "--policy": "the policy file it starts with (PL136)", "{policyFile}": "the approved policy file" },
+      "why": "Build the new room beside the running one with the new policy.",
+      "rows": ["UP74", "PL136"]
+    }
+  ],
+  "afterPass": [
+    {
+      "id": "stop-old",
+      "argv": ["openshell", "sandbox", "stop", "{oldRoom}"],
+      "explain": { "openshell": "the OpenShell command-line program", "sandbox": "work with rooms", "stop": "stop the room; its data stays (UP83)", "{oldRoom}": "the room being replaced" },
+      "why": "Switch: the old room is stopped and kept for the way back.",
+      "rows": ["UP83"]
+    }
+  ],
+  "afterFail": [
+    {
+      "id": "stop-new",
+      "argv": ["openshell", "sandbox", "stop", "{room}"],
+      "explain": { "openshell": "the OpenShell command-line program", "sandbox": "work with rooms", "stop": "stop the room, keeping it for a look", "{room}": "the new room that did not pass" },
+      "why": "The new room did not pass: it is not switched in.",
+      "rows": ["UP83"]
+    }
+  ],
+  "goBack": [
+    {
+      "id": "start-old",
+      "argv": ["openshell", "sandbox", "start", "{oldRoom}"],
+      "explain": { "openshell": "the OpenShell command-line program", "sandbox": "work with rooms", "start": "start a stopped room (UP83)", "{oldRoom}": "the room from before the change" },
+      "why": "Bring the old room back.",
+      "rows": ["UP83"]
+    },
+    {
+      "id": "stop-new",
+      "argv": ["openshell", "sandbox", "stop", "{room}"],
+      "explain": { "openshell": "the OpenShell command-line program", "sandbox": "work with rooms", "stop": "stop the room", "{room}": "the room the change made" },
+      "why": "Stop the changed room; it is kept for a look.",
+      "rows": ["UP83"]
+    }
+  ]
+}

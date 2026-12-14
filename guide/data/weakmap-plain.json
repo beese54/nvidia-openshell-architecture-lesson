@@ -1,0 +1,1656 @@
+{
+  "about": "One plain-words version of each weak point in weakmap.json, for a reader who is not technical: what can go wrong (weak), how someone could use it (how) and what the reader can do (fix). Each sentence says no more and no less than the technical text it stands for; the status (checked in the source, our reasoning, not yet checked), the sources and the detail stay with the entry in weakmap.json and are shown separately. Ids under needsReview keep a longer sentence because a shorter one would lose a condition. Checked by tools/check-weakmap-plain.mjs.",
+  "needsReview": {},
+  "entries": {
+    "WP4": {
+      "weak": "The image label 'latest' moves at every release, and a shipped setup file falls back to it when no version is set.",
+      "how": "Whoever controls the label, or one bad release, changes what runs without the operator changing anything.",
+      "fix": "Name each image by an exact version together with its fingerprint."
+    },
+    "WP5": {
+      "weak": "An install that follows the moving labels at the old image address receives no new releases.",
+      "how": "The install stays on an old release while published flaws pile up, and an attacker uses one of them.",
+      "fix": "Move to the project's new image address, with each image pinned by its exact fingerprint."
+    },
+    "WP6": {
+      "weak": "The default image is named by a version label, not its fingerprint, and whether that label can move was not found.",
+      "how": "The label is pointed at a different image, and the next room starts with different software inside.",
+      "fix": "Name the default image by its fingerprint, in the room template and in your written setup."
+    },
+    "WP7": {
+      "weak": "An image you supply is trusted as given; the docs name it only by label, and OpenShell lists nothing about its contents.",
+      "how": "A base image carrying a malicious or flawed package becomes all the software the agent has in its room.",
+      "fix": "Build from a pinned base image, scan it before use, and write down its fingerprint."
+    },
+    "WP8": {
+      "weak": "With image fetching set to 'always' (or 'newer' on Podman), each start fetches whatever the image label points to now.",
+      "how": "A changed label is fetched at the next room start with no review.",
+      "fix": "Set fetching to 'only if missing' or 'never', and name images by their fingerprint."
+    },
+    "WP9": {
+      "weak": "The agent is an ordinary published package, and its publisher's account or token can be taken over.",
+      "how": "A hijacked release runs an install script or new behaviour inside the room, with the agent's reach and its keys.",
+      "fix": "Pin the agent by version and fingerprint, and change it only through Upkeep."
+    },
+    "WP10": {
+      "weak": "A tool package can imitate a real product, or turn malicious in a later version.",
+      "how": "The tool behaves for many versions, then a new version copies the data it handles to its author.",
+      "fix": "Check who publishes it, pin it by fingerprint, review every update, and use only the vendor's own package."
+    },
+    "WP11": {
+      "weak": "GitHub's advisory database leaves malware reports out of a search unless the search asks for them.",
+      "how": "A package already reported as malicious passes a vulnerability scan.",
+      "fix": "Ask for malware reports explicitly in every search."
+    },
+    "WP12": {
+      "weak": "Packages the agent installs while it runs are chosen by the agent, and no image scan sees them.",
+      "how": "Poisoned text tells the agent to install a bad package, from a package store or from any code host the rules allow.",
+      "fix": "Allow no package store in normal running; build the packages into the image instead."
+    },
+    "WP13": {
+      "weak": "The guard trusts whichever program it first sees at an allowed place, and pins that one.",
+      "how": "A bad program already sitting at an allowed place when first used becomes the trusted one.",
+      "fix": "Keep allowed programs in folders nothing can write to, and write down their fingerprints."
+    },
+    "WP14": {
+      "weak": "An imported provider profile's places and programs become network rules when a provider of that type is attached.",
+      "how": "A profile copied from elsewhere lists extra places or broad program paths, and attaching it widens the room.",
+      "fix": "Review every profile, and keep profiles with the rest of your written setup."
+    },
+    "WP15": {
+      "weak": "A middleware service, a helper on the connection path, sees and can change allowed traffic.",
+      "how": "A malicious or broken-into middleware reads requests and replies, or rewrites them.",
+      "fix": "Use only middleware you run yourself, on the newer kind of hook."
+    },
+    "WP16": {
+      "weak": "On Kubernetes, the controller that creates the agents' containers comes from an unpinned upstream 'latest' file the chart does not manage.",
+      "how": "The unpinned controller changes without any review.",
+      "fix": "Pin the controller by version and fingerprint, and restart the gateway after upgrading the controller in place."
+    },
+    "WP17": {
+      "weak": "The gateway does not start or watch a third-party compute driver; locking down the driver's connection point is the operator's job.",
+      "how": "A malicious driver, or any program that reaches its connection point, builds the room and its outer fence.",
+      "fix": "Use only the shipped drivers, and let only the gateway's user reach the driver's connection point."
+    },
+    "WP18": {
+      "weak": "OpenShell's security advisories have no standard public flaw number and are missing from the two big shared advisory databases.",
+      "how": "A scanner that reads only the common lists reports OpenShell clean while a published flaw applies.",
+      "fix": "Read the advisories on OpenShell's own repository directly."
+    },
+    "WP19": {
+      "weak": "An OpenShell fix shipped 14 to 24 days before its advisory, and the release notes for the fix did not name it.",
+      "how": "The changes between two releases reveal the flaw while every list-based check still says nothing.",
+      "fix": "Treat being behind the newest patch as a weakness in itself."
+    },
+    "WP20": {
+      "weak": "Shared advisory lists can lag for weeks: both big ones still lacked a runc advisory 32 days after it was published.",
+      "how": "The scanner says clean because its source has not caught up yet.",
+      "fix": "Use each project's own advisory list plus a shared one, and have every report name its sources."
+    },
+    "WP21": {
+      "weak": "A version inside an affected range proves no exposure; one outside proves no safety when the first affected release is unknown.",
+      "how": "A real exposure is reported as not affected, or many unreachable matches teach the reader to ignore findings.",
+      "fix": "Upgrade instead of arguing about whether the flaw can be reached."
+    },
+    "WP22": {
+      "weak": "Kernel fixes are numbered only after release, some never, and no scannable security-fix list per Windows Linux kernel was found.",
+      "how": "A kernel flaw fixed upstream stays open on the machine, and no list names it.",
+      "fix": "Update Windows' Linux layer on a schedule, and report how many versions behind it is."
+    },
+    "WP23": {
+      "weak": "Only the newest patch of a maintained release line gets security fixes; an older patch such as 0.1.2 gets none.",
+      "how": "A flaw fixed in a later patch stays open in the installed one; which later fixes matter on a given machine is not established.",
+      "fix": "Upgrade to the newest patch."
+    },
+    "WP24": {
+      "weak": "A published flaw applies only if the working folder sits inside one the agent can write; the default folder is not affected.",
+      "how": "Where that condition holds, the agent uses the published flaw in the room's runtime; which releases before 0.1.6 carry it is not established.",
+      "fix": "Upgrade to 0.1.8 or later; until then keep the default working folder."
+    },
+    "WP25": {
+      "weak": "An agent in the room can recover a real provider key; known for 0.1.5 to 0.1.7, first affected release unknown.",
+      "how": "The agent obtains the real value of a key attached to its room.",
+      "fix": "Upgrade, then replace every key that was attached before the upgrade."
+    },
+    "WP26": {
+      "weak": "A program in the room can read a private service its rules did not allow; confirmed in 0.1.6, first affected release unknown.",
+      "how": "The agent reaches a private service on the host machine or the local network.",
+      "fix": "Upgrade."
+    },
+    "WP27": {
+      "weak": "Releases 0.1.7 to 0.1.9 fixed security flaws without naming advisories; three became advisories weeks later, and two are in no listed advisory.",
+      "how": "An older release still behaves the old way, and a reader of the release notes alone cannot tell which fixes later became advisories.",
+      "fix": "Upgrade to 0.1.9 or later."
+    },
+    "WP28": {
+      "weak": "Releases from before each fix carry built-in libraries with published flaws; the last of those fixes came in 0.1.11.",
+      "how": "A flaw in a built-in library is used, for example to make OpenShell trust a certificate from a compromised authority.",
+      "fix": "Upgrade to the newest patch."
+    },
+    "WP29": {
+      "weak": "The release policy the support list cites is still in review, and passing release checks does not show full coverage of it.",
+      "how": "A release that passed its checks still carries an untested break in a safety control.",
+      "fix": "Run your own planted-weakness tests after each upgrade."
+    },
+    "WP30": {
+      "weak": "Development builds switch on unfinished features and have not passed release checks.",
+      "how": "Someone installs a development or pre-release build and runs unchecked code with experimental features switched on.",
+      "fix": "Install stable releases only."
+    },
+    "WP31": {
+      "weak": "Only if you chose the snap: it cannot be pinned to a release, and the docs say nothing on holding it back.",
+      "how": "The installed version changes with no change to your written setup, or cannot be held back from a bad release.",
+      "fix": "Use the deb or rpm package with an exact version set."
+    },
+    "WP32": {
+      "weak": "An experimental part, such as the microVM driver or the shared Kubernetes guard, may change or be removed in a patch release.",
+      "how": "A routine patch upgrade changes how a control your setup relies on behaves.",
+      "fix": "Rest no guarantee on an experimental part, and run the Inspector after every patch."
+    },
+    "WP33": {
+      "weak": "The Inspector's scanner is itself a target: in March 2026 a malicious Trivy release and swapped copies of its add-ons were published.",
+      "how": "A poisoned scanner runs on the host with the Inspector's access, takes what it can read, or reports clean.",
+      "fix": "Pin the scanner by fingerprint, check its signature, and run it with no network and no keys."
+    },
+    "WP34": {
+      "weak": "A crafted database could make Trivy before 0.71.1 write files outside its folder; a second such flaw is fixed only in 0.72.0.",
+      "how": "A tampered database download, which was not confirmed to be checked, writes files as the Inspector's user or hides findings.",
+      "fix": "Use a current scanner that checks its database, and keep a pinned copy of the database."
+    },
+    "WP35": {
+      "weak": "The Grype scanner before 0.104.1 could reveal keys in its saved results.",
+      "how": "A scan report that is shared, or opened in a page, carries a key to an image store.",
+      "fix": "Use a current scanner, and run it without any image-store keys."
+    },
+    "WP36": {
+      "weak": "A live advisory lookup sends your list of packages and versions to an outside service.",
+      "how": "The service, or anyone who reads its traffic or records, learns which flawed versions this machine runs.",
+      "fix": "Download the advisory databases and search them offline."
+    },
+    "WP37": {
+      "weak": "Without sign-in, GitHub allows 60 requests an hour from each internet address.",
+      "how": "The limit is used up, by the agent's own lookups or by anyone sharing the address, and the advisory check cannot run.",
+      "fix": "Keep a cached copy of the feeds, and never show a failed lookup as a pass."
+    },
+    "WP38": {
+      "weak": "The advisory and end-of-life lists are plain downloads; no source row shows a signature on the data.",
+      "how": "Whoever can alter or hold back a list makes a flawed version read as clean.",
+      "fix": "Use two sources for each part, and record each list's date and fingerprint in every report."
+    },
+    "WP39": {
+      "weak": "The end-of-life website has no page for runc or for Windows' Linux layer.",
+      "how": "An unsupported runc or Windows Linux release is not flagged, so its unfixed flaws stay.",
+      "fix": "Use each project's own support statement for these two."
+    },
+    "WP40": {
+      "weak": "Docker Desktop's security notices are on a separate page from the engine's, and its version must be read to compare it.",
+      "how": "A Docker Desktop flaw applies while the engine's advisory list says nothing.",
+      "fix": "Read its version and follow Docker's notices, or remove it if unused."
+    },
+    "WP41": {
+      "weak": "The project answers under two repository names and its images moved address, so one more look-alike is hard to notice.",
+      "how": "A person follows a link or search result to a look-alike repository, install script or image, and installs it.",
+      "fix": "Write the real addresses down and install only from them."
+    },
+    "WP42": {
+      "weak": "On Docker, Podman and Kubernetes the room's wall is a container, so every room shares the host machine's kernel.",
+      "how": "A kernel flaw that can be reached from inside the container gives the agent the host machine.",
+      "fix": "Use the microVM driver for code or content from strangers, and keep the kernel up to date."
+    },
+    "WP43": {
+      "weak": "The microVM driver is marked experimental; its usual engine publishes no advisories, and nobody recorded where the graphics-card engine's are read.",
+      "how": "A flaw in the virtual machine's monitor gives the agent the host program that runs it, and no list will announce it.",
+      "fix": "Follow libkrun's releases by hand, and for rooms with a graphics card, the graphics-card engine's releases too."
+    },
+    "WP44": {
+      "weak": "On the microVM driver, the guard runs as a program directly on the host machine.",
+      "how": "A flaw in how the guard handles the agent's traffic lands straight in a host program that holds keys.",
+      "fix": "Run the gateway under an account of its own."
+    },
+    "WP45": {
+      "weak": "On Docker, the guard's container uses the host machine's own network by default.",
+      "how": "If the guard is made to connect somewhere it should not, through a flaw or a wide rule, it starts from the host's position.",
+      "fix": "Set the guard's network mode to 'bridge', a separate network of its own."
+    },
+    "WP46": {
+      "weak": "On Podman, the guard's container shares the agent's set of user ids instead of having its own.",
+      "how": "The guard and the part it guards are separated more thinly than they would be with two separate sets of user ids.",
+      "fix": "OpenShell has no setting for this; use the microVM driver for hostile code."
+    },
+    "WP47": {
+      "weak": "The shipped Docker Compose gateway runs as the administrator account, with control of the host's Docker engine handed to it.",
+      "how": "Whoever controls that gateway controls the Docker engine, so the host; with sign-in off, that is anyone who reaches its port.",
+      "fix": "Install from the package as a user service instead, or turn sign-in and encryption on."
+    },
+    "WP48": {
+      "weak": "Every account in the container engine's control group can drive the engine, which amounts to administrator control of the machine.",
+      "how": "A program running as such an account starts a container of its own choosing, outside every OpenShell rule.",
+      "fix": "Keep that group as small as possible, or use Podman without administrator rights."
+    },
+    "WP49": {
+      "weak": "An engine older than 29.8.2 is inside the range of four advisories; whether 34 more bundled fixes apply is not established.",
+      "how": "One of the published engine flaws is used, if its feature is in use, which is not established for any of the four.",
+      "fix": "Upgrade to the current engine, 29.10.2; the last 29.8 patch does not carry the later fixes."
+    },
+    "WP50": {
+      "weak": "A containerd older than 2.3.6 is inside the range of five medium advisories, and some of its security fixes have no advisory.",
+      "how": "A published containerd flaw is used from inside a container; whether it can be reached here is not established.",
+      "fix": "Upgrade to the newest 2.3 patch, 2.3.8."
+    },
+    "WP51": {
+      "weak": "runc 1.5 before 1.5.3 is inside one high advisory's range, which one database lacks, and even 1.5.3 inside two library advisories.",
+      "how": "The runc flaw is used where containers are saved and restored; whether a given machine does that is not established.",
+      "fix": "Upgrade runc with the engine; by version number, 1.5.3 closes one of the three advisories and 1.6.0 closes all three."
+    },
+    "WP52": {
+      "weak": "The stable channel's Windows Linux kernel is two versions behind; the fixes in between are unknown, which does not mean none.",
+      "how": "A kernel flaw fixed in a later version is used to leave the container.",
+      "fix": "Update when a stable release ships a newer kernel; until then report 'behind, fixes not known', never 'current'."
+    },
+    "WP53": {
+      "weak": "OpenShell's minimum Docker version sits on a branch that no longer gets fixes, and an older engine only gets a logged warning.",
+      "how": "A machine that meets the stated requirement runs an engine that receives no security fixes.",
+      "fix": "Stay on a Docker branch that is still maintained."
+    },
+    "WP54": {
+      "weak": "Kubernetes' oldest tested version reached end of life in June 2026; a search found no version check at install or start.",
+      "how": "A cluster on an unsupported version keeps its unfixed flaws, and OpenShell says nothing.",
+      "fix": "Run a Kubernetes version that is still supported."
+    },
+    "WP55": {
+      "weak": "No check of the Podman version was found, and Podman fixes only its latest release and one long-term line.",
+      "how": "An old Podman keeps its unfixed flaws, and OpenShell says nothing.",
+      "fix": "Run Podman's latest release or its long-term line."
+    },
+    "WP56": {
+      "weak": "Running OpenShell on Windows through its built-in Linux layer is marked experimental.",
+      "how": "A control behaves differently than on a tested host, and nobody has checked it there.",
+      "fix": "Use a Linux host for anything that must hold, and rerun planted-weakness tests after each change."
+    },
+    "WP57": {
+      "weak": "A kernel version number does not show the folder-limit feature works, and its status may not be readable without more rights.",
+      "how": "If the folder rules are not enforced, the agent reads and writes outside its allowed folders.",
+      "fix": "Make the folder rules a hard requirement, and confirm from the start-up log that they are on."
+    },
+    "WP58": {
+      "weak": "Sources are silent on Windows' power over its Linux layer; a Windows program running as you is expected to reach it.",
+      "how": "Malware in the Windows session reads the client certificate, the gateway's state and the key-store key from the Linux side.",
+      "fix": "Treat the Windows account as the gateway's administrator: encrypt the disk and use a separate Windows account for this work."
+    },
+    "WP59": {
+      "weak": "The gateway, the command-line tool's certificate and every other program you run share one account; file permissions do not separate them.",
+      "how": "Any program you run, such as an editor plug-in or a package's install script, reads the certificate or acts as an administrator.",
+      "fix": "Give the gateway and the command-line tool an account of their own."
+    },
+    "WP60": {
+      "weak": "Anyone who can write the gateway's add-on settings folder controls the gateway, because those files override the main settings.",
+      "how": "A dropped-in file turns sign-in off, or switches on sharing host folders into rooms, at the next start.",
+      "fix": "Make a dedicated account or the administrator its owner, and watch the folder for changes."
+    },
+    "WP61": {
+      "weak": "On a package or local install, the key unlocking stored keys is a file on the same machine as the locked database.",
+      "how": "Whoever copies the gateway's state folder, or a backup of it, has both halves and can read every stored key.",
+      "fix": "Load that key from a secret store or use the vault driver, and encrypt backups."
+    },
+    "WP62": {
+      "weak": "The keys that sign room passes sit in the gateway user's state folder, whose protection the docs do not state.",
+      "how": "Whoever reads them can sign a pass the gateway accepts as coming from a room's guard.",
+      "fix": "Give the gateway an account of its own, and make new keys after any suspected copy."
+    },
+    "WP63": {
+      "weak": "On by default: even with encryption on, the gateway accepts unencrypted web traffic from this machine for room service names.",
+      "how": "Any program on the machine talks to a room's service without encryption.",
+      "fix": "Turn it off when room services are not used."
+    },
+    "WP64": {
+      "weak": "On Kubernetes only, the outer fence works only if the cluster's network plug-in enforces it; OpenShell describes no check of that.",
+      "how": "With a network plug-in that ignores the fence, the agent's container connects out directly, past the guard.",
+      "fix": "Use a network plug-in that enforces both incoming and outgoing rules, and test it."
+    },
+    "WP65": {
+      "weak": "On Kubernetes, keeping everyone but the gateway and controller from managing rooms and their fence rules is the operator's job.",
+      "how": "A cluster user adds or edits a permissive fence rule, or labels their own container as a room part, and the fence fails.",
+      "fix": "Restrict who in the cluster can manage rooms, fence rules, room labels and their start-up secrets."
+    },
+    "WP66": {
+      "weak": "On Kubernetes, all workspaces share one area by default, and in operator mode its allow-list is stated not to separate tenants.",
+      "how": "One team's room sits beside another's with only each room's own rules between them.",
+      "fix": "Use separate gateways or clusters for separate levels of trust."
+    },
+    "WP67": {
+      "weak": "On Kubernetes, giving rooms their own separate set of user ids is off by default.",
+      "how": "A program that leaves the container keeps the same user id on the host machine.",
+      "fix": "Turn separate user ids on; it needs Kubernetes 1.33 or later plus recent enough container software and Linux kernel."
+    },
+    "WP68": {
+      "weak": "A graphics card together with separate user ids on Kubernetes is stated as unverified.",
+      "how": "A room with a graphics card runs with an isolation setting nobody has tested.",
+      "fix": "Do not combine the two for hostile code."
+    },
+    "WP69": {
+      "weak": "Experimental, Kubernetes only and off by default: one shared guard serves many rooms, 128 per guard by default.",
+      "how": "One flaw in the guard exposes the traffic of every room it serves and, by our reasoning, their keys too.",
+      "fix": "Use one guard per room."
+    },
+    "WP70": {
+      "weak": "On Kubernetes in one mode, the agent's container connects to its guard, though the setup page says no such connection exists.",
+      "how": "The agent can send data to the guard's boundary port, and an operator who believes there is no way out never looks there.",
+      "fix": "Know this connection exists, and keep the guard's image up to date."
+    },
+    "WP71": {
+      "weak": "Only with the shipped Compose setup, or if the operator set it: the agent's container loses Docker's default protection profile.",
+      "how": "Where the profile is removed, one independent layer of kernel limits is missing; which profile a host really applies was not observed.",
+      "fix": "Leave the protection profile setting unset, and remove the 'Unconfined' line from a Compose install."
+    },
+    "WP72": {
+      "weak": "The agent's user id defaults to 1000; the docs do not say whether Docker separates ids, so it may equal your login's.",
+      "how": "After any escape, or through any shared folder, the agent acts on host files as you, the owner of the gateway's certificates.",
+      "fix": "Use Podman without administrator rights, or give the agent a user id that matches no host account."
+    },
+    "WP73": {
+      "weak": "The native Windows driver is stated not to be a production-ready boundary, its fence is unverified, and its records need two opt-ins.",
+      "how": "The agent leaves through a fence nobody has verified.",
+      "fix": "Do not use it for real work."
+    },
+    "WP74": {
+      "weak": "On macOS, the kernel limits run inside Docker Desktop's built-in Linux machine, a closed product with its own notices page.",
+      "how": "The real wall is a product whose flaws the engine's advisory lists do not include.",
+      "fix": "Keep Docker Desktop up to date."
+    },
+    "WP75": {
+      "weak": "With the Kubernetes chart the gateway's own files are read-only by default; setting the value to false removes that.",
+      "how": "With writable files, a flaw in the gateway can change the gateway's own files and stay there.",
+      "fix": "Leave the read-only setting on."
+    },
+    "WP76": {
+      "weak": "On a local gateway with no roles set up, every signed-in user is a full administrator.",
+      "how": "One working certificate gives every power: rules, the global rulebook, keys, approvals and deleting rooms.",
+      "fix": "For more than one person, use your organisation's single sign-on with roles."
+    },
+    "WP77": {
+      "weak": "A stolen, borrowed or shared laptop carries a working client certificate and its key as ordinary files.",
+      "how": "Whoever can log in as the user, or read the disk, is an administrator of the local gateway.",
+      "fix": "Encrypt the disk, use a screen lock, and share no accounts."
+    },
+    "WP78": {
+      "weak": "By a code comment only, locally made certificates effectively never expire; a restart replaces them only if server names have changed.",
+      "how": "A key copied once works for as long as the gateway lives.",
+      "fix": "Make new certificates on a schedule; no procedure was found, and the only hint is deleting their folder."
+    },
+    "WP79": {
+      "weak": "No way was found to cancel one ordinary client certificate's control of the gateway; only narrower cancellations are described.",
+      "how": "A lost laptop's certificate cannot be cancelled alone; the sources leave only replacing the whole signing authority, with no procedure found.",
+      "fix": "Write down and rehearse how to replace the client signing authority."
+    },
+    "WP81": {
+      "weak": "On a local gateway, the key that signs client certificates is a file in the certificates' folder, known from the code only.",
+      "how": "Whoever reads it can issue a certificate that, without roles, signs in as administrator; operator certificates work only where operator mode is on.",
+      "fix": "Keep operator mode off, and keep the state folder to one dedicated account."
+    },
+    "WP82": {
+      "weak": "Only when operator mode is on (off by default): any trusted certificate labelled 'operator' administers every workspace.",
+      "how": "Someone who can issue certificates under the client signing authority makes an operator certificate for themselves.",
+      "fix": "Leave operator mode off."
+    },
+    "WP84": {
+      "weak": "Operator certificates cannot be cancelled one by one, and a change of signing authority only affects new connections.",
+      "how": "A leaked operator certificate works until the whole signing authority is replaced, and an open connection keeps working after that.",
+      "fix": "Do not issue them; if you have, plan how to replace the signing authority."
+    },
+    "WP85": {
+      "weak": "When the secret-reveal setting is on, one call returns workspace secret values to operators.",
+      "how": "An operator reads workspace secrets back in clear text.",
+      "fix": "Leave the secret-reveal setting off."
+    },
+    "WP86": {
+      "weak": "Single sign-on passes are checked offline, so one cancelled at the identity service keeps working until it expires.",
+      "how": "A stolen pass is used after the account has been disabled.",
+      "fix": "Give sign-in passes short lifetimes."
+    },
+    "WP87": {
+      "weak": "When both single sign-on role names are left empty, every signed-in user is a full administrator.",
+      "how": "Any account at the identity service, however minor, administers the gateway.",
+      "fix": "Set both role names."
+    },
+    "WP88": {
+      "weak": "Checks on what each sign-in pass is meant for are off by default, because the setting that names those purposes is empty.",
+      "how": "A pass issued for a narrow purpose is accepted for every call its role allows.",
+      "fix": "Set which part of the pass carries its purposes, so the checks run."
+    },
+    "WP89": {
+      "weak": "The command-line tool keeps sign-in passes as files in the user's account.",
+      "how": "A copied pass file is used from another machine until it expires.",
+      "fix": "Use short pass lifetimes, and encrypt the disk."
+    },
+    "WP90": {
+      "weak": "An attacker who holds the user's single sign-on session signs in to the gateway the normal way, through the browser.",
+      "how": "The attacker gets the user's roles, and nothing at the gateway looks different.",
+      "fix": "Use a second sign-in factor, short sessions and the smallest role."
+    },
+    "WP91": {
+      "weak": "Sign-in without a browser uses a secret held by a machine.",
+      "how": "A secret copied from a build system or a script signs in with no person present.",
+      "fix": "Give each machine its own sign-in client and the smallest role, and replace its secret regularly."
+    },
+    "WP94": {
+      "weak": "With this setting on, calls with no credential are accepted, with administrator rights.",
+      "how": "Everyone who can reach the port is an administrator.",
+      "fix": "Leave the setting off."
+    },
+    "WP95": {
+      "weak": "The gateway's settings pre-check only warns when sign-in is off, and still reports success.",
+      "how": "A person or script that trusts its success code ships a gateway with sign-in off.",
+      "fix": "Have the Inspector read the sign-in setting itself."
+    },
+    "WP97": {
+      "weak": "The shipped Docker Compose setup has sign-in off, and one docs line calls it production-ready.",
+      "how": "If one changed line opens its port beyond this machine, anyone on the network administers a gateway with administrator control of Docker.",
+      "fix": "Use it for local development only, and never open its port wider."
+    },
+    "WP98": {
+      "weak": "The published gateway image listens on every address and ignores the address in its settings file unless its start command is cleared.",
+      "how": "An operator believes the settings file limited where it listens, while it listens on every interface of its container.",
+      "fix": "Publish the port only to this machine, and check where it really listens."
+    },
+    "WP99": {
+      "weak": "The gateway's self-description feature needs no sign-in; it is open to anyone only where the port asks for no client certificate.",
+      "how": "On such a port, anyone who reaches it lists the one service the gateway advertises, without a credential.",
+      "fix": "Keep the port on this machine only, or behind a proxy."
+    },
+    "WP100": {
+      "weak": "In the status command, 'Connected' only means the public health check answered; the 'Authentication' line is what confirms sign-in.",
+      "how": "A person reads 'Connected' as signed in and protected, and stops checking.",
+      "fix": "Learn to tell the two lines apart."
+    },
+    "WP101": {
+      "weak": "With no lifetime set, room passes never expire, and the docs give three different defaults for this setting.",
+      "how": "A leaked room pass works until the room restarts.",
+      "fix": "Set a lifetime; the Kubernetes chart uses one hour."
+    },
+    "WP102": {
+      "weak": "Remote shell session passes last 24 hours by default, and setting zero means they never expire.",
+      "how": "A copied session pass opens a shell in the room long after it was issued.",
+      "fix": "Set a short lifetime, and never zero."
+    },
+    "WP103": {
+      "weak": "This setting makes the client stop checking the room's remote shell identity key, with only a warning.",
+      "how": "Something between the client and the room poses as the room.",
+      "fix": "Never set it."
+    },
+    "WP105": {
+      "weak": "The Kubernetes chart makes certificates once, kept through upgrades and by a code comment valid effectively forever; auto-replacement is off by default.",
+      "how": "A copied key stays valid across every upgrade.",
+      "fix": "Turn on cert-manager, which replaces certificates automatically."
+    },
+    "WP107": {
+      "weak": "A full administrator manages every workspace and skips membership checks; on a local gateway that is every user.",
+      "how": "With a valid sign-in the insider widens a rule, attaches keys, approves rules, or deletes a room and its local logbook.",
+      "fix": "Change rules only through reviewed version control, and export logs where the administrator cannot delete them."
+    },
+    "WP108": {
+      "weak": "Any user with access to a room can open a shell in it, and what they type there is not recorded.",
+      "how": "The intruder runs commands as the agent, reads the workspace, and plants files the agent will read later.",
+      "fix": "Give the smallest role, and export the gateway's records."
+    },
+    "WP110": {
+      "weak": "A global rulebook replaces each room's own rulebook; it does not add limits to it.",
+      "how": "One wide global rulebook overrides every narrow room rulebook at once, and running rooms load it within about ten seconds.",
+      "fix": "Use no global rulebook, or one that is the narrowest of all."
+    },
+    "WP112": {
+      "weak": "A rulebook location set in the creator's environment is used whenever no rulebook is named at creation.",
+      "how": "One line in a shell start-up file points every later room at a wide rulebook.",
+      "fix": "Always name the rulebook when creating a room."
+    },
+    "WP113": {
+      "weak": "Attached providers can add network rules even when the base rulebook blocks everything; a code comment says the opposite.",
+      "how": "A person assumes the default rulebook means no network, while an attached provider has opened places.",
+      "fix": "Always review the rulebook actually in force."
+    },
+    "WP114": {
+      "weak": "A value passed as a plain setting at creation is not protected at all: the agent reads it directly.",
+      "how": "The agent reads the real secret and sends it out through any allowed way.",
+      "fix": "Pass secrets through a provider instead."
+    },
+    "WP115": {
+      "weak": "A room template stores settings for reuse; the docs do not say if existing rooms follow changes, and no update command exists.",
+      "how": "A secret or a shared folder put into a template once reaches every room made from it.",
+      "fix": "Put no secrets and no shared folders in templates."
+    },
+    "WP116": {
+      "weak": "If system folders are made writable, the agent can replace programs, change which certificates are trusted, or change name lookups.",
+      "how": "The agent rewrites a program or a trust list that a later allowed connection depends on.",
+      "fix": "Make only the workspace and the temporary folder writable."
+    },
+    "WP117": {
+      "weak": "Once any network rule exists, OpenShell adds readable system folders the rulebook did not list, plus a writable temporary folder.",
+      "how": "The agent reads system settings and process details inside the room to plan its next step.",
+      "fix": "Keep secrets out of those system folders in the image."
+    },
+    "WP118": {
+      "weak": "By default, if the folder rules cannot be built or enforced, the room runs without them and only logs a finding.",
+      "how": "A folder the rulebook meant to restrict is skipped, and the agent uses it.",
+      "fix": "Make the folder rules a hard requirement."
+    },
+    "WP119": {
+      "weak": "A low numeric user or group id for the agent inherits every permission given to that same number on files or devices.",
+      "how": "The agent reads or writes files and devices that happen to belong to that number.",
+      "fix": "Use the named 'sandbox' user, or a high id that nothing else uses."
+    },
+    "WP120": {
+      "weak": "Folder and process settings cannot be tightened on a running room, and an added folder is saved but not applied.",
+      "how": "A weak setting stays for the room's whole life, and the saved rulebook shows something the room is not enforcing.",
+      "fix": "Recreate the room after any change to these settings."
+    },
+    "WP121": {
+      "weak": "With this setting on, callers can pass their own driver settings, which carry shared folders and graphics-card choices.",
+      "how": "A room is created with driver options the operator never reviewed.",
+      "fix": "Leave it off."
+    },
+    "WP122": {
+      "weak": "With this setting on, host folders shared into a room can bypass workspace separation and the folder rules.",
+      "how": "The agent reads or changes host files through the shared folder, such as keys, settings or a control socket.",
+      "fix": "Leave it off, and copy files in instead."
+    },
+    "WP123": {
+      "weak": "With this setting off, the driver gives up label protection for outside resources.",
+      "how": "A room is attached to a resource the driver would have refused.",
+      "fix": "Leave it on."
+    },
+    "WP124": {
+      "weak": "On the microVM driver, a broken-into guest kernel is not kept inside a folder shared from the host.",
+      "how": "Code that takes over the virtual machine's kernel reaches host files beyond the shared folder.",
+      "fix": "Share no folders into microVM rooms that meet hostile code."
+    },
+    "WP125": {
+      "weak": "Giving a room a graphics card hands it a device, and no source says how the card's driver is kept apart.",
+      "how": "The graphics card's driver, in the shared kernel, is a large surface the agent can now reach.",
+      "fix": "Give no graphics card to rooms that meet hostile code."
+    },
+    "WP126": {
+      "weak": "Files the agent wrote survive a stop, a restart and an image update; an update keeps the old workspace as it is.",
+      "how": "A hijacked run leaves instructions, settings or notes that the next run reads as its own.",
+      "fix": "Use a fresh workspace for each untrusted task."
+    },
+    "WP127": {
+      "weak": "'The agent says it needs my home folder' is a request a person can grant with three settings.",
+      "how": "The person turns on driver settings and shared folders, and shares a folder that holds keys or a control socket.",
+      "fix": "Copy files in; never share a home folder or a control socket."
+    },
+    "WP128": {
+      "weak": "With restart set to 'always' or 'on failure', an agent that was stopped comes back by itself.",
+      "how": "A rogue agent stopped by a crash or a lost guard returns and carries on from its workspace.",
+      "fix": "Keep restart set to 'never'."
+    },
+    "WP129": {
+      "weak": "A rule's program entry also matches its parent programs, so tools started by a listed program can use the rule.",
+      "how": "The agent starts any tool under an allowed program, and the tool inherits that program's network rule.",
+      "fix": "List the narrowest program, and give shells and agents no network rule of their own."
+    },
+    "WP130": {
+      "weak": "A script runs as its script runner, so a rule for the runner covers every script it runs.",
+      "how": "Any script the agent writes gets the rule.",
+      "fix": "Avoid network rules for script runners, and keep the place and its request rules tight."
+    },
+    "WP131": {
+      "weak": "A broad program pattern lets any program, or any parent program, use the place.",
+      "how": "Every program in the room can use the place.",
+      "fix": "List exact program locations."
+    },
+    "WP133": {
+      "weak": "The docs disagree on whether a program location in the rulebook follows a shortcut link to another file.",
+      "how": "If a link the agent can write stands in for an allowed location, another program gets the rule.",
+      "fix": "List real locations only, in folders nothing can write to."
+    },
+    "WP134": {
+      "weak": "The calling program is identified as it connects; no source says what happens if it changes between the check and the use.",
+      "how": "An agent that can change what a program looks like at the right moment is taken for an allowed program.",
+      "fix": "Keep allowed programs in folders nothing can write to."
+    },
+    "WP135": {
+      "weak": "The agent may still open two kinds of local kernel connection that the room leaves open.",
+      "how": "Kernel interfaces still reachable from inside are where an escape through a kernel flaw would start.",
+      "fix": "Use the microVM driver for hostile code."
+    },
+    "WP137": {
+      "weak": "The rulebook does not cover connections to a service inside the same room, and tool-server checks cover only requests that leave it.",
+      "how": "Any program in the room talks to a local tool server or helper with no rule and no record.",
+      "fix": "Put tools that need rules outside the room, behind an allowed place."
+    },
+    "WP138": {
+      "weak": "When the link to the guard is lost, the agent is frozen, 30 seconds by default and up to 300, then stopped.",
+      "how": "Anything that stalls or kills the guard stops the agent and loses the work it held in memory.",
+      "fix": "Keep the default, and expect a stop, not a leak."
+    },
+    "WP139": {
+      "weak": "With this setting, when a new rulebook fails to load, the previous one stays in force.",
+      "how": "A tightening that fails to load leaves the wider rulebook active, while the person believes the new one applies.",
+      "fix": "Keep the setting that fails closed."
+    },
+    "WP140": {
+      "weak": "Without the wait option, a reported success only means the gateway accepted the rule change.",
+      "how": "A person believes a tightening is in force while the room has rejected it or not loaded it.",
+      "fix": "Always use the wait option, and read the list of rulebook versions."
+    },
+    "WP141": {
+      "weak": "Processor and memory limits are set per room, and no default was found for a room created without them.",
+      "how": "The agent takes all the machine's processor or memory and starves the gateway, the guard and other rooms.",
+      "fix": "Always set processor and memory limits when creating a room."
+    },
+    "WP142": {
+      "weak": "The microVM driver ignores the processor and memory options; the size comes from the operator's driver settings.",
+      "how": "A person sets a limit, sees no error, and believes it applies.",
+      "fix": "Set the size in the driver settings."
+    },
+    "WP143": {
+      "weak": "Docker and Podman rooms get 2048 programs by default; no limit is stated for Kubernetes or microVM rooms.",
+      "how": "The agent starts programs until the machine or the virtual machine stops answering.",
+      "fix": "Set a limit on every driver."
+    },
+    "WP144": {
+      "weak": "No source states a size limit for the workspace or the room's writable files.",
+      "how": "The agent fills the disk that the gateway's database and the logbook also use.",
+      "fix": "Set a quota on the storage, or use a separate disk."
+    },
+    "WP145": {
+      "weak": "No limit was found on how often or how much the agent may send to an allowed place.",
+      "how": "The agent sends unlimited requests or data to a place it is allowed to use, and runs up the bill.",
+      "fix": "Set quotas on the provider's side, and a spending limit on each key."
+    },
+    "WP146": {
+      "weak": "No driver checks a client certificate on the guard's channel to the room, though two documents still say one is checked.",
+      "how": "A reader who relies on those two documents assumes a certificate check that no driver has.",
+      "fix": "Rely on the stated design, not on those two driver documents."
+    },
+    "WP147": {
+      "weak": "No single stop-everything action was found; stopping means deleting each room or detaching each provider, which undoes nothing already sent.",
+      "how": "The time a person takes to work out how to stop a rogue agent is time the agent keeps.",
+      "fix": "Write a stop script, and rehearse it."
+    },
+    "WP148": {
+      "weak": "Every place the rulebook allows is a possible way for data to leave.",
+      "how": "The agent puts data into a request the rules allow.",
+      "fix": "Allow only the places the task needs."
+    },
+    "WP149": {
+      "weak": "By default, a rule-breaking request is only logged and sent on, with the provider key attached when its other checks pass.",
+      "how": "Every request rule on that place is advice only, and the agent's forbidden request goes through.",
+      "fix": "Set enforce mode on every allowed place."
+    },
+    "WP150": {
+      "weak": "In the default audit mode a matching block rule is only logged and the request goes through; blocking needs enforce mode.",
+      "how": "A person adds a block rule, sees it in the rulebook, and believes it blocks.",
+      "fix": "Set enforce mode on that place."
+    },
+    "WP151": {
+      "weak": "With no traffic type set for a place, any request is allowed and the place's finer rules have no effect.",
+      "how": "Once the connection is allowed, the agent sends any request or data to that place.",
+      "fix": "Set the place's traffic type to web requests, with specific rules."
+    },
+    "WP152": {
+      "weak": "On a place with no traffic type set, traffic that is neither web nor encrypted is passed on without inspection.",
+      "how": "The agent uses some other kind of traffic to the allowed place, and nothing looks inside.",
+      "fix": "Set a traffic type on every allowed place."
+    },
+    "WP153": {
+      "weak": "With raw connections allowed, only the name, port and program are checked; on shared services the name may reach other customers too.",
+      "how": "Anything can be sent over the allowed connection.",
+      "fix": "Use a traffic type the guard can inspect, where one exists."
+    },
+    "WP154": {
+      "weak": "Skipping encryption inspection turns off request checks and key swapping for that place; the guard passes the traffic on unseen.",
+      "how": "Anything can be sent to that place inside the encrypted stream.",
+      "fix": "Remove the skip setting."
+    },
+    "WP155": {
+      "weak": "With full access, requests are logged, but every kind of request to any path at that place is allowed.",
+      "how": "Any request to that place is allowed, including changes and deletions.",
+      "fix": "Write specific rules instead."
+    },
+    "WP156": {
+      "weak": "Full access together with audit mode is watching only.",
+      "how": "Nothing at that place is blocked.",
+      "fix": "Write specific rules, and set enforce mode."
+    },
+    "WP157": {
+      "weak": "Read-write access allows sending and changing data on every path, even where reading would do.",
+      "how": "The agent writes or uploads where it only needed to read.",
+      "fix": "Use read-only access, or specific rules."
+    },
+    "WP158": {
+      "weak": "Read-only access limits request types; it does not promise a read has no side effect, and the agent still picks the address.",
+      "how": "Data leaves inside the address of a read request, or a read triggers an action at the service.",
+      "fix": "Add rules on which paths and search terms are allowed."
+    },
+    "WP159": {
+      "weak": "Rules that allow any request type on any path match everything, the same as a wide preset.",
+      "how": "The place looks bound by rules but is open.",
+      "fix": "Name the request types and path beginnings allowed."
+    },
+    "WP160": {
+      "weak": "A wildcard place name allows name lookups for every matching name, which can open a channel for smuggling data out.",
+      "how": "Data is hidden in the name being looked up, or sent to any place under the pattern.",
+      "fix": "Use exact place names."
+    },
+    "WP161": {
+      "weak": "An address range with no place name, or a broad range, admits any name that points into the range.",
+      "how": "The agent reaches any name it can point into the range.",
+      "fix": "Give a place name plus the narrowest range."
+    },
+    "WP162": {
+      "weak": "An exact place name may reach whatever private addresses that name points to.",
+      "how": "Whoever controls the name's lookup answer points an allowed name at an internal service.",
+      "fix": "Add an allowed address range to every place."
+    },
+    "WP163": {
+      "weak": "A rule for the host's special internal name reaches services on the gateway's own machine; the documented local-model example is unencrypted.",
+      "how": "The agent talks to a service on the host that was never meant to face it.",
+      "fix": "Allow one port, the web traffic type and specific rules."
+    },
+    "WP164": {
+      "weak": "With this setting an outside proxy looks the name up again, so the allowed address range does not fix the final address.",
+      "how": "The address check passes on one answer, and the connection goes to another.",
+      "fix": "Leave it off where the address range matters."
+    },
+    "WP165": {
+      "weak": "Cluster control ports are blocked for exact names, addresses and ranges; the source does not say they are blocked for wildcard names.",
+      "how": "A wildcard place may name a cluster control port.",
+      "fix": "Never list these ports."
+    },
+    "WP166": {
+      "weak": "Well-known database and cache ports, and very high ports, are flagged for review, not blocked.",
+      "how": "A rule for such a port is written or approved, and the agent talks to a database directly.",
+      "fix": "Allow no direct database ports."
+    },
+    "WP167": {
+      "weak": "With this setting a place accepts encoded slashes in paths, which path rules must then match correctly.",
+      "how": "A path with an encoded slash is read one way by the rule and another way by the service.",
+      "fix": "Leave it off."
+    },
+    "WP168": {
+      "weak": "With this setting on a place, provider keys may travel on traffic OpenShell cannot inspect or swap.",
+      "how": "A place with a key attached is used with no request rules at all.",
+      "fix": "Leave it off."
+    },
+    "WP169": {
+      "weak": "With this setting, the real key is put into request contents wherever the placeholder appears in them.",
+      "how": "The agent puts the placeholder in a field the service stores or shows, and the real key lands there.",
+      "fix": "Leave it off unless the service requires it."
+    },
+    "WP170": {
+      "weak": "With this setting, the real key is put into the live-connection text messages the client sends.",
+      "how": "The agent puts the placeholder in a message the service stores or passes on.",
+      "fix": "Leave it off unless the service requires it."
+    },
+    "WP175": {
+      "weak": "The room does not clean what a program prints, and an error message can contain a key.",
+      "how": "A secret printed by a tool is read by the agent, or ends up in a log somebody shares.",
+      "fix": "Keep real secrets out of the room altogether."
+    },
+    "WP176": {
+      "weak": "Cookies, replies, some request contents and binary live-connection messages never get the placeholder swapped for the key.",
+      "how": "A client that needs its key there does not work, and the person hands it the real key as a plain setting instead.",
+      "fix": "Change the client, not the protection."
+    },
+    "WP177": {
+      "weak": "The room's guard, next to the agent, holds the real key; in the experimental shared mode one guard holds many rooms' keys.",
+      "how": "A flaw in the guard that the agent can reach gives up real keys.",
+      "fix": "Keep the guard image current, and prefer short-lived keys the gateway issues."
+    },
+    "WP178": {
+      "weak": "Detaching a provider does not remove placeholders from running programs or undo requests already sent.",
+      "how": "What was sent before the detach stays sent.",
+      "fix": "Also replace the key at the provider."
+    },
+    "WP179": {
+      "weak": "Running programs can keep using a replaced key for a time, so 'ready' does not mean the old key can be retired.",
+      "how": "The old key stays in use, and so stays valid at the provider, longer than the person thinks.",
+      "fix": "Restart the programs, and cancel the old key at the provider."
+    },
+    "WP180": {
+      "weak": "A room started before the place-binding release may have received real key values.",
+      "how": "Real keys are still inside an old room or its saved workspace.",
+      "fix": "Replace every stored key after the upgrade, and recreate the rooms."
+    },
+    "WP181": {
+      "weak": "For stored and outside keys the gateway issues nothing new; a key lives until a person or outside program replaces it.",
+      "how": "A long-lived key that leaks once stays useful.",
+      "fix": "Use a key type the gateway refreshes."
+    },
+    "WP182": {
+      "weak": "For Amazon Web Services, the guard signs any allowed request with the provider's real keys.",
+      "how": "Every call the place's rules allow is made with the role's full permissions.",
+      "fix": "Use a narrow role, and enforce mode with specific rules."
+    },
+    "WP183": {
+      "weak": "Attaching a provider adds network rules by itself: its places and programs join the room's rulebook.",
+      "how": "One attach command gives the room a new place and a key for it.",
+      "fix": "Attach a provider only for the task that needs it, and detach it afterwards."
+    },
+    "WP184": {
+      "weak": "Under a global rulebook, provider rules are not added, so the provider's place must be added to the global rulebook by hand.",
+      "how": "The hand-written entry is wider than the profile's own, or has no request rules.",
+      "fix": "Copy the profile's rules exactly."
+    },
+    "WP185": {
+      "weak": "Middleware on the old web hooks still receives the headers that carry a placeholder.",
+      "how": "A middleware on the old hooks sees which keys are in use and where.",
+      "fix": "Use the newer hooks."
+    },
+    "WP186": {
+      "weak": "With this setting, when a middleware fails, traffic goes through without it.",
+      "how": "The agent makes the middleware fail or time out, and its traffic passes unchecked.",
+      "fix": "Set middleware failures to block traffic."
+    },
+    "WP187": {
+      "weak": "Size caps apply to some middleware checks, and for those no source says whether larger content is blocked or passed unchecked.",
+      "how": "Content above a capped check's limit may pass unchecked, or may be blocked; the audit does not say which.",
+      "fix": "Prefer middleware on the web hooks, which take any size, and cap request size in the rules where possible."
+    },
+    "WP188": {
+      "weak": "Middleware cannot see several kinds of traffic, including places that skip encryption inspection, raw connections, and compressed or partial replies.",
+      "how": "Content travels in one of those forms, and no middleware reads it.",
+      "fix": "Do not rely on middleware to catch leaks."
+    },
+    "WP189": {
+      "weak": "Binary live-connection messages, and every message from the server, are not inspected by rules or by middleware.",
+      "how": "Data leaves in binary messages, and instructions arrive in server messages.",
+      "fix": "Avoid live-connection places for untrusted services."
+    },
+    "WP190": {
+      "weak": "The built-in pattern filter is a demonstration: it replaces one fixed key pattern and cannot be configured.",
+      "how": "A person lists it and believes secrets are being filtered.",
+      "fix": "Do not count it as a control."
+    },
+    "WP191": {
+      "weak": "For remote-call traffic, only the method name is checked; its inputs are not.",
+      "how": "An allowed method is called with any inputs.",
+      "fix": "Allow only methods that are harmless with any inputs."
+    },
+    "WP192": {
+      "weak": "Pre-registered GraphQL queries are trusted by their id, and the register is a list somebody wrote.",
+      "how": "A query placed in the register runs without its contents being checked each time.",
+      "fix": "Keep the deny setting, or review the register like a rulebook."
+    },
+    "WP193": {
+      "weak": "Tool inputs sent to a tool server are not checked, and allowing a method does not show the tool only reads.",
+      "how": "The agent calls an allowed tool with harmful inputs.",
+      "fix": "Allow only tools that are safe with any inputs."
+    },
+    "WP194": {
+      "weak": "Replies and other messages from a tool server are not inspected.",
+      "how": "A tool's answer carries instructions the agent then follows.",
+      "fix": "Treat every tool result as untrusted input."
+    },
+    "WP195": {
+      "weak": "Only when this option is on (off by default): every tool on a tool server can be called, with no rules needed.",
+      "how": "The agent uses any tool the server offers, including ones added later.",
+      "fix": "Name the allowed tools."
+    },
+    "WP196": {
+      "weak": "With this setting off, tool names no longer have to match the safe pattern.",
+      "how": "A tool name with unusual characters is matched one way by the rule and another way by the server.",
+      "fix": "Leave strict tool names on."
+    },
+    "WP197": {
+      "weak": "Leaving out the tool-server traffic type, the docs' workaround for an older client, lets its traffic through with no tool checks.",
+      "how": "Any method and tool can be called.",
+      "fix": "Upgrade the client, and keep the tool-server traffic type set."
+    },
+    "WP198": {
+      "weak": "Headers that describe tool inputs are passed on without being compared with the tool inputs themselves.",
+      "how": "The headers say one thing and the content another, and a server that trusts the headers is misled.",
+      "fix": "Use servers that ignore those headers."
+    },
+    "WP199": {
+      "weak": "The checks on tool-server requests are basic type checks, not full validation.",
+      "how": "A request a strict check would refuse reaches the server.",
+      "fix": "Validate requests at the server."
+    },
+    "WP200": {
+      "weak": "Nothing filters model requests specially any more: the agent chooses the model and the request, and only the general checks apply.",
+      "how": "The prompt itself carries data out to the model provider, and the answer comes back unchecked.",
+      "fix": "Use a model account with nothing else behind it, and a reply middleware if content must be checked."
+    },
+    "WP201": {
+      "weak": "The rulebook decides where requests may go; it does not look at what allowed services send back.",
+      "how": "A page, file, issue or answer carries instructions, and the model cannot reliably tell them from its task.",
+      "fix": "Use fewer sources, and treat all fetched content as hostile."
+    },
+    "WP202": {
+      "weak": "Gateway sign-in for routes into a room's services is off unless a setting turns it on.",
+      "how": "Whoever can reach such a route talks to the service in the room, and so to the agent, without signing in.",
+      "fix": "Turn that setting on."
+    },
+    "WP203": {
+      "weak": "With the rule advisor on, the agent can read the rulebook in force and its own recent refusals.",
+      "how": "The agent learns which ways out exist and which were refused, and shapes its next attempt.",
+      "fix": "Leave the advisor off where rule proposals are not needed."
+    },
+    "WP204": {
+      "weak": "Files the agent writes are later opened, built or run by a person or tool outside the room.",
+      "how": "The agent writes a hook, settings file or build script that runs with the person's rights when used on the host.",
+      "fix": "Review what comes out, and never run it on the host unread."
+    },
+    "WP205": {
+      "weak": "A message between agents is ordinary traffic under the rules; nothing checks what it means or who really wrote it.",
+      "how": "One hijacked agent passes instructions to another through an allowed place.",
+      "fix": "Treat another agent's message as untrusted input."
+    },
+    "WP206": {
+      "weak": "With the rule advisor on, the agent writes its own requests for more access.",
+      "how": "The agent drafts a rule that reads as reasonable and serves the attacker.",
+      "fix": "Leave the advisor off unless proposals are needed."
+    },
+    "WP207": {
+      "weak": "OpenShell drafts a rule from every blocked connection, advisor or not, and such drafts put no limit on request types or paths.",
+      "how": "The agent tries blocked places on purpose, and each becomes a ready-made rule with no request filter, one approval away.",
+      "fix": "Reject these drafts, and write the narrow rule by hand."
+    },
+    "WP208": {
+      "weak": "Approving a place widens the running room's rulebook for good; the change survives restarts.",
+      "how": "Access granted for one task stays for every later task, and for every later hijack.",
+      "fix": "Review approved rules on a schedule, and remove them."
+    },
+    "WP209": {
+      "weak": "What is applied is the rule the gateway shows, not the agent's description of it; several proposal fields are ignored.",
+      "how": "The agent's text describes a narrow need, while the rule the person approves is wider.",
+      "fix": "Review only the rule as the gateway shows it."
+    },
+    "WP210": {
+      "weak": "One of the three rules the in-room guide gives the agent has no check behind it in the code read.",
+      "how": "A hijacked agent ignores the guide and proposes what it forbids.",
+      "fix": "Do not count the guide as a control."
+    },
+    "WP211": {
+      "weak": "Only in automatic approval mode (manual by default): proposals with no risk flag, including new public places, are approved with nobody looking.",
+      "how": "The agent asks, or simply tries a blocked place, and the rule is approved for it.",
+      "fix": "Keep approval mode on manual."
+    },
+    "WP212": {
+      "weak": "In automatic approval mode, a public place on an ordinary port with no provider key raises no flag.",
+      "how": "The agent asks for a place the attacker controls, and it becomes a way out with nobody looking.",
+      "fix": "Keep approval mode on manual."
+    },
+    "WP213": {
+      "weak": "One option at creation puts a single room into automatic approval.",
+      "how": "A room is created the convenient way, and stays that way.",
+      "fix": "Never pass that option."
+    },
+    "WP214": {
+      "weak": "One command approves every pending rule except stale, conflicting or flagged-destination ones; a rule-checker finding alone stops nothing.",
+      "how": "A person clears a long list in one go, and the one harmful rule goes through with the rest.",
+      "fix": "Approve one rule at a time."
+    },
+    "WP215": {
+      "weak": "An extra option on bulk approval also approves the proposals whose destinations OpenShell flagged.",
+      "how": "The person switches off the only safeguard a bulk approval has for risky places.",
+      "fix": "Never use that option."
+    },
+    "WP216": {
+      "weak": "A flood of requests leads a reviewer to approve in a hurry.",
+      "how": "The agent causes many refusals and proposals, and the person stops reading them.",
+      "fix": "Cap proposals per day, and reject by default when the list is long."
+    },
+    "WP217": {
+      "weak": "A person who trusts the agent approves its recommendation without checking it independently.",
+      "how": "Every proposal is approved, so the approval step is no control at all.",
+      "fix": "Have a second reader for anything that adds a place or a way to write."
+    },
+    "WP218": {
+      "weak": "The reason for a rejection, and the findings, are sent back to the agent.",
+      "how": "The agent learns why it was refused, and words its next proposal to pass.",
+      "fix": "Give short reasons, and watch for a refused request that returns reworded."
+    },
+    "WP219": {
+      "weak": "One command clears all pending rules.",
+      "how": "The list of what the agent tried to reach is wiped before anyone reads it.",
+      "fix": "Export the records before clearing."
+    },
+    "WP220": {
+      "weak": "The agent, or someone using it, explains convincingly why it needs a new place, write access or a wildcard.",
+      "how": "The person edits the rulebook themselves, so no proposal risk check ever sees the change.",
+      "fix": "Change rules only through reviewed version control, and run the rule checker against a boundary file."
+    },
+    "WP221": {
+      "weak": "The agent prints a command or a setting, and the person runs it on the host with their own rights.",
+      "how": "The person performs the final action, which also hides the agent's part from the record.",
+      "fix": "Read every word of anything that came out of the room before running it."
+    },
+    "WP222": {
+      "weak": "One command by any administrator replaces or widens a running room's rulebook, and any valid rulebook is accepted.",
+      "how": "The intruder widens the rulebook, and the agent uses it at once.",
+      "fix": "Raise an alert on any rulebook change your written setup does not explain."
+    },
+    "WP223": {
+      "weak": "A passing format check does not cover providers, middleware, image or driver, and does not show the rulebook is safe.",
+      "how": "'Format check passed' is read as 'the rulebook is fine'.",
+      "fix": "Treat the format check as a spelling check only."
+    },
+    "WP224": {
+      "weak": "A rule-checker pass only means nothing exceeds the boundary in the checked parts, not that the rulebook is narrow, safe or enforced.",
+      "how": "'The rule checker passed' is read as 'the system is safe'.",
+      "fix": "State that limit beside every result."
+    },
+    "WP225": {
+      "weak": "The rule checker cannot judge several rule types, including audit-mode web rules, tool-server rules and middleware, and answers 'unsupported'.",
+      "how": "On a setup with audit-mode or tool-server rules the checker can say nothing, and that non-answer is taken for a pass.",
+      "fix": "Show 'unsupported' as unknown, never as sound."
+    },
+    "WP226": {
+      "weak": "The boundary the rule checker tests against is an ordinary rulebook a person writes.",
+      "how": "A wide boundary makes every candidate pass.",
+      "fix": "Keep the boundary in version control, and review it like a rulebook."
+    },
+    "WP227": {
+      "weak": "The rule checker does not add provider rules by itself.",
+      "how": "The base rulebook is checked and passes, while the rules providers add are never looked at.",
+      "fix": "Always check the rulebook actually in force."
+    },
+    "WP228": {
+      "weak": "Above 1,024 network rules or 4,096 places, or past its time limit, the rule checker returns 'inconclusive'.",
+      "how": "A large rulebook cannot be proven, and is used anyway.",
+      "fix": "Keep rulebooks smaller."
+    },
+    "WP229": {
+      "weak": "A gateway add-on that screens orders sits inside the gateway's trust and can allow, refuse or change selected writes.",
+      "how": "A malicious or broken-into add-on rewrites a room creation, a settings change or an approval on its way in.",
+      "fix": "Use no add-ons, or only ones you run yourself."
+    },
+    "WP230": {
+      "weak": "By default, a gateway add-on's own description decides which calls it handles.",
+      "how": "An add-on adds itself to more calls than the operator intended.",
+      "fix": "Give the add-on an allow-list or an exact list of calls."
+    },
+    "WP231": {
+      "weak": "With this setting, a failed gateway add-on is skipped and the call carries on.",
+      "how": "Whoever can make the add-on fail gets calls past the check it was there to make.",
+      "fix": "Set add-on failures to block the call."
+    },
+    "WP232": {
+      "weak": "With this setting, the gateway talks to its add-on unencrypted and without a credential.",
+      "how": "Something on the path reads or answers the gateway's calls to the add-on.",
+      "fix": "Use encryption to the add-on."
+    },
+    "WP233": {
+      "weak": "No self-update, no check for newer releases and no advisory check was found in the command-line tool or the gateway.",
+      "how": "The install falls behind, and nothing in the product says so.",
+      "fix": "Run the Inspector's version check on a schedule."
+    },
+    "WP234": {
+      "weak": "Only on Kubernetes with the chart: after an upgrade, running rooms keep the old guard and runtime until they stop.",
+      "how": "A long-lived room goes on running the older guard after the operator upgraded.",
+      "fix": "Stop and start every room after a chart upgrade."
+    },
+    "WP235": {
+      "weak": "Docker and Podman refresh the guard's moving labels before each use, and on Docker a failed refresh quietly uses the local copy.",
+      "how": "The guard changes between two room starts with no decision by the operator, or an old guard quietly keeps running.",
+      "fix": "Pin both images by fingerprint."
+    },
+    "WP236": {
+      "weak": "Only where in-place image updates are switched on: a failed update is not undone, and the last resort deletes the stored workspace.",
+      "how": "A failed or half-done update leaves a room blocked until repair succeeds, or ends with its workspace lost.",
+      "fix": "Build a new room instead of updating in place, and save work in version control first."
+    },
+    "WP237": {
+      "weak": "Places approved by the operator do not survive recreating a room.",
+      "how": "Rebuilding to take a patch throws away working access, so people put off patching or approve everything again at once.",
+      "fix": "Keep the wanted rules in your written setup's rulebook, so a rebuild loses nothing."
+    },
+    "WP238": {
+      "weak": "Deleting a room removes its state and approvals, and on Docker the workspace is lost with the container by default.",
+      "how": "People keep an old, unpatched room alive because rebuilding loses their work.",
+      "fix": "Keep work in version control, outside the room."
+    },
+    "WP239": {
+      "weak": "An image pinned by fingerprint never gets a newer, fixed image until someone changes the pin by hand.",
+      "how": "Once pins are in place and Upkeep stalls, with the approver away or proposals piling up, every pinned part stays vulnerable.",
+      "fix": "Have the Inspector flag every pin older than a set age."
+    },
+    "WP240": {
+      "weak": "No in-place downgrade is documented, and the only documented way back, uninstall and reinstall, deletes the local gateway state.",
+      "how": "A bad release is backed out only by losing the gateway's database and stored keys, unless backed up first, or it stays.",
+      "fix": "Back up the state folder, keep the previous package file, and rehearse uninstalling and reinstalling."
+    },
+    "WP241": {
+      "weak": "The docs give no way to roll back a Kubernetes chart release.",
+      "how": "A bad chart version stays in place.",
+      "fix": "Rehearse a rollback in a test cluster."
+    },
+    "WP242": {
+      "weak": "For a gateway run directly in Docker the docs give no upgrade or rollback steps, and examples use the moving 'latest' label.",
+      "how": "The previous image may no longer be known by name.",
+      "fix": "Write down every image's fingerprint."
+    },
+    "WP243": {
+      "weak": "The gateway upgrades its database at start with no way down; the documented way back is a prior backup, without restore steps.",
+      "how": "Nothing says what an older gateway does with an upgraded database, and without a prior backup there is no documented way back.",
+      "fix": "Back up the database and its key before every upgrade."
+    },
+    "WP244": {
+      "weak": "There is no general way to downgrade the gateway, only single cases where going back is unsupported, refused or unsafe.",
+      "how": "A hurried downgrade leaves a gateway that will not start, or one that has quietly dropped a check.",
+      "fix": "Rehearse on a copy, and keep the old settings file with the old version."
+    },
+    "WP245": {
+      "weak": "No table says which command-line tool and gateway versions work together; the docs say to keep every part on one release.",
+      "how": "After a partial rollback the halves do not match: fields are silently dropped, or saved remote-shell entries stop connecting.",
+      "fix": "Move the tool and the gateway together."
+    },
+    "WP246": {
+      "weak": "There is no rollback command; resubmitting an old rulebook restores only the rulebook, and can be refused on a running room.",
+      "how": "After an intrusion the rulebook is put back, and the attached provider or the global rulebook is forgotten.",
+      "fix": "Keep all of them in your written setup, and restore from it."
+    },
+    "WP247": {
+      "weak": "No documented way to roll back the Windows Linux kernel was found.",
+      "how": "A bad kernel update cannot be undone by any known step.",
+      "fix": "Keep the previous installer for Windows' Linux layer."
+    },
+    "WP248": {
+      "weak": "Moving containerd's settings file to the newest format limits which older versions can read it.",
+      "how": "A rollback fails on a settings file the old version cannot read.",
+      "fix": "Do not move the settings file to the new format until rollback is no longer wanted."
+    },
+    "WP249": {
+      "weak": "No source gives a rollback step for the Docker engine or runc.",
+      "how": "A bad engine update stays in place.",
+      "fix": "Keep the previous packages, and rehearse going back."
+    },
+    "WP250": {
+      "weak": "The Kubernetes room controller comes from an upstream file, and no rollback step was found.",
+      "how": "A bad controller version stays in place.",
+      "fix": "Keep the previous controller file."
+    },
+    "WP251": {
+      "weak": "During a rolling upgrade old and new gateways run together, and changes can be slower or briefly fail.",
+      "how": "A change made in that window may fail without the person noticing.",
+      "fix": "Make no rule changes during an upgrade, and with a Postgres database raise its connection limit first."
+    },
+    "WP252": {
+      "weak": "The database's only documented way back is a backup, with no restore steps, and stored keys are unreadable without its key.",
+      "how": "The day a rollback is needed, the backup is missing, old, or lacks the key.",
+      "fix": "Test a restore on a schedule, and record each test in your setup's history."
+    },
+    "WP253": {
+      "weak": "A hijacked agent can write an update proposal that names an older, flawed version.",
+      "how": "The proposal reads like an update, the person approves, and the system now runs a version with a known flaw.",
+      "fix": "Refuse any proposal that lowers a version unless a person started it."
+    },
+    "WP254": {
+      "weak": "A proposal can name a package or download source that differs by a few characters from the real one.",
+      "how": "The person approves what looks like the usual update, and a stranger's package is installed.",
+      "fix": "Let only a person change names and sources, in a separate change."
+    },
+    "WP255": {
+      "weak": "A release can be genuine, newer and from the right place, yet malicious for hours or days before anyone knows.",
+      "how": "Upkeep proposes it promptly, the Inspector finds nothing against it, and the person approves.",
+      "fix": "Wait a set time before proposing any new release, and check its build record where one is published."
+    },
+    "WP256": {
+      "weak": "The agent writes the risk and rollback text itself, and the person reads the agent's words.",
+      "how": "The text plays a risky change down or a harmless one up, and the person decides on the text.",
+      "fix": "Show the approver the Inspector's facts first, then the agent's text, marked as the agent's."
+    },
+    "WP257": {
+      "weak": "A hijacked agent can report that nothing needs patching.",
+      "how": "No proposal arrives, and the person takes that for good news.",
+      "fix": "Never show 'no proposal' as 'up to date'."
+    },
+    "WP258": {
+      "weak": "Upkeep's narrow read-only rule for advisory lookups is still an allowed place, and the agent chooses what text the lookups carry.",
+      "how": "The agent puts data into a search or a request sent to the advisory site.",
+      "fix": "Have the Inspector fetch the advisory lists outside the room, and hand the agent a file."
+    },
+    "WP259": {
+      "weak": "Advisory text is written by strangers and read by the agent.",
+      "how": "A crafted advisory or package description carries instructions, and the agent's next proposal serves them.",
+      "fix": "Give the agent only fixed fields, such as id, affected range and fixed version, not free text."
+    },
+    "WP260": {
+      "weak": "Many small update proposals arrive at once.",
+      "how": "The person approves them in bulk, and one of them is the harmful one.",
+      "fix": "Cap proposals, group them by part, and approve each part separately."
+    },
+    "WP261": {
+      "weak": "Your written setup is the one place that says what runs, and a harmful change to it can be a few characters.",
+      "how": "A proposed change swaps a fingerprint, an image store or a rule line, and the reviewer does not notice.",
+      "fix": "Require review, and have the Inspector check every change to the setup, whoever made it."
+    },
+    "WP262": {
+      "weak": "If the agent can reach or write the repository holding your setup, the thing contained can change what contains it.",
+      "how": "The agent edits the setup, the rulebook or the Inspector's code, and saves it.",
+      "fix": "Never share that repository into the room, and keep any code-host key read-only and without access to it."
+    },
+    "WP263": {
+      "weak": "The setup's version history is a record of every change only while nobody rewrites it.",
+      "how": "A forced rewrite removes the line to roll back to, or the evidence of who changed what.",
+      "fix": "Forbid forced rewrites, sign changes, and keep a second copy the user cannot rewrite."
+    },
+    "WP264": {
+      "weak": "The script that applies an approved update runs outside the room, with control of the engine and an administrator sign-in.",
+      "how": "Anything that steers the script, such as a proposal field, a file name or a fetched image, acts with those rights.",
+      "fix": "Run it under its own account, and feed it only fields the Inspector has worked out again."
+    },
+    "WP265": {
+      "weak": "The proposal is text the agent wrote, and the apply script reads it.",
+      "how": "A crafted version, name or path in the proposal is treated as part of a command.",
+      "fix": "Apply from the setup change a person approved, never from the proposal text."
+    },
+    "WP266": {
+      "weak": "Fetching an image by fingerprint protects only if the fingerprint did not come from the agent.",
+      "how": "The proposal carries the fingerprint of a different image under the right name.",
+      "fix": "Have the script use the fingerprint the Inspector found."
+    },
+    "WP267": {
+      "weak": "A new room built for an update gets the old workspace.",
+      "how": "Whatever a hijacked run left in the workspace is waiting for the updated agent.",
+      "fix": "Give the new room a clean workspace from version control."
+    },
+    "WP268": {
+      "weak": "Rolling back returns to the flawed version, and after a database upgrade the gateway can only go back through a pre-upgrade backup.",
+      "how": "A rollback is triggered or provoked, and the system returns to the flawed state, or cannot return.",
+      "fix": "Mark every rollback as temporary with a date, and test it for each part."
+    },
+    "WP269": {
+      "weak": "Upkeep's script runs the Inspector against the new room, then switches over.",
+      "how": "A check that could not run comes back 'unknown', and the script carries on as if it had passed.",
+      "fix": "Switch over only when a named list of checks all report 'sound'."
+    },
+    "WP270": {
+      "weak": "With one machine there is no small first group to try an update on.",
+      "how": "A bad update is on the only system the moment it is applied.",
+      "fix": "Keep the old room stopped, not deleted, until the new one has run a while."
+    },
+    "WP271": {
+      "weak": "The docs say in three places that neither the local files nor the gateway's stream is a complete logbook.",
+      "how": "An action leaves no lasting record, and afterwards nobody can show what happened.",
+      "fix": "Export the logbook to a collector that neither the agent nor the administrator can change."
+    },
+    "WP272": {
+      "weak": "One tutorial says exporting events to a security monitoring service records every request; the logging pages contradict this.",
+      "how": "A person turns export on and believes nothing can be missing.",
+      "fix": "Say 'best effort' wherever export is described."
+    },
+    "WP273": {
+      "weak": "The gateway keeps 2,000 recent lines per room, in memory only, lost on restart or when the room is deleted.",
+      "how": "Enough events, a gateway restart or deleting the room wipes the record.",
+      "fix": "Export the logbook, and keep rooms until their record is safe."
+    },
+    "WP274": {
+      "weak": "On Docker and Podman the guard's log files sit in temporary memory, lost when the room stops; only three days are kept.",
+      "how": "Stopping or crashing the room destroys its own file record.",
+      "fix": "Export the logbook while the room runs."
+    },
+    "WP275": {
+      "weak": "On Kubernetes the guard's log files sit in temporary storage, removed with the guard's container, with no size limit.",
+      "how": "The record goes with the container.",
+      "fix": "Export the logbook."
+    },
+    "WP277": {
+      "weak": "OpenShell sets up no log collector, and on Docker the live log files cannot be copied out.",
+      "how": "With no collector nothing leaves the machine, so losing the machine loses the record.",
+      "fix": "Set up export on day one."
+    },
+    "WP278": {
+      "weak": "Every log writer and queue drops events when full, and some failed writes are never retried.",
+      "how": "Under load, events are lost without the agent doing anything unusual.",
+      "fix": "Alert on any loss counter above zero."
+    },
+    "WP280": {
+      "weak": "Records lost at shutdown leave no gap marker; the gateway gets five seconds to finish writing, without forcing it to disk.",
+      "how": "The last events before a stop vanish, with no sign that they existed.",
+      "fix": "Treat the end of every record as incomplete."
+    },
+    "WP281": {
+      "weak": "The full detailed log, the gateway's record file and the telemetry export are each off by default, and switch on separately.",
+      "how": "A default install keeps only short one-line summaries, in stores that do not last.",
+      "fix": "Turn on all three."
+    },
+    "WP282": {
+      "weak": "The short summary line does not show which rulebook version was in force, so a decision cannot be tied to it.",
+      "how": "A rulebook is widened, used and put back, and the lines do not show which rulebook allowed what.",
+      "fix": "Turn on the full detailed log."
+    },
+    "WP283": {
+      "weak": "The rulebook version counter restarts at zero with each guard start, and also moves for reasons other than rule changes.",
+      "how": "After a restart, the same number means a different rulebook.",
+      "fix": "Match records by the rulebook's fingerprint and the guard's start time."
+    },
+    "WP284": {
+      "weak": "If the guard cannot open its log folder, it writes no log files at all, even with the full log switched on.",
+      "how": "A full or broken log folder silently removes the file record.",
+      "fix": "Alert when the log files are missing."
+    },
+    "WP288": {
+      "weak": "The room's security event lines share an output channel with the agent's own output, where the agent can print anything.",
+      "how": "The agent prints a line that looks like a security event, such as a folder rules 'applied' line.",
+      "fix": "Never take an event-looking line in the agent's output as proof."
+    },
+    "WP289": {
+      "weak": "Folder-rule events appear only in the agent container's own log, and only when its filter allows, not in the guard's records.",
+      "how": "A skipped folder rule is reported where nobody looks.",
+      "fix": "Have the Inspector read that log after every start."
+    },
+    "WP290": {
+      "weak": "Whether a refused file access leaves any record is not stated in the docs searched.",
+      "how": "The agent probes the folders for a way out, and no record shows the probing.",
+      "fix": "Assume there is no record, and rely on the rule, not on seeing attempts."
+    },
+    "WP291": {
+      "weak": "What is typed into, or printed by, run commands and remote shell sessions is not recorded.",
+      "how": "A person or intruder works in the room by hand, and no record shows what they did.",
+      "fix": "Export the gateway's records, and avoid hands-on sessions."
+    },
+    "WP292": {
+      "weak": "By default, the record shows that a command was run in the room, not what it was.",
+      "how": "The intruder's commands are not in the record.",
+      "fix": "Turn command recording on if commands never hold secrets."
+    },
+    "WP293": {
+      "weak": "With command recording on, the first 32 parts of every command are written down, and they can hold secrets.",
+      "how": "Anyone who can read the records reads the secrets.",
+      "fix": "Keep secrets out of commands."
+    },
+    "WP294": {
+      "weak": "By default, the record shows that a setting changed, not what it was set to.",
+      "how": "A switch to automatic approval shows only as 'a setting changed'.",
+      "fix": "Turn setting-value recording on."
+    },
+    "WP296": {
+      "weak": "The agent's own output is kept by the container engine's rules, not OpenShell's, and the logs command does not include it.",
+      "how": "What the agent said it was doing is rotated away or removed with the container.",
+      "fix": "Set an engine log setting that keeps output, or export it."
+    },
+    "WP297": {
+      "weak": "Rule events are logged as information whatever their severity, so a warnings filter hides refusals; only 200 lines show by default.",
+      "how": "A person filters for problems and sees none.",
+      "fix": "Never filter by level when looking for refusals."
+    },
+    "WP298": {
+      "weak": "A record that nobody reads, and that raises no alert, stops nothing.",
+      "how": "Audit-mode breaches, refusals and rulebook changes scroll past for weeks.",
+      "fix": "Have the Inspector send a short daily summary: breaches, new rulebook versions, new approvals."
+    },
+    "WP299": {
+      "weak": "The docs' example log lines disagree with each other and with the code, and their age cannot be told from them.",
+      "how": "An alert written from the docs does not match the lines a live system writes, so it never fires.",
+      "fix": "Build alerts from lines captured on your own system."
+    },
+    "WP301": {
+      "weak": "The gateway's figures page is unencrypted with no sign-in unless set up, and the Kubernetes chart turns it on by default.",
+      "how": "Anyone who reaches the port reads request counts, readiness and capacity figures.",
+      "fix": "Keep it private or require client certificates; two docs pages disagree on switching it off under the chart."
+    },
+    "WP302": {
+      "weak": "When on, every program in the room can send trace data of its own making to the operator's collector.",
+      "how": "The agent fills the collector with misleading traces, or uses it, often an outside service, as a place to put data.",
+      "fix": "Leave it off, or send agent traces to a separate store."
+    },
+    "WP303": {
+      "weak": "Anonymous usage reporting is on by default, and sends categories and counts to the vendor.",
+      "how": "Facts about how the install is used leave the machine without the operator choosing it.",
+      "fix": "Turn it off."
+    },
+    "WP304": {
+      "weak": "An Inspector report is a file the agent cannot write, by design, but the user's own account can.",
+      "how": "A report is edited to turn 'weak' into 'sound', or old reports are deleted.",
+      "fix": "Write reports where your everyday account cannot change them, and chain each report's fingerprint into the next."
+    },
+    "WP305": {
+      "weak": "An Inspector report maps every weak point of one real machine.",
+      "how": "Whoever reads a report knows exactly where to push.",
+      "fix": "Guard reports like keys, and never put them in a public repository."
+    },
+    "WP306": {
+      "weak": "The page reads a report in the browser, and a report holds names that came from the agent's side.",
+      "how": "A crafted name in a report, or a crafted report handed to the reader, runs as script in the page or misleads.",
+      "fix": "Show report text only as plain text, and check the report's shape first."
+    },
+    "WP307": {
+      "weak": "'Sound' on every line is read as 'safe'.",
+      "how": "Checks that could not run, and things nobody covers or can check, all disappear behind the green.",
+      "fix": "Print the counts of 'unknown' and 'cannot be checked' above the results, every time."
+    },
+    "WP308": {
+      "weak": "With telemetry log export on, every guard sends events straight to the collector and holds the collector's address and credentials.",
+      "how": "A guard taken over can write to the collector as itself, or the collector is unreachable and records are dropped.",
+      "fix": "Use a collector that only accepts writes, with one credential for each source."
+    },
+    "WP309": {
+      "weak": "The Inspector is one program under one account; if broken into it reports 'sound' everywhere, and nothing in the design checks it.",
+      "how": "The attacker changes the Inspector or its data first, then everything else.",
+      "fix": "Plant weaknesses it must find on every run, and compare its code fingerprint from a second machine."
+    },
+    "WP310": {
+      "weak": "The Inspector's code and settings live in the same repository and under the same account as everything else.",
+      "how": "If the repository is ever in a workspace or behind a writable key, the agent edits a check to always pass.",
+      "fix": "Let a separate account own the Inspector, with its files read-only to your everyday account."
+    },
+    "WP311": {
+      "weak": "On a local gateway there is no read-only role, so the Inspector signs in as a full administrator.",
+      "how": "The read-only checker holds an administrator certificate, and so does anything that takes over the checker or its scanner.",
+      "fix": "Read settings files directly where possible; on a team gateway, give it the smallest single sign-on role."
+    },
+    "WP312": {
+      "weak": "Reading the engine's version and containers means opening its control point, which accepts every command, not only reads.",
+      "how": "A broken-into Inspector or scanner uses the same control point to start a container of its own.",
+      "fix": "Read through a filter that allows only reads, or have a trusted helper write the facts to a file."
+    },
+    "WP313": {
+      "weak": "Checks run at intervals, so anything can change and revert between runs, and a schedule inside a stopped distribution never runs.",
+      "how": "A setting is weakened after one run and restored before the next, or the schedule stops and nobody misses the report.",
+      "fix": "Treat a missing or late report as a finding, and record setting changes from the gateway's own events."
+    },
+    "WP314": {
+      "weak": "Most facts the Inspector checks are what the gateway says about itself.",
+      "how": "A replaced or reconfigured gateway answers what the checker wants to hear.",
+      "fix": "Use two sources for every fact, the file and the running answer, and treat a difference as a finding."
+    },
+    "WP315": {
+      "weak": "The approval mode and the rule advisor are changed by command and do not appear in the gateway's settings file.",
+      "how": "A checker that reads only files reports the default approval mode while it is automatic.",
+      "fix": "Have the Inspector read both, and say which it used."
+    },
+    "WP316": {
+      "weak": "The rulebook a room enforces is its base rulebook plus what attached providers add.",
+      "how": "A checker that reads only the base rulebook, or your setup's file, misses places a provider opened.",
+      "fix": "Always check the rulebook in force, room by room."
+    },
+    "WP317": {
+      "weak": "This list of weak points was written against one release, 0.1.12, and stable releases come out about weekly.",
+      "how": "A later release adds a setting the list does not know; the report has no line for it, and silence reads as 'sound'.",
+      "fix": "Have the Inspector report the whole settings section as unknown when the list is older than the product."
+    },
+    "WP318": {
+      "weak": "Checks for Podman, microVM and Kubernetes were written from the docs and never run on such a system.",
+      "how": "A check that reads the wrong setting reports 'sound' on a system it was never tried on.",
+      "fix": "Report untested checks as unknown until they have run on that driver."
+    },
+    "WP319": {
+      "weak": "The page's facts are for 0.1.12, and the test machine runs 0.1.2.",
+      "how": "A reader on an older release assumes protections that arrived later, such as required sign-in and place-bound placeholders.",
+      "fix": "The page asks for your version first, and greys out what does not apply."
+    },
+    "WP320": {
+      "weak": "A clear picture of layers is persuasive, but it describes the design; it does not test your system.",
+      "how": "The reader runs an agent with real keys on the strength of the picture.",
+      "fix": "Every diagram carries a note: this is the design, and your report says what your system does."
+    },
+    "WP321": {
+      "weak": "Your six answers live in the page's address, so a setup can be shared as a link.",
+      "how": "Anyone who sees the link learns your driver, sign-in method, what the agent reaches and whether anyone audits it.",
+      "fix": "Keep answers in the part of the address never sent to servers, and warn before copying the link."
+    },
+    "WP322": {
+      "weak": "A link to the page can arrive with answers already chosen.",
+      "how": "The reader opens someone else's link, sees a weaker setup presented as theirs, and copies its starter rulebook.",
+      "fix": "Show clearly when answers came from a link, and ask the reader to confirm each one."
+    },
+    "WP323": {
+      "weak": "The page's starter rulebooks get copied as they are.",
+      "how": "A starter file meant as a beginning, in audit mode if it follows the default, is run for months as if finished.",
+      "fix": "Starter files use enforce mode, and say they must be narrowed."
+    },
+    "WP324": {
+      "weak": "The page is plain files anyone can copy and change.",
+      "how": "A look-alike page shows the same pictures with a weaker rulebook or a different install command.",
+      "fix": "Publish from one address, and keep the kit's file fingerprints in the repository."
+    },
+    "WP325": {
+      "weak": "Only on the Homebrew (macOS) and snap paths: the install script passes those downloads on unchecked, with no signed build record.",
+      "how": "Someone who can alter a release swaps the Homebrew recipe or a snap, and no check the script makes would notice.",
+      "fix": "Prefer the deb or rpm with an exact version and a checked build record; on macOS, read the recipe first."
+    },
+    "WP326": {
+      "weak": "Of ten advisories covering older container software, the two general databases each held only three when asked directly.",
+      "how": "A scanner that matches versions against a general database reports the host nearly clean while most of the ten go unreported.",
+      "fix": "Read each project's own advisory list first, and use a general database only as a second source."
+    },
+    "WP327": {
+      "weak": "Docker's own advisory list is not every security fix in an engine release; the notes name 38 fixes, most in bundled parts.",
+      "how": "A checker counts only the engine's 4 advisories and the reader takes that for the whole exposure; taking 38 is unsupported too.",
+      "fix": "Upgrade to the current engine instead of counting."
+    },
+    "WP328": {
+      "weak": "Even the newest runc 1.5 patch uses a library inside two medium advisories' range; whether runc reaches that code is not established.",
+      "how": "A malicious image with a huge user list makes runc use too much memory, while a reader who upgraded believes runc is clear.",
+      "fix": "Move to runc 1.6.0 when your engine packages ship it; until then, run no images from strangers."
+    },
+    "WP329": {
+      "weak": "On Kubernetes the fence covers the agent's containers only; guard containers keep normal outward access unless the operator restricts them.",
+      "how": "A guard taken over through a flaw connects out from a container that no fence rule holds back.",
+      "fix": "Add an outgoing rule for guard containers that allows only the gateway, name lookups and the services in use."
+    },
+    "WP330": {
+      "weak": "Only where the operator allowed label names: labels decide which cluster rules and services apply to a room's container.",
+      "how": "A room template asks for a label that another rule selects on, and its container falls under that rule.",
+      "fix": "Leave the list empty, or allow only label names that nothing else in that area selects on."
+    },
+    "WP331": {
+      "weak": "On Kubernetes with the chart, the key that unlocks stored keys is a cluster secret handed to the gateway as a setting.",
+      "how": "Someone who can read that secret and the database, or a backup of both, reads every stored key.",
+      "fix": "Let only the gateway read that secret, encrypt cluster secrets at rest, or use the vault driver."
+    },
+    "WP333": {
+      "weak": "Only when set (off by default): the gateway accepts an unencrypted sign-in service, at a numeric address on this machine only.",
+      "how": "By our reasoning, a local program answering on that port serves its own signing keys, and the gateway accepts passes signed with them.",
+      "fix": "Leave it off outside a development machine."
+    },
+    "WP334": {
+      "weak": "Only if this list is filled (empty by default): each added web address is trusted to serve keys that check sign-in passes.",
+      "how": "By our reasoning, whoever controls an added address can serve a key of their own and issue passes the gateway accepts.",
+      "fix": "Leave it empty unless your identity service serves its keys elsewhere; then list only that address."
+    },
+    "WP335": {
+      "weak": "Only in this optional sign-in mode: reader certificates are limited to viewing routes, but older gateways cannot enforce that limit.",
+      "how": "An older gateway does not hold a reader certificate to viewing, with unstated effects; on a current one, a stolen one reveals existing routes.",
+      "fix": "Upgrade every gateway before issuing reader certificates, and keep the list of them short and reviewed."
+    },
+    "WP338": {
+      "weak": "A passing settings pre-check does not show the gateway can start or sign: it skips signing keys, the driver and the certificates.",
+      "how": "A person or script takes 'pre-check passed' as proof that the gateway is set up correctly.",
+      "fix": "Treat the pre-check as a spelling check of settings; start the gateway and read the 'Authentication' line of its status."
+    },
+    "WP341": {
+      "weak": "An undocumented database traffic type loads only in audit mode and inspects nothing, though its rules look like a filter.",
+      "how": "A person writes database rules and believes statements are filtered, while the agent sends any statement to the database.",
+      "fix": "Do not use the database traffic type; put a service with its own access rules in front of the database."
+    },
+    "WP342": {
+      "weak": "Experimental, Kubernetes only, off by default: by our reasoning a shared guard holds the real keys of every room it serves.",
+      "how": "A flaw one agent can reach in the shared guard would expose every assigned room's keys, not one; this was not tested.",
+      "fix": "Use one guard for each room wherever real keys are attached."
+    },
+    "WP343": {
+      "weak": "Each current key also has a short placeholder form; whether it works for any key an agent holds was not traced.",
+      "how": "If it works for some key, a request can name that key by name alone; the place binding would still apply.",
+      "fix": "Rely on the key being tied to its place, and test the short form on your own install."
+    },
+    "WP344": {
+      "weak": "A place may set both a single port and a port list; the list wins, though the docs say to set one.",
+      "how": "By our reasoning, a reviewer reads the single port and misses the list actually in force.",
+      "fix": "Use only one of the two port settings on each place."
+    },
+    "WP345": {
+      "weak": "A block rule added to a running room in one command blocks only in enforce mode; in default audit mode requests continue.",
+      "how": "A person who sees misuse adds a block rule, the command succeeds, and the requests continue.",
+      "fix": "To stop a request now, remove the place or the rule, or set enforce mode first."
+    },
+    "WP346": {
+      "weak": "One approval can be undone without rebuilding the room, but only through a gateway call that no command-line command offers.",
+      "how": "A person who approved by mistake finds no command to undo it, and an undone proposal can be bulk-approved again later.",
+      "fix": "Write down and rehearse how to remove a rule, and review approved rules on a schedule."
+    },
+    "WP347": {
+      "weak": "A gateway call that no command-line command offers can replace the rule in a pending proposal.",
+      "how": "By our reasoning, where one person reviews and another approves, the rule can change between the two looks.",
+      "fix": "Approve only from the rule as the gateway shows it at that moment, and export the gateway's records."
+    },
+    "WP348": {
+      "weak": "Only with the rule advisor on (off by default): the agent's proposal for the same place replaces OpenShell's own, possibly narrower, draft.",
+      "how": "By our reasoning, the agent swaps a narrow machine-made draft for its own wider wording, and the person sees only the agent's version.",
+      "fix": "Leave the advisor off where it is not needed, and read a replaced draft before approving its replacement."
+    },
+    "WP349": {
+      "weak": "Putting back an earlier rulebook can be refused on a running room when its folder or process settings differ.",
+      "how": "After an unwanted change the person resubmits the known-good rulebook, it is refused, and the changed one stays in force meanwhile.",
+      "fix": "Keep your setup's rulebook in the filled-in form the room saved, and rehearse a restore on a running room."
+    },
+    "WP350": {
+      "weak": "Rooms save a new rulebook version when they add their standard folders, so the version list holds versions no person made.",
+      "how": "By our reasoning, an alert on every unexplained version fires at each room start, people learn to dismiss it, and a real change hides.",
+      "fix": "Have the Inspector recognise standard-folder-only changes and report them apart from other unexplained versions."
+    },
+    "WP351": {
+      "weak": "Deleting the global rulebook fails if a room's own rules would then be invalid, and after deletion it still shows, marked superseded.",
+      "how": "By our reasoning, a wide global rulebook stays because the delete failed, or a reader takes the superseded one for the one in force.",
+      "fix": "Check the delete's result, and fix the room rulebook that blocks it."
+    },
+    "WP352": {
+      "weak": "Outside the Kubernetes chart, upgrades end in a gateway restart that can stop or interrupt running rooms; deb installs leave this unstated.",
+      "how": "By our reasoning, an upgrade costs the work a running agent held in memory, so people put upgrades off and miss known fixes.",
+      "fix": "Stop rooms cleanly before an upgrade, keep work in version control, and upgrade on a schedule."
+    },
+    "WP353": {
+      "weak": "Installing a newer package does not by itself replace the running gateway, and in some cases nothing restarts it.",
+      "how": "By our reasoning, the package says upgraded while the program serving requests is still the old one, until someone restarts it.",
+      "fix": "Restart the gateway after every package upgrade, and read its version."
+    },
+    "WP354": {
+      "weak": "The install script stops before a breaking upgrade, but a direct package-manager upgrade skips that stop, and one setting overrides it.",
+      "how": "By our reasoning, a person upgrades directly, or sets the override, without the backup and cleanup the stop was asking for.",
+      "fix": "Upgrade through the install script, and back up before using the override."
+    },
+    "WP355": {
+      "weak": "Not fully established what package upgrades do to an edited settings file; on one upgrade, edited files must be converted by hand.",
+      "how": "After an upgrade a hardened setting may no longer apply, or the gateway may not start, and someone restores a working file in a hurry.",
+      "fix": "Keep the settings file with your written setup, and compare it after each upgrade."
+    },
+    "WP356": {
+      "weak": "Copying the gateway's database file alone is not a backup; its two companion files must be kept with it.",
+      "how": "The day a restore is needed, the copied file is incomplete, or nobody has ever restored one.",
+      "fix": "Back up with the database's own backup command, keep the key with the backup, and test a restore."
+    },
+    "WP357": {
+      "weak": "Only after rolling back a gateway that used workspace secrets: the older gateway issues those values without their place and redirect limits.",
+      "how": "After the rollback, a value that was limited to certain places is issued without that limit.",
+      "fix": "Avoid the downgrade; if made, replace the copied values and return to a current release soon."
+    },
+    "WP359": {
+      "weak": "A successful sign-in is logged once per credential per gateway, again after an hour, not per request; with sign-in off, never.",
+      "how": "By our reasoning, a copied certificate or pass used alongside its owner adds no sign-in event that stands out.",
+      "fix": "Do not treat sign-in events as a log of use; rely on the per-call records, and export them."
+    },
+    "WP360": {
+      "weak": "Only with telemetry export on: when a collector rejects part of a batch, the gateway counts all as sent and just warns.",
+      "how": "Records are missing at the collector, while every loss counter reads zero and nothing marks the gap.",
+      "fix": "Alert on that warning, and compare counts at the collector."
+    },
+    "WP362": {
+      "weak": "The docs say one record type covers model calls, but nothing was found in the code that writes one.",
+      "how": "By our reasoning, a reader builds a review or alert on a model-call record that never arrives.",
+      "fix": "Review model use from the web request events and the provider's own usage records."
+    }
+  }
+}

@@ -1,0 +1,93 @@
+/* The mnemonic scene: one moving picture for the whole phrase. See src/scene.js. */
+
+.sc { margin-top: 8px; }
+/* src/scene.js sets the width from the window, so that the phrase above, the picture and the
+   caption below are all in view at once. The width here is what holds before it has run. */
+.sc-stage { position: relative; aspect-ratio: var(--sc-ratio); width: min(100%, 1180px, (100vh - 250px) * var(--sc-w)); max-width: 100%; margin: 0 auto; }
+/* The picture's paper is a shade lighter than the page's. "darken" lets the page show wherever
+   the picture is lighter, and the edges fade out, so no frame shows around the scene. */
+.sc-svg { display: block; width: 100%; height: 100%; overflow: hidden; mix-blend-mode: darken;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 3.5%, #000 96.5%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 97%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 3.5%, #000 96.5%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 97%, transparent);
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+
+.sc-wash { fill: var(--paper); opacity: 0; transition: opacity 0.35s ease; pointer-events: none; }
+.sc-g { transition: opacity 0.35s ease; pointer-events: none; }
+.sc-spot { opacity: 0; transition: opacity 0.35s ease; }
+.sc-hit { fill: transparent; cursor: pointer; }
+.sc-string { fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; }
+.sc-peg { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; }
+.sc-pulse { fill: none; stroke: var(--hot); vector-effect: non-scaling-stroke; stroke-width: 2px; }
+.sc-lamp { opacity: 0; }
+.sc-glass { fill: #ffd24a; opacity: 0.62; }
+.sc-glint { fill: #fff; opacity: 0; }
+
+/* Reading focus: the part being read stays; the rest goes back to paper. Nothing is blurred. */
+.sc.has-read .sc-wash { opacity: 0.74; }
+.sc.has-read .sc-g:not(.is-read) { opacity: 0.2; }
+.sc.has-read .sc-g.is-read .sc-spot { opacity: 1; }
+
+/* The word labels, written on the picture by hand. */
+.sc-tag { position: absolute; transform: translate(-50%, -50%); display: inline-flex; align-items: baseline; gap: 0.32em; padding: 4px 8px; background: none; border: 0; border-radius: 6px; cursor: pointer; white-space: nowrap;
+  font: 600 clamp(15px, 2.35vw, 30px) / 1 var(--font-hand); color: var(--ink); transition: opacity 0.35s ease, color 0.2s ease; }
+.sc-tag b { font-weight: 600; color: var(--hot-text); }
+.sc-n { font: 600 0.42em/1 var(--font-mono); color: var(--muted); transform: translateY(-0.5em); }
+.sc-tag:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sc.has-read .sc-tag:not(.is-read) { opacity: 0.32; }
+.sc-tag.is-read { color: var(--hot-text); }
+
+/* The caption is as wide as the picture, but never too narrow for its two lines. */
+.sc-foot { display: flex; align-items: center; gap: 22px; max-width: min(100%, max(var(--sc-fit, 1180px), 740px)); margin: 6px auto 0; height: 76px; }
+.sc-play { flex: none; padding: 11px 14px 10px; font-size: 13.5px; }
+.sc-play[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.sc-cap { font-size: 17px; line-height: 1.35; min-width: 0; }
+.sc-cap-line { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-cap-job { margin-top: 5px; }
+.sc-cap-job .sc-cap-word b, .sc-cap-job .sc-cap-part b { color: var(--hot-text); }
+.sc-cap-job .sc-cap-part { box-shadow: 0 2px 0 var(--hot); }
+.sc-cap-part b { font-weight: 700; }
+.sc-cap-idle { color: var(--muted); }
+.sc-cap-word { font: 400 23px/1 var(--font-display); letter-spacing: -0.02em; margin-right: 10px; }
+.sc-cap-word b { font-weight: 800; color: var(--accent); }
+.sc-cap-part { font-weight: 600; box-shadow: 0 2px 0 var(--accent); margin-right: 8px; }
+.sc-cap-ask { display: none; font: 500 13px/1.4 var(--font-mono); letter-spacing: 0.03em; color: var(--hot-text); }
+.is-testing .sc-cap-ans { display: none; }
+.is-testing .sc-cap-ask { display: inline; }
+
+/* With a scene, the cards under it are words only: the picture is above. */
+.mn-has-scene .mn-bar { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; max-width: none; margin-top: 30px; }
+.mn-has-scene .mn-cards { margin-top: 18px; }
+
+@media (max-width: 700px) {
+  .sc { margin: 14px -14px 0; }
+  .mn-has-scene .mn-bar { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .sc-foot { flex-direction: column; align-items: flex-start; gap: 10px; margin: 8px 14px 0; height: 172px; }
+  .sc-cap { font-size: 15.5px; }
+  .sc-cap-line { white-space: normal; }
+  .sc-cap-word { font-size: 20px; }
+  .sc-tag { padding: 6px; }
+  .mn-has-scene .mn-card { grid-template-columns: minmax(0, 1fr); }
+}
+@media print {
+  .sc-play { display: none; }
+}
+
+/* Two phrases side by side: the names, and what each one does. Same word order in both. */
+.mn-phrases { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 56px; position: relative; z-index: 1; }
+.mn-ph-label { font: 500 12px/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 9px; }
+.mn-has-jobs .mn-phrase { font-size: clamp(27px, 2.85vw, 42px); max-width: none; }
+.mn-ph-jobs .mn-w b { color: var(--hot-text); }
+.mn-job { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; font: 400 21px/1 var(--font-display); letter-spacing: -0.015em; white-space: nowrap; }
+.mn-job b { font-weight: 800; color: var(--hot-text); }
+.mn-job-to { font: 500 13px/1 var(--font-mono); color: var(--muted); }
+.mn-job-verb { font-weight: 600; box-shadow: 0 2px 0 var(--hot); }
+.is-testing .mn-job { visibility: hidden; }
+.is-testing .mn-card.is-revealed .mn-job { visibility: visible; animation: swap 0.3s var(--ease) backwards; }
+.mn-has-jobs .mn-why { margin-top: 9px; }
+.rp-v { font: 600 20px/1 var(--font-hand); color: var(--hot-text); margin-left: 10px; }
+@media (max-width: 700px) {
+  .mn-phrases { gap: 16px 30px; }
+  .mn-job { margin-top: 8px; font-size: 19px; }
+  .is-testing .mn-job { display: none; }
+  .is-testing .mn-card.is-revealed .mn-job { display: flex; }
+}
